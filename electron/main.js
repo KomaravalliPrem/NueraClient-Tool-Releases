@@ -13,7 +13,9 @@ import { fileURLToPath } from 'url'; // Corrected syntax
 import { dirname } from 'path'; // Explicitly import dirname
 import { addSystemLog, getSystemLogs, clearAllSystemLogs } from './SystemLogManager.js';
 import { runMigrations, getMigrationStatus, validateStoreIntegrity } from './StoreMigrations.js';
-import { autoUpdater } from 'electron-updater'; // ⭐ NEW: Import electron-updater for auto-update feature
+
+// ⭐ FIXED: electron-updater is a CommonJS module, use dynamic import
+let autoUpdater = null;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -26,31 +28,6 @@ let serialService; // Renamed from serialPortService to align with user's provid
 let aiService; // AI service instance - now module-level so it's accessible in IPC handlers
 let pluginManager; // Plugin manager instance
 let systemLogger;
-
-// ⭐ NEW: Initialize electron-updater for production auto-update
-if (!isDev) {
-    // Configure electron-updater for GitHub releases
-    autoUpdater.checkForUpdatesAndNotify();
-    
-    // Set up auto-updater event listeners
-    autoUpdater.on('update-available', (info) => {
-        console.log('[AutoUpdater] Update available:', info.version);
-        if (mainWindow && !mainWindow.isDestroyed()) {
-            mainWindow.webContents.send('update-available', info);
-        }
-    });
-
-    autoUpdater.on('update-downloaded', (info) => {
-        console.log('[AutoUpdater] Update downloaded:', info.version);
-        if (mainWindow && !mainWindow.isDestroyed()) {
-            mainWindow.webContents.send('update-downloaded', info);
-        }
-    });
-
-    autoUpdater.on('error', (error) => {
-        console.error('[AutoUpdater] Error:', error);
-    });
-}
 
 // Initialize Electron Store
 const store = new Store({
@@ -415,6 +392,37 @@ const handleIncomingMqttMessage = async (messageData) => {
 
 
 app.whenReady().then(async () => {
+    // ⭐ FIXED: Dynamically import autoUpdater (CommonJS module compatibility)
+    const updater = await import('electron-updater');
+    autoUpdater = updater.autoUpdater;
+    
+    // Initialize auto-updater in production
+    if (!isDev) {
+        try {
+            autoUpdater.checkForUpdatesAndNotify();
+            
+            autoUpdater.on('update-available', (info) => {
+                console.log('[AutoUpdater] Update available:', info.version);
+                if (mainWindow && !mainWindow.isDestroyed()) {
+                    mainWindow.webContents.send('update-available', info);
+                }
+            });
+
+            autoUpdater.on('update-downloaded', (info) => {
+                console.log('[AutoUpdater] Update downloaded:', info.version);
+                if (mainWindow && !mainWindow.isDestroyed()) {
+                    mainWindow.webContents.send('update-downloaded', info);
+                }
+            });
+
+            autoUpdater.on('error', (error) => {
+                console.error('[AutoUpdater] Error:', error);
+            });
+        } catch (error) {
+            console.warn('[AutoUpdater] Failed to initialize:', error.message);
+        }
+    }
+    
     createWindow();
     createMenu(); // ⭐ NEW: Initialize application menu with File, Edit, View, and Help menus
 
