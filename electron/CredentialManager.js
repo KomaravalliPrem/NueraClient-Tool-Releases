@@ -6,12 +6,16 @@
 
 let keytar = null;
 
-// Attempt to load keytar (optional dependency)
-try {
-  keytar = require('keytar').default || require('keytar');
-} catch (error) {
-  keytar = null;
-}
+// Attempt to load keytar (optional dependency) - use dynamic import with wrapper
+(async () => {
+  try {
+    // eslint-disable-next-line import/no-unresolved
+    const module = await import('keytar');
+    keytar = module.default || module;
+  } catch {
+    keytar = null;
+  }
+})();
 
 const SERVICE_NAME = 'MQTT_View';
 

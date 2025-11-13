@@ -1,14 +1,15 @@
-import react from '@vitejs/plugin-react'; // or vue, etc.
-import path from 'path'; // Need to import 'path' for this
-// vite.config.js
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
-  base: './', // <--- THIS IS KEY!
+  base: './',
   build: {
-    outDir: 'dist', // Or whatever your output directory is
+    outDir: 'dist',
   },
   resolve: {
     alias: {

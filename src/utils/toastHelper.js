@@ -27,7 +27,7 @@ const isNotificationsEnabled = () => {
     const enabled = window?.appSettings?.app?.showNotifications;
     // Explicitly check if it's false; undefined or missing means enabled (true)
     return enabled !== false;
-  } catch (e) {
+  } catch {
     return true; // Default to true if there's any error
   }
 };

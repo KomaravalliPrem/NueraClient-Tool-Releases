@@ -3,9 +3,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doToast } from '../utils/toastHelper';
-import { Plus, Pencil, Trash2, Search, Download, Trash, RefreshCcw } from 'lucide-react'; // Icons for various actions
-import parse from 'html-react-parser'; // To parse HTML in messages
-import Prism from 'prismjs'; // For syntax highlighting
+import { Plus, Pencil, Trash2, Search, Download, Trash, RefreshCcw } from 'lucide-react';
+import Prism from 'prismjs';
 
 // Corrected PrismJS theme import: use direct import for CSS files
 import 'prismjs/themes/prism-okaidia.css'; // A vibrant dark theme (okaidia) - This will be overridden by custom styles
@@ -149,7 +148,6 @@ const Subscribe = () => {
 
     // Effect to handle component mount/unmount and visibility changes
     useEffect(() => {
-        let messageCache = {};
         let isComponentMounted = true;
 
         const handleVisibilityChange = async () => {
@@ -158,7 +156,6 @@ const Subscribe = () => {
                 try {
                     const persistedMessages = await window.api.getPersistedMessages();
                     if (persistedMessages && isComponentMounted) {
-                        messageCache = persistedMessages; // Update cache
                         setMessages(persistedMessages);
                     }
                 } catch (error) {
@@ -315,7 +312,7 @@ const Subscribe = () => {
     }, []);
 
     // Listener for general subscription status (success/error from MQTT_Service)
-    const handleMqttSubscriptionStatus = useCallback((status, message, profileName, topic) => {
+    const handleMqttSubscriptionStatus = useCallback(() => {
         // No toast messages here, as per user's request.
         // This is primarily for logging or if specific non-toast UI feedback is needed.
     }, []);
