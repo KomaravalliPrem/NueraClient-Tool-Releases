@@ -23,6 +23,7 @@ let mainWindow;
 let scriptSandboxWindow; // Dedicated hidden window for script execution
 let mqttService;
 let serialService; // Renamed from serialPortService to align with user's provided main.js
+let aiService; // AI service instance - now module-level so it's accessible in IPC handlers
 let pluginManager; // Plugin manager instance
 let systemLogger;
 
@@ -478,7 +479,6 @@ app.whenReady().then(async () => {
     serialService = new SerialService(mainWindow.webContents, mqttService, store, systemLogger);
 
     // Instantiate AIService and wire IPC handlers for AI suggestions/chat
-    let aiService = null;
     try {
         aiService = new AIService(store, systemLogger, mainWindow.webContents);
     } catch (e) {

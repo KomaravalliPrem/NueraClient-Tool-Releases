@@ -87,18 +87,15 @@ try {
         },
 
         // IPC for Persisted Messages (Electron Store)
-        addMessage: (messageData) => {
-            ipcRenderer.send('add-message', messageData);
-        },
-        getPersistedMessages: async (filters = {}) => {
-            return ipcRenderer.invoke('get-persisted-messages', filters);
-        },
-        clearPersistedMessagesForTopic: (profileName, topic) => {
-            ipcRenderer.send('clear-persisted-messages-for-topic', { profileName, topic });
-        },
-        clearAllPersistedMessages: () => {
-            ipcRenderer.send('clear-all-persisted-messages');
-        },
+        addMessage: (messageData) => {
+            ipcRenderer.send('add-message', messageData);
+        },
+        getPersistedMessages: async (filters = {}) => {
+            return ipcRenderer.invoke('get-persisted-messages', filters);
+        },
+        clearPersistedMessagesForTopic: (profileName, topic) => {
+            ipcRenderer.send('clear-persisted-messages-for-topic', { profileName, topic });
+        },
 
         // ⭐ NEW: Optimized listener for a single incoming MQTT message
         onNewMqttMessage: (callback) => { 
@@ -108,9 +105,7 @@ try {
             };
             ipcRenderer.on('mqtt-new-message', subscription);
             return () => ipcRenderer.removeListener('mqtt-new-message', subscription);
-        },
-
-        // 🟢 NEW: System Log APIs
+        },        // 🟢 NEW: System Log APIs
         getSystemLogs: async () => { // API to fetch historical system logs
             return ipcRenderer.invoke('get-system-logs');
         },
@@ -314,21 +309,7 @@ try {
             ipcRenderer.on('ai-conversation-history-cleared', subscription);
             return () => ipcRenderer.removeListener('ai-conversation-history-cleared', subscription);
         },
-        // We can merge all `on` and `send` functions here if needed
-        on: (channel, callback) => {
-            // Security: only allow certain channels
-            const validChannels = ['mqtt:message-received', 'connection:status-update', 'plugin-toast', 'plugin:request-permissions', 'plugins-updated']; 
-            if (validChannels.includes(channel)) {
-                const subscription = (event, ...args) => callback(...args);
-                ipcRenderer.on(channel, subscription);
-                return () => ipcRenderer.removeListener(channel, subscription);
-            }
-        },
-
-        // IPC for Dashboard Sorting Preference
-        getDashboardSortOrder: async () => ipcRenderer.invoke('get-dashboard-sort-order'),
-        setDashboardSortOrder: (order) => ipcRenderer.send('set-dashboard-sort-order', order),
-
+        
         // Generic 'on' method for ipcRenderer (unrestricted listener)
         on: (channel, callback) => {
             const subscription = (event, ...args) => callback(...args);
