@@ -144,7 +144,7 @@ const Script = () => {
     }, [script, input, inputFormat, isApiReady]);
 
     // Runtime settings we care about (gated features)
-    const [showNotifications, setShowNotifications] = useState(() => (window.appSettings?.app?.showNotifications ?? true));
+    const [_showNotifications, setShowNotifications] = useState(() => (window.appSettings?.app?.showNotifications ?? true));
     const [jsonHighlighting, setJsonHighlighting] = useState(() => (window.appSettings?.app?.jsonHighlighting ?? true));
 
 
@@ -198,7 +198,7 @@ const Script = () => {
                 if (typeof result === "string") {
                     try {
                         formattedResult = JSON.stringify(JSON.parse(result), null, 2);
-                    } catch (e) {
+                    } catch {
                         formattedResult = result;
                     }
                 } else if (typeof result === 'object' && result !== null) {
@@ -293,7 +293,7 @@ const Script = () => {
             try {
                 JSON.parse(output);
                 lang = 'json';
-            } catch (e) {
+            } catch {
                 // Not JSON, keep as text or try other heuristics if needed
             }
 

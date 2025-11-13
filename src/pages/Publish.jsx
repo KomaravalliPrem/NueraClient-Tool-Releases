@@ -488,14 +488,14 @@ const Publish = () => {
                         JSON.parse(contentToPreview); // Try parsing as JSON for highlighting
                         language = 'json';
                     }
-                } catch (e) {
+                } catch {
                     // Keep as text if decoding fails or isn't JSON
                     language = 'text';
                 }
             }
-        } catch (e) {
-            setTimeout(() => doToast.error(`Payload parsing error for preview (${format}): ${e.message}`), 0);
-            contentToPreview = `Error parsing payload: ${e.message}\n\nOriginal Payload:\n${payload}`;
+        } catch (err) {
+            setTimeout(() => doToast.error(`Payload parsing error for preview (${format}): ${err.message}`), 0);
+            contentToPreview = `Error parsing payload: ${err.message}\n\nOriginal Payload:\n${payload}`;
             language = 'text';
         }
 
@@ -514,9 +514,6 @@ const Publish = () => {
     const filteredConnectionOptions = connections.filter(conn =>
         conn.name.toLowerCase().includes(connectionName.toLowerCase())
     );
-
-    // Combine predefined and user-saved templates for the dropdown
-    const allTemplates = [...predefinedTemplates, ...publishTemplates];
 
     return (
         <div className="p-6 overflow-y-auto max-h-screen bg-gradient-to-br from-white to-[#fdf6f9]">
