@@ -1,0 +1,9 @@
+{
+  "id": "sample.mqtt",
+  "name": "Sample MQTT Plugin",
+  "version": "0.1.0",
+  "author": "Dev",
+  "description": "Subscribes to a topic and logs incoming messages.",
+  "entry": "index.js",
+  "permissions": ["mqtt"]
+}

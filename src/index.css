@@ -1,0 +1,76 @@
+/* Import Inter font from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Import PrismJS theme */
+@import 'prismjs/themes/prism.css'; /* Use 'prism-tomorrow.css' for dark theme */
+
+/* Custom Input Styling */
+.input {
+  @apply w-full px-3 py-2 rounded-md border border-slack-border bg-white shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-slack-accent;
+}
+
+/* Base Styling */
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: theme('colors.slack.background');
+}
+
+/* Hover effect for table rows */
+tr:hover {
+  @apply bg-slate-50;
+}
+
+/* Transition for interactive elements */
+button, a {
+  @apply transition-all duration-150 ease-in-out;
+}
+
+/* Highlighted code styling for Script.jsx */
+.custom-highlight pre,
+.custom-highlight code {
+  font-family: 'Fira Code', monospace;
+  color: #1e1e1e;
+  background: transparent;
+}
+
+/* Comments */
+.custom-highlight .token.comment {
+  color: #6a737d;
+  font-style: italic;
+}
+
+/* Punctuation and brackets */
+.custom-highlight .token.punctuation {
+  color: #5c6e74;
+}
+
+/* Keywords */
+.custom-highlight .token.keyword {
+  color: #d73a49;
+  font-weight: bold;
+}
+
+/* Function names */
+.custom-highlight .token.function {
+  color: #005cc5;
+  font-weight: bold;
+}
+
+/* Strings */
+.custom-highlight .token.string {
+  color: #22863a;
+}
+
+/* Numbers */
+.custom-highlight .token.number {
+  color: #b31d28;
+}
+
+/* Booleans */
+.custom-highlight .token.boolean {
+  color: #e36209;
+}

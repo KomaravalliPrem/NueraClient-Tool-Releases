@@ -1,0 +1,14 @@
+{
+  "id": "sample.demo",
+  "name": "Sample Demo Plugin",
+  "version": "0.1.0",
+  "author": "Dev",
+  "description": "Demo plugin: logs, toasts, store usage, MQTT subscribe/publish and config.",
+  "entry": "index.js",
+  "permissions": ["log", "ui.toast", "store", "mqtt"],
+  "configSchema": {
+    "profileName": { "type": "string", "label": "MQTT Profile Name", "default": "LocalBroker", "description": "The connection profile name to use for publishes/subscribes." },
+    "topic": { "type": "string", "label": "MQTT Topic", "default": "demo/topic", "description": "Topic the plugin subscribes to and publishes heartbeats to." },
+    "heartbeatInterval": { "type": "number", "label": "Heartbeat Interval (s)", "default": 15, "description": "Seconds between heartbeat publishes." }
+  }
+}

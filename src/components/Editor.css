@@ -1,0 +1,66 @@
+@import 'prismjs/themes/prism.css';
+
+.editor-wrapper {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    background-color: #f8f8f8;
+    height: 350px;
+    position: relative;
+    overflow: auto;
+}
+
+.editor-main {
+    min-height: 100%;
+    position: relative;
+}
+
+.editor-main textarea {
+    font-family: 'Fira Code', 'Fira Mono', monospace !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    padding: 15px !important;
+    width: 100% !important;
+    border: none !important;
+    outline: none !important;
+    resize: none !important;
+    background-color: transparent !important;
+    overflow: auto !important;
+    min-height: 100% !important;
+}
+
+.editor-main pre {
+    font-family: 'Fira Code', 'Fira Mono', monospace !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    padding: 15px !important;
+    margin: 0 !important;
+    white-space: pre-wrap !important;
+    word-break: keep-all !important;
+    overflow: visible !important;
+    background-color: transparent !important;
+    pointer-events: none;
+}
+
+/* Custom scrollbar styles */
+.editor-wrapper::-webkit-scrollbar,
+.editor-main textarea::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.editor-wrapper::-webkit-scrollbar-track,
+.editor-main textarea::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+}
+
+.editor-wrapper::-webkit-scrollbar-thumb,
+.editor-main textarea::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+.editor-wrapper::-webkit-scrollbar-thumb:hover,
+.editor-main textarea::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.3);
+}

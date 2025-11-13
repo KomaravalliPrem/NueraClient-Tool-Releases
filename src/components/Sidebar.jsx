@@ -1,0 +1,73 @@
+import { Link, useLocation } from "react-router-dom";
+import {
+  Network,
+  Eye,
+  Send,
+  BarChart2,
+  Code,
+  FileText,
+  Sparkles,
+  Info,
+  CloudCog,
+  Puzzle
+} from "lucide-react";
+
+export default function Sidebar() {
+  const { pathname } = useLocation();
+
+  const navItems = [
+    { path: "/connections", icon: <Network size={20} />, label: "Connections" },
+    { path: "/publish", icon: <Send size={20} />, label: "Publish" },
+    { path: "/serial-port", icon: <CloudCog size={20} />, label: "Serial Port" },
+    { path: "/subscribe", icon: <Eye size={20} />, label: "Subscribe" },
+    { path: "/analytics", icon: <BarChart2 size={20} />, label: "Analytics" },
+    { path: "/script", icon: <Code size={20} />, label: "Script" },
+    { path: "/log", icon: <FileText size={20} />, label: "Log" },
+    { path: "/ai-suggestions", icon: <Sparkles size={20} />, label: "AI Suggestions" },
+    { path: "/plugins", icon: <Puzzle size={20} />, label: "Plugins" },
+  ];
+
+  return (
+    <div className="w-60 min-h-screen fixed top-0 left-0 bg-gradient-to-b from-[#4A154B] to-[#2E0A30] text-white flex flex-col justify-between">
+      <div>
+        <div className="p-4 border-b border-slack-hover">
+          <h1 className="text-lg font-bold">MQTT View</h1>
+          <p className="text-xs text-slack-accent">MQTT Desktop Client</p>
+        </div>
+        <nav className="flex flex-col p-4 gap-2">
+          {navItems.map(({ path, icon, label }) => {
+            const isActive = pathname === path;
+            return (
+              <Link
+                key={path}
+                to={path}
+                className={`flex items-center gap-3 px-3 py-2 rounded transition-all duration-150 ease-in-out ${
+                  isActive
+                    ? "bg-purple-800/40 border-l-4 border-yellow-400"
+                    : "hover:bg-slack-hover"
+                }`}
+              >
+                {icon}
+                <span>{label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="p-4 border-t border-slack-hover">
+        <Link
+          to="/about"
+          className={`flex items-center gap-3 px-3 py-2 rounded transition-all duration-150 ease-in-out ${
+            pathname === "/about"
+              ? "bg-purple-800/40 border-l-4 border-yellow-400"
+              : "hover:bg-slack-hover"
+          }`}
+        >
+          <Info size={20} />
+          <span>About</span>
+        </Link>
+      </div>
+    </div>
+  );
+}

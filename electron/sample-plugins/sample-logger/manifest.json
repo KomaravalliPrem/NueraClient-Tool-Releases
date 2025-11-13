@@ -1,0 +1,9 @@
+{
+  "id": "sample.logger",
+  "name": "Sample Logger Plugin",
+  "version": "0.1.0",
+  "author": "Dev",
+  "description": "Logs a message and shows a toast on load.",
+  "entry": "index.js",
+  "permissions": ["log", "ui.toast"]
+}
