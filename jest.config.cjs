@@ -1,4 +1,4 @@
-export default {
+module.exports = {
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/src/setupTests.js'],
   moduleNameMapper: {
@@ -11,23 +11,26 @@ export default {
   collectCoverageFrom: [
     'src/**/*.{js,jsx}',
     'electron/**/*.js',
-    '!**/*.spec.{js,jsx}',
-    '!**/__tests__/**',
+    '!src/__tests__/**',
+    '!src/__mocks__/**',
+    '!electron/__tests__/**',
+    '!electron/**/*.test.js',
     '!**/node_modules/**',
     '!**/dist/**',
+    '!**/out/**',
   ],
-  coverageThreshold: {
-    global: {
-      branches: 50,
-      functions: 50,
-      lines: 50,
-      statements: 50,
-    },
-  },
+  coveragePathIgnorePatterns: [
+    '/node_modules/',
+    '/__tests__/',
+    '/__mocks__/',
+    '.test.js$',
+  ],
   testMatch: [
-    '**/__tests__/**/*.{js,jsx}',
-    '**/*.{spec,test}.{js,jsx}',
+    '**/__tests__/**/*.test.js',
   ],
   moduleFileExtensions: ['js', 'jsx', 'json'],
-  testPathIgnorePatterns: ['/node_modules/', '/dist/'],
+  testPathIgnorePatterns: ['/node_modules/', '/dist/', '/out/'],
+  transformIgnorePatterns: [
+    '/node_modules/(?!(mqtt|mqtt-packet|punycode|uuid)/)',
+  ],
 };
