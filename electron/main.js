@@ -176,12 +176,26 @@ const createMenu = () => {
             submenu: [
                 {
                     label: 'Check for Updates',
-                    click: () => {
+                    click: async () => {
                         console.log('[Menu] Check for Updates clicked');
-                        if (!isDev) {
-                            autoUpdater.checkForUpdates();
-                        } else {
+                        if (!isDev && autoUpdater) {
+                            try {
+                                console.log('[Menu] Calling autoUpdater.checkForUpdates()');
+                                await autoUpdater.checkForUpdates();
+                            } catch (error) {
+                                console.error('[Menu] Error checking for updates:', error);
+                                dialog.showErrorBox('Update Error', 'Failed to check for updates: ' + error.message);
+                            }
+                        } else if (isDev) {
                             console.log('[Menu] Auto-update disabled in dev mode');
+                            dialog.showMessageBox(mainWindow, {
+                                type: 'info',
+                                title: 'Dev Mode',
+                                message: 'Auto-update is disabled in development mode'
+                            });
+                        } else {
+                            console.error('[Menu] autoUpdater is not initialized');
+                            dialog.showErrorBox('Update Error', 'Auto-updater is not initialized');
                         }
                     }
                 },
@@ -1512,19 +1526,36 @@ ipcMain.handle('settings:get', () => {
     });
 
     // ⭐ NEW: Auto-Update IPC Handlers
-    ipcMain.on('update:check-for-updates', () => {
+    ipcMain.on('update:check-for-updates', async () => {
         console.log('[IPC] update:check-for-updates requested');
-        if (!isDev) {
-            autoUpdater.checkForUpdates();
-        } else {
+        if (!isDev && autoUpdater) {
+            try {
+                console.log('[IPC] Calling autoUpdater.checkForUpdates()');
+                await autoUpdater.checkForUpdates();
+            } catch (error) {
+                console.error('[IPC] Error checking for updates:', error);
+                if (mainWindow && !mainWindow.isDestroyed()) {
+                    mainWindow.webContents.send('update-error', { message: error.message });
+                }
+            }
+        } else if (isDev) {
             console.log('[IPC] Auto-update disabled in dev mode');
+        } else {
+            console.error('[IPC] autoUpdater is not initialized');
+            if (mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.send('update-error', { message: 'Auto-updater not initialized' });
+            }
         }
     });
 
     ipcMain.on('update:install-and-restart', () => {
         console.log('[IPC] update:install-and-restart requested');
-        if (!isDev) {
-            autoUpdater.quitAndInstall();
+        if (!isDev && autoUpdater) {
+            try {
+                autoUpdater.quitAndInstall();
+            } catch (error) {
+                console.error('[IPC] Error installing update:', error);
+            }
         }
     });
 
