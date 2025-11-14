@@ -357,6 +357,28 @@ try {
                 return () => ipcRenderer.removeListener('update-downloaded', subscription);
             },
         },
+
+        // ⭐ NEW: System Logs API - Forward main process logs to DevTools
+        systemLogs: {
+            onMainProcessLog: (callback) => {
+                const subscription = (event, logEntry) => {
+                    // Log to DevTools console for visibility
+                    if (logEntry.level === 'error') {
+                        console.error('[Main]', ...logEntry.args);
+                    } else if (logEntry.level === 'warn') {
+                        console.warn('[Main]', ...logEntry.args);
+                    } else {
+                        console.log('[Main]', ...logEntry.args);
+                    }
+                    callback(logEntry);
+                };
+                ipcRenderer.on('main-process-log', subscription);
+                return () => ipcRenderer.removeListener('main-process-log', subscription);
+            },
+            getRecentLogs: async (limit = 50) => {
+                return ipcRenderer.invoke('system-logs:get-recent', limit);
+            }
+        },
     });
     console.log('--- preload.js: window.api successfully exposed ---');
 } catch (error) {

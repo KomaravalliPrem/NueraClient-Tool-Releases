@@ -3,7 +3,7 @@
   "homepage": "./",
   "private": true,
   "type": "module",
-  "version": "0.0.7",
+  "version": "0.0.10",
   "main": "electron/main.js",
   "scripts": {
     "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
@@ -68,7 +68,7 @@
   },
   "build": {
     "appId": "com.mqttview.app",
-    "productName": "MQTT_View",
+    "productName": "MQTT-View",
     "icon": "./src/assets/My_Icon.ico",
     "files": [
       "dist",
@@ -82,7 +82,7 @@
     "publish": {
       "provider": "github",
       "owner": "KomaravalliPrem",
-      "repo": "NueraClient-Tool"
+      "repo": "NueraClient-Tool-Releases"
     }
   }
 }

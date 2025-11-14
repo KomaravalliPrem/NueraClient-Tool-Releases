@@ -13,14 +13,56 @@ import { fileURLToPath } from 'url'; // Corrected syntax
 import { dirname } from 'path'; // Explicitly import dirname
 import { addSystemLog, getSystemLogs, clearAllSystemLogs } from './SystemLogManager.js';
 import { runMigrations, getMigrationStatus, validateStoreIntegrity } from './StoreMigrations.js';
+import https from 'https';
 
 // ⭐ FIXED: electron-updater is a CommonJS module, use dynamic import
 let autoUpdater = null;
+let autoUpdaterReady = false;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const isDev = !app.isPackaged; // Define isDev
+// ⭐ DEBUG: Set to true to test auto-updater in dev mode
+const DEBUG_AUTO_UPDATER = process.env.DEBUG_AUTO_UPDATER === 'true' || false;
+// ⭐ NEW: DevTools flag to control DevTools visibility
+let devToolsEnabled = isDev; // Enabled by default in dev mode
+
+// ⭐ FIXED: Load auto-updater properly
+let autoUpdaterLoadPromise = null;
+
+async function loadAutoUpdater() {
+    try {
+        const updaterModule = await import('electron-updater');
+        console.log('[AutoUpdater] Module imported. Keys:', Object.keys(updaterModule));
+        
+        // Handle both default export and named export
+        const updater = updaterModule.autoUpdater || updaterModule.default?.autoUpdater;
+        
+        if (!updater) {
+            console.warn('[AutoUpdater] autoUpdater not found in module. Available exports:', Object.keys(updaterModule));
+            autoUpdater = null;
+            autoUpdaterReady = false;
+            return;
+        }
+        
+        autoUpdater = updater;
+        autoUpdater.logger = console;
+        autoUpdaterReady = true;
+        console.log('[AutoUpdater] Ready for updates');
+    } catch (error) {
+        console.warn('[AutoUpdater] Failed to load:', error.message);
+        autoUpdater = null;
+        autoUpdaterReady = false;
+    }
+}
+
+// Start loading immediately
+autoUpdaterLoadPromise = loadAutoUpdater();
+
+// Using public GitHub releases — no GH token needed for updater to check public releases
+
+// Public releases will be used for auto-update checks; helper GitHub API calls removed.
 let mainWindow;
 let scriptSandboxWindow; // Dedicated hidden window for script execution
 let mqttService;
@@ -47,6 +89,7 @@ const store = new Store({
             enableNotifications: true,
             autoResubscribe: true,
             autoCheckForUpdates: true,
+            devToolsEnabled: false, // ⭐ NEW: Store DevTools preference
         },
         settings: {
             mqtt: {
@@ -123,7 +166,7 @@ function createWindow() {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
             nodeIntegration: false,
-            devTools: isDev, // Only enable in development mode
+            devTools: true, // ⭐ CHANGED: Always true to allow DevTools (can be toggled)
             webSecurity: true,
             // Suppress Autofill warnings by configuring Chrome settings
             additionalArguments: ['--disable-autofill-keyboard-accessory-view']
@@ -135,6 +178,10 @@ function createWindow() {
         mainWindow.webContents.openDevTools();
     } else {
         mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+        // ⭐ NEW: Open DevTools in production if enabled
+        if (devToolsEnabled) {
+            mainWindow.webContents.openDevTools();
+        }
     }
 
     // Re-establish serial port and MQTT connection on app start if they were open
@@ -168,7 +215,25 @@ const createMenu = () => {
             label: 'View',
             submenu: [
                 { role: 'reload' },
-                { role: 'forceReload' }
+                { role: 'forceReload' },
+                { type: 'separator' },
+                // ⭐ NEW: Toggle DevTools menu item
+                {
+                    label: 'Toggle Developer Tools',
+                    accelerator: 'Ctrl+Shift+I',
+                    click: () => {
+                        if (mainWindow) {
+                            if (mainWindow.webContents.isDevToolsOpened()) {
+                                mainWindow.webContents.closeDevTools();
+                                devToolsEnabled = false;
+                            } else {
+                                mainWindow.webContents.openDevTools();
+                                devToolsEnabled = true;
+                            }
+                            console.log('[Menu] DevTools toggled. Enabled:', devToolsEnabled);
+                        }
+                    }
+                }
             ]
         },
         {
@@ -178,24 +243,34 @@ const createMenu = () => {
                     label: 'Check for Updates',
                     click: async () => {
                         console.log('[Menu] Check for Updates clicked');
-                        if (!isDev && autoUpdater) {
-                            try {
-                                console.log('[Menu] Calling autoUpdater.checkForUpdates()');
-                                await autoUpdater.checkForUpdates();
-                            } catch (error) {
-                                console.error('[Menu] Error checking for updates:', error);
-                                dialog.showErrorBox('Update Error', 'Failed to check for updates: ' + error.message);
-                            }
-                        } else if (isDev) {
+                        
+                        // Ensure auto-updater is loaded
+                        if (autoUpdaterLoadPromise) {
+                            await autoUpdaterLoadPromise;
+                        }
+                        
+                        if (isDev && !DEBUG_AUTO_UPDATER) {
                             console.log('[Menu] Auto-update disabled in dev mode');
                             dialog.showMessageBox(mainWindow, {
                                 type: 'info',
                                 title: 'Dev Mode',
                                 message: 'Auto-update is disabled in development mode'
                             });
-                        } else {
-                            console.error('[Menu] autoUpdater is not initialized');
-                            dialog.showErrorBox('Update Error', 'Auto-updater is not initialized');
+                            return;
+                        }
+
+                        if (!autoUpdater || !autoUpdaterReady) {
+                            console.error('[Menu] Auto-updater not ready:', { ready: autoUpdaterReady, exists: !!autoUpdater });
+                            dialog.showErrorBox('Update Error', 'Auto-updater failed to initialize. Please restart the application.');
+                            return;
+                        }
+
+                        try {
+                            console.log('[Menu] Calling autoUpdater.checkForUpdates()');
+                            await autoUpdater.checkForUpdates();
+                        } catch (error) {
+                            console.error('[Menu] Error checking for updates:', error);
+                            dialog.showErrorBox('Update Error', 'Failed to check for updates: ' + error.message);
                         }
                     }
                 },
@@ -406,15 +481,32 @@ const handleIncomingMqttMessage = async (messageData) => {
 
 
 app.whenReady().then(async () => {
-    // ⭐ FIXED: Dynamically import autoUpdater (CommonJS module compatibility)
-    const updater = await import('electron-updater');
-    autoUpdater = updater.autoUpdater;
+    // ⭐ FIXED: Auto-updater is already loaded at module level
+    console.log('[AutoUpdater] Setup Status - isDev:', isDev, ', DEBUG:', DEBUG_AUTO_UPDATER, ', Ready:', autoUpdaterReady);
+    // Using public GitHub releases — no token loading from keytar or env required.
     
-    // Initialize auto-updater in production
-    if (!isDev) {
+    // Initialize auto-updater events in production (or in debug mode)
+    const shouldSetupUpdater = (!isDev || DEBUG_AUTO_UPDATER) && autoUpdater && autoUpdaterReady;
+
+    if (shouldSetupUpdater) {
         try {
-            autoUpdater.checkForUpdatesAndNotify();
-            
+            console.log('[AutoUpdater] Setting up event listeners and checking for updates (public releases)');
+
+            // Check for updates on startup (respecting user setting)
+            const userSettings = store.get('userSettings') || {};
+            const autoCheckForUpdates = userSettings.autoCheckForUpdates !== false; // Default to true
+
+            if (autoCheckForUpdates) {
+                console.log('[AutoUpdater] Auto-check for updates is ENABLED');
+                try {
+                    await autoUpdater.checkForUpdatesAndNotify();
+                } catch (err) {
+                    console.warn('[AutoUpdater] checkForUpdatesAndNotify failed:', err?.message || err);
+                }
+            } else {
+                console.log('[AutoUpdater] Auto-check for updates is DISABLED by user');
+            }
+
             autoUpdater.on('update-available', (info) => {
                 console.log('[AutoUpdater] Update available:', info.version);
                 if (mainWindow && !mainWindow.isDestroyed()) {
@@ -431,10 +523,15 @@ app.whenReady().then(async () => {
 
             autoUpdater.on('error', (error) => {
                 console.error('[AutoUpdater] Error:', error);
+                if (mainWindow && !mainWindow.isDestroyed()) {
+                    mainWindow.webContents.send('update-error', { message: error.message });
+                }
             });
         } catch (error) {
-            console.warn('[AutoUpdater] Failed to initialize:', error.message);
+            console.error('[AutoUpdater] Failed to setup updater events:', error?.message || error);
         }
+    } else {
+        console.log('[AutoUpdater] Updater not configured (isDev:', isDev, ', DEBUG:', DEBUG_AUTO_UPDATER, ', Ready:', autoUpdaterReady, ')');
     }
     
     createWindow();
@@ -1528,34 +1625,129 @@ ipcMain.handle('settings:get', () => {
     // ⭐ NEW: Auto-Update IPC Handlers
     ipcMain.on('update:check-for-updates', async () => {
         console.log('[IPC] update:check-for-updates requested');
-        if (!isDev && autoUpdater) {
+        console.log('[IPC] isDev =', isDev);
+        console.log('[IPC] DEBUG_AUTO_UPDATER =', DEBUG_AUTO_UPDATER);
+        console.log('[IPC] autoUpdater =', autoUpdater ? 'initialized' : 'null');
+        console.log('[IPC] autoUpdaterReady =', autoUpdaterReady);
+        
+        // Wait for auto-updater to be ready if not already
+        let attempts = 0;
+        while (!autoUpdaterReady && attempts < 20) {
+            await new Promise(r => setTimeout(r, 100)); // Wait 100ms
+            attempts++;
+        }
+        
+        console.log('[IPC] After waiting - autoUpdaterReady =', autoUpdaterReady, 'attempts:', attempts);
+        
+        // Allow check in production OR in debug mode
+        const shouldCheck = (!isDev || DEBUG_AUTO_UPDATER) && autoUpdater && autoUpdaterReady;
+        
+        if (shouldCheck) {
             try {
                 console.log('[IPC] Calling autoUpdater.checkForUpdates()');
-                await autoUpdater.checkForUpdates();
+                const result = await autoUpdater.checkForUpdates();
+                console.log('[IPC] Check result:', result);
+                if (!result.updateAvailable && mainWindow && !mainWindow.isDestroyed()) {
+                    mainWindow.webContents.send('update-not-available', { message: 'You are already using the latest version.' });
+                }
             } catch (error) {
                 console.error('[IPC] Error checking for updates:', error);
                 if (mainWindow && !mainWindow.isDestroyed()) {
                     mainWindow.webContents.send('update-error', { message: error.message });
                 }
             }
-        } else if (isDev) {
-            console.log('[IPC] Auto-update disabled in dev mode');
-        } else {
-            console.error('[IPC] autoUpdater is not initialized');
+        } else if (isDev && !DEBUG_AUTO_UPDATER) {
+            console.log('[IPC] Auto-update disabled in dev mode (set DEBUG_AUTO_UPDATER=true to enable)');
             if (mainWindow && !mainWindow.isDestroyed()) {
-                mainWindow.webContents.send('update-error', { message: 'Auto-updater not initialized' });
+                mainWindow.webContents.send('update-dev-mode', { message: 'Auto-update is disabled in development mode. Set DEBUG_AUTO_UPDATER=true to enable.' });
+            }
+        } else if (!autoUpdater || !autoUpdaterReady) {
+            console.error('[IPC] autoUpdater is not initialized or ready after waiting');
+            if (mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.send('update-error', { message: 'Auto-updater not initialized. Please check the application logs for details.' });
             }
         }
     });
 
     ipcMain.on('update:install-and-restart', () => {
         console.log('[IPC] update:install-and-restart requested');
-        if (!isDev && autoUpdater) {
+        console.log('[IPC] isDev =', isDev);
+        console.log('[IPC] autoUpdater ready =', autoUpdaterReady);
+        
+        if (!isDev && autoUpdater && autoUpdaterReady) {
             try {
+                console.log('[IPC] Calling autoUpdater.quitAndInstall()');
                 autoUpdater.quitAndInstall();
             } catch (error) {
                 console.error('[IPC] Error installing update:', error);
+                if (mainWindow && !mainWindow.isDestroyed()) {
+                    mainWindow.webContents.send('update-error', { message: `Error installing update: ${error.message}` });
+                }
             }
+        } else {
+            console.warn('[IPC] Cannot install update - isDev:', isDev, 'autoUpdater:', !!autoUpdater, 'ready:', autoUpdaterReady);
+            if (mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.send('update-error', { message: 'Update installation not available in development mode or updater not ready.' });
+            }
+        }
+    });
+
+    // ⭐ NEW: DevTools IPC Handlers
+    ipcMain.handle('devtools:toggle', () => {
+        console.log('[IPC] devtools:toggle requested');
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            if (mainWindow.webContents.isDevToolsOpened()) {
+                mainWindow.webContents.closeDevTools();
+                devToolsEnabled = false;
+            } else {
+                mainWindow.webContents.openDevTools();
+                devToolsEnabled = true;
+            }
+            // Save preference to store
+            const userSettings = store.get('userSettings');
+            userSettings.devToolsEnabled = devToolsEnabled;
+            store.set('userSettings', userSettings);
+            console.log('[IPC] DevTools toggled. Enabled:', devToolsEnabled);
+            return { enabled: devToolsEnabled };
+        }
+        return { enabled: false };
+    });
+
+    ipcMain.handle('devtools:get-status', () => {
+        console.log('[IPC] devtools:get-status requested');
+        const isOpen = mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.isDevToolsOpened();
+        return { enabled: isOpen || devToolsEnabled };
+    });
+
+    ipcMain.on('devtools:open', () => {
+        console.log('[IPC] devtools:open requested');
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            if (!mainWindow.webContents.isDevToolsOpened()) {
+                mainWindow.webContents.openDevTools();
+                devToolsEnabled = true;
+            }
+        }
+    });
+
+    ipcMain.on('devtools:close', () => {
+        console.log('[IPC] devtools:close requested');
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            if (mainWindow.webContents.isDevToolsOpened()) {
+                mainWindow.webContents.closeDevTools();
+                devToolsEnabled = false;
+            }
+        }
+    });
+
+    // ⭐ NEW: System Logs IPC Handler - Send recent logs to renderer for DevTools visibility
+    ipcMain.handle('system-logs:get-recent', async (event, limit = 50) => {
+        console.log('[IPC] system-logs:get-recent requested, limit:', limit);
+        try {
+            const logs = await getSystemLogs(limit);
+            return logs;
+        } catch (error) {
+            console.error('[IPC] Failed to get system logs:', error);
+            return [];
         }
     });
 
