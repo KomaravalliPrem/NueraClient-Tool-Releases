@@ -2,7 +2,6 @@
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, ResponsiveContainer, Legend } from "recharts";
 import { FiTrash, FiBarChart, FiActivity } from "react-icons/fi";
-import { toast } from 'react-toastify';
 
 // Helper to format timestamp for XAxis (can be imported or defined here)
 const formatTimestamp = (timestamp) => {

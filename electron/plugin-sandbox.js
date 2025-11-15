@@ -148,7 +148,7 @@ process.on('uncaughtException', (err) => {
   process.exit(1);
 });
 
-process.on('unhandledRejection', (reason, promise) => {
+process.on('unhandledRejection', (reason, _promise) => {
   const errorMsg = reason instanceof Error ? `${reason.message}\n${reason.stack}` : String(reason);
   console.error('[plugin-sandbox] Unhandled rejection:', errorMsg);
   try {

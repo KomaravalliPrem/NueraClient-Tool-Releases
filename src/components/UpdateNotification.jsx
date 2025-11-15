@@ -19,9 +19,12 @@ export default function UpdateNotification() {
         // Listen for download progress
         const unsubProgress = window.api.on('update-download-progress', (progress) => {
             setDownloadProgress(progress.percent);
-            if (notification?.type === 'available') {
-                setNotification(prev => ({ ...prev, type: 'downloading' }));
-            }
+            setNotification(prev => {
+                if (prev?.type === 'available') {
+                    return { ...prev, type: 'downloading' };
+                }
+                return prev;
+            });
         });
 
         // Listen for update downloaded
@@ -37,7 +40,7 @@ export default function UpdateNotification() {
             unsubProgress();
             unsubDownloaded();
         };
-    }, [notification?.type]);
+    }, []);
 
     const handleInstall = () => {
         window.api.update.installAndRestart();

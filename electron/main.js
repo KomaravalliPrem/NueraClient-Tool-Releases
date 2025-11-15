@@ -1,19 +1,16 @@
 // main.js - Main process file for the Electron application
-import { app, BrowserWindow, ipcMain, dialog, screen, shell, Menu } from 'electron'; // Added 'screen', 'shell', and 'Menu'
+import { app, BrowserWindow, ipcMain, dialog, shell, Menu } from 'electron';
 import path from 'path';
 import Store from 'electron-store';
 import MQTTService from './MQTT_files/MQTT_Service.js';
 import SerialService from './Serial_files/Serial_Service.js';
 import AIService from './AI_files/AIService.js';
 import PluginManager from './PluginManager.js';
-import { spawn } from 'child_process'; // Added spawn
-import { v4 as uuidv4 } from 'uuid'; // Added uuidv4 for consistency if needed elsewhere
 import fs from 'fs/promises';
 import { fileURLToPath } from 'url'; // Corrected syntax
 import { dirname } from 'path'; // Explicitly import dirname
 import { addSystemLog, getSystemLogs, clearAllSystemLogs } from './SystemLogManager.js';
 import { runMigrations, getMigrationStatus, validateStoreIntegrity } from './StoreMigrations.js';
-import https from 'https';
 
 // ⭐ FIXED: electron-updater is a CommonJS module, use dynamic import
 let autoUpdater = null;
@@ -575,7 +572,7 @@ app.whenReady().then(async () => {
 
     // ⭐ NEW: IPC listeners for analytics script results/errors (from script-sandbox-preload.js)
     // These are handled by the Promise in executeScriptInSandbox, so no direct send to renderer here
-    ipcMain.on('sandbox-script-result', (event, result) => {
+    ipcMain.on('sandbox-script-result', () => {
         console.log('main.js: Received sandbox-script-result from sandbox.');
         // This listener is primarily for the Promise in executeScriptInSandbox to resolve
     });
@@ -1460,7 +1457,7 @@ ipcMain.handle('settings:get', () => {
         }
     });
 
-    ipcMain.on('ai:clear-conversation-history', () => {
+    ipcMain.on('ai:clear-conversation-history', (_event) => {
         try {
             store.set('aiConversationHistory', []);
             console.log('main.js: AI conversation history cleared.');
@@ -1762,7 +1759,7 @@ ipcMain.handle('settings:get', () => {
     });
 
     // ⭐ NEW: System Logs IPC Handler - Send recent logs to renderer for DevTools visibility
-    ipcMain.handle('system-logs:get-recent', async (event, limit = 50) => {
+    ipcMain.handle('system-logs:get-recent', async (_event, limit = 50) => {
         console.log('[IPC] system-logs:get-recent requested, limit:', limit);
         try {
             const logs = await getSystemLogs(limit);

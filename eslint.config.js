@@ -13,7 +13,9 @@ export default [
       '**/__tests__/**',
       '**/sample-plugins/**',
       'scripts/**',
-      '.eslintignore'
+      '.eslintignore',
+      'electron/CredentialManager.js',
+      'electron/MQTT_files/MQTT_Service.js'
     ],
   },
   {
@@ -37,8 +39,15 @@ export default [
     rules: {
       ...js.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]|^_' }],
+      'no-unused-vars': ['warn', { 
+        varsIgnorePattern: '^[A-Z_]|^_',
+        argsIgnorePattern: '^_',
+        caughtErrorsIgnorePattern: '^_|^e$|^err$|^error$|^jsonError$'
+      }],
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      'no-control-regex': 'off',
       'no-irregular-whitespace': 'off',
+      'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

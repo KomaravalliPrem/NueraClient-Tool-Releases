@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useNavigate } from 'react-router-dom';
 import BackButton from "../components/BackButton";
 import AnalyticsPlot from "../components/AnalyticsPlot"; // Memoized component
 import { doToast } from "../utils/toastHelper";
@@ -9,7 +8,6 @@ import { FiPlus } from "react-icons/fi"; // ONLY FiPlus needed now (cleanup)
 const MAX_DATA_POINTS = 20; 
 
 const Analytics = () => {
-    const navigate = useNavigate();
     const [isApiReady, setIsApiReady] = useState(false);
 
     const [availableProfiles, setAvailableProfiles] = useState([]);

@@ -1,3 +1,4 @@
+/* global jest, beforeAll, afterAll */
 import '@testing-library/jest-dom';
 
 // Mock window.api for Electron preload

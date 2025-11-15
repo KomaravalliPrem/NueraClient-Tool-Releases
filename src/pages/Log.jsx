@@ -25,14 +25,14 @@ const Log = () => {
   const mapMqttMessageToLogEntry = (messageData) => {
     let payloadContent = messageData.payload;
     let description = `Topic: ${messageData.topic}`;
-    let isJson = false;
+    // let isJson = false;
     
     // Try to parse payload for display
     if (messageData.format === 'JSON') {
         try {
             const parsedPayload = JSON.parse(messageData.payload);
             payloadContent = JSON.stringify(parsedPayload, null, 2); // Pretty print JSON
-            isJson = true;
+            // isJson = true;
         } catch (e) {
             // Parsing failed, keep as is
         }

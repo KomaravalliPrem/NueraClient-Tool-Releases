@@ -378,7 +378,7 @@ try {
         // ⭐ NEW: System Logs API - Forward main process logs to DevTools
         systemLogs: {
             onMainProcessLog: (callback) => {
-                const subscription = (event, logEntry) => {
+                const subscription = (_event, logEntry) => {
                     // Log to DevTools console for visibility
                     if (logEntry.level === 'error') {
                         console.error('[Main]', ...logEntry.args);

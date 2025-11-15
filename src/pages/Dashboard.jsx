@@ -214,7 +214,7 @@ const Dashboard = () => {
     }
   }, [isApiReady, loadConnections, getInitialConnectedStatus]); // Dependencies: only re-run if isApiReady changes or these callbacks change
 
-  const handleDisconnectSpecific = useCallback(
+  const _handleDisconnectSpecific = useCallback(
     async (clientId) => {
       // console.log(`Dashboard: Requesting disconnect for client ID: ${clientId}`);
       if (!isApiReady) {
