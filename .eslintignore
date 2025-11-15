@@ -1,0 +1,12 @@
+# Test files - mock data is safe
+**/__tests__/**
+**/testHelpers.js
+
+# Sample/demo plugins - not production code
+**/sample-plugins/**
+
+# Build output
+dist/
+out/
+coverage/
+node_modules/

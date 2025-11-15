@@ -32,6 +32,10 @@ export default function Profile() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [initialSettings, setInitialSettings] = useState(null); // To store original for Reset
+    const [appVersion, setAppVersion] = useState('Loading...');
+    const [updateStatus, setUpdateStatus] = useState(null); // 'checking' | 'available' | 'downloading' | 'ready' | 'uptodate'
+    const [updateInfo, setUpdateInfo] = useState(null);
+    const [downloadProgress, setDownloadProgress] = useState(0);
 
     // --- Data Fetching Logic (On Mount) ---
     const fetchSettings = useCallback(async () => {
@@ -40,6 +44,12 @@ export default function Profile() {
             const savedSettings = await window.api.getUserSettings();
             setSettings(savedSettings);
             setInitialSettings(savedSettings); // Save for reset functionality
+            
+            // Get app version from Electron
+            if (window.api.getAppVersion) {
+                const version = await window.api.getAppVersion();
+                setAppVersion(version);
+            }
         } catch (error) {
             console.error("Failed to load user settings:", error);
             // Fallback to defaults or show error
@@ -50,7 +60,43 @@ export default function Profile() {
 
     useEffect(() => {
         fetchSettings();
+        
+        // Setup update listeners
+        const unsubAvailable = window.api.update.onUpdateAvailable((info) => {
+            setUpdateStatus('available');
+            setUpdateInfo(info);
+        });
+        
+        const unsubDownloaded = window.api.update.onUpdateDownloaded((info) => {
+            setUpdateStatus('ready');
+            setUpdateInfo(info);
+        });
+        
+        const unsubProgress = window.api.on('update-download-progress', (progress) => {
+            setUpdateStatus('downloading');
+            setDownloadProgress(progress.percent);
+        });
+        
+        const unsubNotAvailable = window.api.on('update-not-available', () => {
+            setUpdateStatus('uptodate');
+        });
+        
+        return () => {
+            unsubAvailable();
+            unsubDownloaded();
+            unsubProgress();
+            unsubNotAvailable();
+        };
     }, [fetchSettings]);
+    
+    const handleCheckUpdates = () => {
+        setUpdateStatus('checking');
+        window.api.update.checkForUpdates();
+    };
+    
+    const handleInstallUpdate = () => {
+        window.api.update.installAndRestart();
+    };
 
     // Handle input changes generically
     const handleChange = (key, value) => {
@@ -208,6 +254,83 @@ export default function Profile() {
                 </div>
             </div>
 
+            {/* --- Update Status Banner --- */}
+            {updateStatus && (
+                <div className={`rounded-xl p-4 border-2 ${
+                    updateStatus === 'uptodate' ? 'bg-green-50 border-green-200' :
+                    updateStatus === 'available' ? 'bg-blue-50 border-blue-200' :
+                    updateStatus === 'downloading' ? 'bg-yellow-50 border-yellow-200' :
+                    updateStatus === 'ready' ? 'bg-indigo-50 border-indigo-200' :
+                    'bg-gray-50 border-gray-200'
+                }`}>
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-3">
+                            {updateStatus === 'uptodate' && (
+                                <>
+                                    <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white text-xl">✓</div>
+                                    <div>
+                                        <p className="font-semibold text-green-800">Up to Date</p>
+                                        <p className="text-sm text-green-600">You're running the latest version</p>
+                                    </div>
+                                </>
+                            )}
+                            {updateStatus === 'checking' && (
+                                <>
+                                    <RefreshCw className="w-10 h-10 text-gray-500 animate-spin" />
+                                    <div>
+                                        <p className="font-semibold text-gray-800">Checking for Updates...</p>
+                                        <p className="text-sm text-gray-600">Please wait</p>
+                                    </div>
+                                </>
+                            )}
+                            {updateStatus === 'available' && updateInfo && (
+                                <>
+                                    <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white text-xl">↓</div>
+                                    <div>
+                                        <p className="font-semibold text-blue-800">Update Available</p>
+                                        <p className="text-sm text-blue-600">Version {updateInfo.version} is downloading...</p>
+                                    </div>
+                                </>
+                            )}
+                            {updateStatus === 'downloading' && (
+                                <>
+                                    <div className="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                                        {Math.round(downloadProgress)}%
+                                    </div>
+                                    <div className="flex-1">
+                                        <p className="font-semibold text-yellow-800">Downloading Update...</p>
+                                        <div className="w-64 bg-yellow-200 rounded-full h-2 mt-1">
+                                            <div className="bg-yellow-500 h-2 rounded-full transition-all" style={{width: `${downloadProgress}%`}}></div>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+                            {updateStatus === 'ready' && updateInfo && (
+                                <>
+                                    <div className="w-10 h-10 bg-indigo-500 rounded-full flex items-center justify-center text-white text-xl">🎉</div>
+                                    <div>
+                                        <p className="font-semibold text-indigo-800">Update Ready!</p>
+                                        <p className="text-sm text-indigo-600">Version {updateInfo.version} is ready to install</p>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                        <div className="flex space-x-2">
+                            {updateStatus === 'uptodate' && (
+                                <button onClick={handleCheckUpdates} className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm font-medium transition">
+                                    Check Again
+                                </button>
+                            )}
+                            {updateStatus === 'ready' && (
+                                <button onClick={handleInstallUpdate} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition">
+                                    Restart & Install
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* --- App Info (kept for completeness) --- */}
             <div className="bg-white shadow-xl rounded-xl p-6 border border-gray-200">
                 <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
@@ -218,7 +341,7 @@ export default function Profile() {
                         <label className="block text-gray-600 text-sm mb-2 font-medium">Version</label>
                         <input
                             type="text"
-                            value="v1.0.0"
+                            value={appVersion}
                             readOnly
                             className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
                         />

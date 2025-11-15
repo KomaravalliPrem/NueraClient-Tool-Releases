@@ -6,6 +6,7 @@ import { doToast } from "./utils/toastHelper";
 
 import Layout from "./components/Layout";
 import ErrorBoundary from './components/ErrorBoundary';
+import UpdateNotification from './components/UpdateNotification';
 import { useEffect } from 'react';
 import Dashboard from "./pages/Dashboard";
 import Connections from "./pages/Connections";
@@ -110,6 +111,7 @@ export default function App() {
       </Router>
 
       <ToastContainer position="top-right" autoClose={3000} />
+      <UpdateNotification />
     </>
   );
 }

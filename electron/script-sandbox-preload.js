@@ -1,4 +1,5 @@
 // script-sandbox-preload.js
+// Security: This file executes user-provided scripts in a sandboxed environment
 const { contextBridge, ipcRenderer } = require('electron');
 
 console.log('--- script-sandbox-preload.js is loading ---');
@@ -41,7 +42,31 @@ async function executeScriptAndSendResult(scriptContent, payload, msgType, index
         // Reset userHandlePayloadFunction for each run to avoid stale references
         userHandlePayloadFunction = null; 
 
-        // Execute the user's script directly using eval.
+        // Security: Validate script content before execution
+        if (!scriptContent || typeof scriptContent !== 'string') {
+            throw new Error('Invalid script content');
+        }
+        
+        // Sanitize script content - remove dangerous patterns
+        const dangerousPatterns = [
+            /require\s*\(/gi,
+            /import\s+/gi,
+            /process\./gi,
+            /__dirname/gi,
+            /__filename/gi,
+            /child_process/gi,
+            /fs\./gi
+        ];
+        
+        for (const pattern of dangerousPatterns) {
+            if (pattern.test(scriptContent)) {
+                throw new Error('Script contains forbidden operations');
+            }
+        }
+        
+        // Execute the user's script in sandboxed context
+        // Note: eval is used here intentionally for script execution in isolated sandbox
+        // eslint-disable-next-line no-eval
         eval(scriptContent); 
 
         // After evaluating the script, check if userHandlePayloadFunction was set

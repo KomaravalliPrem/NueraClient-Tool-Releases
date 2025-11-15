@@ -3,7 +3,7 @@
  * Handles schema versioning and data transformations between versions
  */
 
-const CURRENT_VERSION = '0.0.7';
+const CURRENT_VERSION = '1.0.3';
 
 /**
  * Migration steps - define one for each version that needs migration
@@ -49,6 +49,20 @@ export const migrations = [
 
       // TODO: In future versions, migrate plaintext passwords to credentialsKey
       // if credentials support is added
+    },
+  },
+  {
+    version: '1.0.2',
+    description: 'Update to version 1.0.2',
+    migrate: (store) => {
+      store.set('_schemaVersion', '1.0.2');
+    },
+  },
+  {
+    version: '1.0.3',
+    description: 'Update to version 1.0.3 - In-app update banner',
+    migrate: (store) => {
+      store.set('_schemaVersion', '1.0.3');
     },
   },
 ];

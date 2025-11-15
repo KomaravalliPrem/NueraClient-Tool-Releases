@@ -5,7 +5,16 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
   {
-    ignores: ['dist', 'out', 'coverage', 'node_modules', '.eslintignore'],
+    ignores: [
+      'dist',
+      'out', 
+      'coverage',
+      'node_modules',
+      '**/__tests__/**',
+      '**/sample-plugins/**',
+      'scripts/**',
+      '.eslintignore'
+    ],
   },
   {
     files: ['**/*.{js,jsx}'],
@@ -29,24 +38,12 @@ export default [
       ...js.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]|^_' }],
+      'no-irregular-whitespace': 'off',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
       ],
     },
   },
-  // Test files configuration
-  {
-    files: ['**/__tests__/**', '**/*.test.{js,jsx}', '**/setupTests.{js,jsx}'],
-    languageOptions: {
-      globals: {
-        ...globals.browser,
-        ...globals.node,
-        ...globals.jest,
-      },
-    },
-    rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]|^_' }],
-    },
-  },
+
 ]

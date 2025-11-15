@@ -514,21 +514,7 @@ class MQTTService {
                         }
                     }
 
-                    try {
-                        const parsedJson = JSON.parse(messagePayloadString);
-                        // Handle any valid JSON: objects, arrays, primitives
-                        messagePayloadString = JSON.stringify(parsedJson, null, 2); // Pretty print JSON
-                        detectedFormat = 'JSON';
-                        console.log('Detected JSON format.'); // New debug log
-                    } catch (e) {
-                        // Not JSON. Check if it looks like XML (basic heuristic)
-                        if (messagePayloadString.trim().startsWith('<') && messagePayloadString.trim().endsWith('>')) {
-                            detectedFormat = 'XML';
-                            console.log('Detected XML format.'); // New debug log
-                        }
-                        // Add more explicit checks for Hex/Markdown if they are common and need specific detection.
-                        // For now, if not JSON/XML and no replacement char, it stays 'Plain Text'.
-                    }
+
                 }
 
                 const messageData = {

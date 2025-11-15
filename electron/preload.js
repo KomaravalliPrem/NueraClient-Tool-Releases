@@ -277,6 +277,7 @@ try {
         },
         getUserSettings: () => ipcRenderer.invoke('get-user-settings'),
         saveUserSettings: (settings) => ipcRenderer.invoke('save-user-settings', settings),
+        getAppVersion: () => ipcRenderer.invoke('get-app-version'),
         getSettings: () => ipcRenderer.invoke('settings:get'),
         saveSettings: (settings) => ipcRenderer.invoke('settings:save', settings),
         clearAllPersistedMessages: () => ipcRenderer.invoke('history:clear-messages'),
@@ -355,6 +356,22 @@ try {
                 };
                 ipcRenderer.on('update-downloaded', subscription);
                 return () => ipcRenderer.removeListener('update-downloaded', subscription);
+            },
+            onUpdateError: (callback) => {
+                const subscription = (event, error) => {
+                    console.log('[preload.js] Received update-error event:', error.message);
+                    callback(error);
+                };
+                ipcRenderer.on('update-error', subscription);
+                return () => ipcRenderer.removeListener('update-error', subscription);
+            },
+            onUpdateNotAvailable: (callback) => {
+                const subscription = (event, info) => {
+                    console.log('[preload.js] Received update-not-available event');
+                    callback(info);
+                };
+                ipcRenderer.on('update-not-available', subscription);
+                return () => ipcRenderer.removeListener('update-not-available', subscription);
             },
         },
 

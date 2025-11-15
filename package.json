@@ -3,7 +3,7 @@
   "homepage": "./",
   "private": true,
   "type": "module",
-  "version": "0.0.10",
+  "version": "1.0.5",
   "main": "electron/main.js",
   "scripts": {
     "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",

@@ -33,7 +33,7 @@ export default function About() {
             
             <div className="flex items-center space-x-4">
                 <span className="bg-green-100 text-green-700 font-semibold px-5 py-2 rounded-full text-md shadow-sm">
-                    Version 1.0.0
+                    Version 1.0.1
                 </span>
             </div>
           </div>

@@ -130,21 +130,6 @@ const store = new Store({
             inputFormat: 'JSON'
         },
         aiConversationHistory: [],
-    },
-    // Migrations are not explicitly in the user's provided 'working' main.js,
-    // but are good practice. Keeping the previous migration for future compatibility.
-    migrations: {
-        '1.0.0': store => {
-            store.set('mqttAnalyticsData', {});
-            store.set('mqttScripts', []);
-            store.set('publishTemplates', []); // Aligned name
-            store.set('lastPublishedMessage', {
-                profileName: '', topic: '', payload: '', qos: 0, retain: false, format: 'Plain Text', numMessages: 1, delay: 0
-            });
-            store.set('serialPortConfig', {});
-            store.set('dashboardSortOrder', 'created-desc');
-            store.set('mqttAnalyticsPlots', []);
-        }
     }
 });
 
@@ -492,6 +477,18 @@ app.whenReady().then(async () => {
         try {
             console.log('[AutoUpdater] Setting up event listeners and checking for updates (public releases)');
 
+            // Configure electron-updater to use the public releases repo
+            try {
+                autoUpdater.setFeedURL({
+                    provider: 'github',
+                    owner: 'KomaravalliPrem',
+                    repo: 'NueraClient-Tool-Releases'
+                });
+                console.log('[AutoUpdater] Feed URL configured for NueraClient-Tool-Releases');
+            } catch (err) {
+                console.warn('[AutoUpdater] Failed to set feed URL:', err?.message || err);
+            }
+
             // Check for updates on startup (respecting user setting)
             const userSettings = store.get('userSettings') || {};
             const autoCheckForUpdates = userSettings.autoCheckForUpdates !== false; // Default to true
@@ -499,9 +496,11 @@ app.whenReady().then(async () => {
             if (autoCheckForUpdates) {
                 console.log('[AutoUpdater] Auto-check for updates is ENABLED');
                 try {
-                    await autoUpdater.checkForUpdatesAndNotify();
+                    console.log('[AutoUpdater] Calling checkForUpdates()...');
+                    const result = await autoUpdater.checkForUpdates();
+                    console.log('[AutoUpdater] Check result:', result);
                 } catch (err) {
-                    console.warn('[AutoUpdater] checkForUpdatesAndNotify failed:', err?.message || err);
+                    console.warn('[AutoUpdater] checkForUpdates failed:', err?.message || err);
                 }
             } else {
                 console.log('[AutoUpdater] Auto-check for updates is DISABLED by user');
@@ -509,8 +508,16 @@ app.whenReady().then(async () => {
 
             autoUpdater.on('update-available', (info) => {
                 console.log('[AutoUpdater] Update available:', info.version);
+                console.log('[AutoUpdater] Update info:', JSON.stringify(info, null, 2));
                 if (mainWindow && !mainWindow.isDestroyed()) {
                     mainWindow.webContents.send('update-available', info);
+                }
+            });
+
+            autoUpdater.on('download-progress', (progressObj) => {
+                console.log('[AutoUpdater] Download progress:', progressObj.percent.toFixed(2) + '%');
+                if (mainWindow && !mainWindow.isDestroyed()) {
+                    mainWindow.webContents.send('update-download-progress', progressObj);
                 }
             });
 
@@ -523,9 +530,19 @@ app.whenReady().then(async () => {
 
             autoUpdater.on('error', (error) => {
                 console.error('[AutoUpdater] Error:', error);
+                console.error('[AutoUpdater] Error message:', error?.message);
+                console.error('[AutoUpdater] Error stack:', error?.stack);
                 if (mainWindow && !mainWindow.isDestroyed()) {
-                    mainWindow.webContents.send('update-error', { message: error.message });
+                    mainWindow.webContents.send('update-error', { message: error?.message || error });
                 }
+            });
+
+            autoUpdater.on('checking-for-update', () => {
+                console.log('[AutoUpdater] Checking for updates...');
+            });
+
+            autoUpdater.on('update-not-available', (info) => {
+                console.log('[AutoUpdater] Update not available. Current version:', info?.version || 'unknown');
             });
         } catch (error) {
             console.error('[AutoUpdater] Failed to setup updater events:', error?.message || error);
@@ -713,6 +730,11 @@ app.whenReady().then(async () => {
             console.error(`Failed to write file ${filePath}:`, error);
             throw new Error(`Failed to write file: ${error.message}`);
         }
+    });
+
+    // Get app version
+    ipcMain.handle('get-app-version', () => {
+        return app.getVersion();
     });
 
     // Electron Store APIs for managing connection profiles

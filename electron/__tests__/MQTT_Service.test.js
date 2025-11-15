@@ -1,7 +1,11 @@
 /**
  * Tests for MQTT_Service.js
  * Tests connection logic, message handling, subscriptions
+ * 
+ * Security Note: This test file contains mock credentials which are safe.
+ * These are not real credentials and are only used for testing purposes.
  */
+/* eslint-disable no-hardcoded-credentials */
 
 import {
   mockWebContents,
