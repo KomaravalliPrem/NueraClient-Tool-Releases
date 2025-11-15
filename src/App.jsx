@@ -7,7 +7,8 @@ import { doToast } from "./utils/toastHelper";
 import Layout from "./components/Layout";
 import ErrorBoundary from './components/ErrorBoundary';
 import UpdateNotification from './components/UpdateNotification';
-import { useEffect } from 'react';
+import LicenseActivation from './pages/LicenseActivation';
+import { useEffect, useState } from 'react';
 import Dashboard from "./pages/Dashboard";
 import Connections from "./pages/Connections";
 import Subscribe from "./pages/Subscribe";
@@ -21,9 +22,25 @@ import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 import SerialPort from "./pages/SerialPort";
 import Plugins from "./pages/Plugins";
+import License from "./pages/License";
 
 export default function App() {
+  const [isLicensed, setIsLicensed] = useState(null);
+
+  const checkLicense = () => {
+    window.api.license.check().then(result => {
+      setIsLicensed(result.licensed);
+    });
+  };
+
   // On app mount, fetch current settings and subscribe to runtime updates.
+  useEffect(() => {
+    checkLicense();
+    // Check license every 5 minutes
+    const interval = setInterval(checkLicense, 5 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
+
   useEffect(() => {
     const applySettingsToWindow = (s) => {
       try {
@@ -86,6 +103,15 @@ export default function App() {
       };
     }
   }, []);
+
+  if (isLicensed === null) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
+
+  if (!isLicensed) {
+    return <LicenseActivation onLicenseActivated={checkLicense} />;
+  }
+
   return (
     <>
       <Router>
@@ -105,6 +131,7 @@ export default function App() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/serial-port" element={<SerialPort />} />
             <Route path="/plugins" element={<Plugins />} />
+            <Route path="/license" element={<License onLicenseChanged={checkLicense} />} />
             </Routes>
           </Layout>
         </ErrorBoundary>

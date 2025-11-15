@@ -396,6 +396,15 @@ try {
                 return ipcRenderer.invoke('system-logs:get-recent', limit);
             }
         },
+
+        // ⭐ NEW: License Management API
+        license: {
+            check: () => ipcRenderer.invoke('license:check'),
+            activate: (licenseKey) => ipcRenderer.invoke('license:activate', licenseKey),
+            deactivate: () => ipcRenderer.invoke('license:deactivate'),
+            getInfo: () => ipcRenderer.invoke('license:get-info'),
+            getMachineId: () => ipcRenderer.invoke('license:get-machine-id'),
+        },
     });
     console.log('--- preload.js: window.api successfully exposed ---');
 } catch (error) {

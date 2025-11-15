@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url'; // Corrected syntax
 import { dirname } from 'path'; // Explicitly import dirname
 import { addSystemLog, getSystemLogs, clearAllSystemLogs } from './SystemLogManager.js';
 import { runMigrations, getMigrationStatus, validateStoreIntegrity } from './StoreMigrations.js';
+import LicenseManager from './LicenseManager.js';
 
 // ⭐ FIXED: electron-updater is a CommonJS module, use dynamic import
 let autoUpdater = null;
@@ -67,6 +68,7 @@ let serialService; // Renamed from serialPortService to align with user's provid
 let aiService; // AI service instance - now module-level so it's accessible in IPC handlers
 let pluginManager; // Plugin manager instance
 let systemLogger;
+let licenseManager; // License manager instance
 
 // Initialize Electron Store
 const store = new Store({
@@ -463,6 +465,16 @@ const handleIncomingMqttMessage = async (messageData) => {
 
 
 app.whenReady().then(async () => {
+    // Initialize License Manager
+    licenseManager = new LicenseManager();
+    const licenseStatus = licenseManager.checkLicense();
+    
+    if (!licenseStatus.licensed) {
+        console.warn('[License] No valid license found:', licenseStatus.message);
+    } else {
+        console.log('[License] Valid license found for:', licenseStatus.data.email);
+    }
+    
     // ⭐ FIXED: Auto-updater is already loaded at module level
     console.log('[AutoUpdater] Setup Status - isDev:', isDev, ', DEBUG:', DEBUG_AUTO_UPDATER, ', Ready:', autoUpdaterReady);
     // Using public GitHub releases — no token loading from keytar or env required.
@@ -1768,6 +1780,27 @@ ipcMain.handle('settings:get', () => {
             console.error('[IPC] Failed to get system logs:', error);
             return [];
         }
+    });
+
+    // ⭐ NEW: License IPC Handlers
+    ipcMain.handle('license:check', () => {
+        return licenseManager.checkLicense();
+    });
+
+    ipcMain.handle('license:activate', (_event, licenseKey) => {
+        return licenseManager.activateLicense(licenseKey);
+    });
+
+    ipcMain.handle('license:deactivate', () => {
+        return licenseManager.deactivateLicense();
+    });
+
+    ipcMain.handle('license:get-info', () => {
+        return licenseManager.getLicenseInfo();
+    });
+
+    ipcMain.handle('license:get-machine-id', () => {
+        return licenseManager.getMachineId();
     });
 
 app.on('window-all-closed', () => {

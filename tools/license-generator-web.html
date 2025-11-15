@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>License Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+    input, button { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+    button { background: #007bff; color: white; border: none; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    .result { background: #f0f0f0; padding: 15px; margin-top: 20px; word-break: break-all; }
+    label { font-weight: bold; display: block; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>License Generator</h1>
+  
+  <form id="licenseForm">
+    <label>Customer Email:</label>
+    <input type="email" id="email" required placeholder="customer@example.com">
+    
+    <label>Expiry Date:</label>
+    <input type="date" id="expiryDate" required>
+    
+    <label>Max Instances:</label>
+    <input type="number" id="maxInstances" value="1" min="1">
+    
+    <label>
+      <input type="checkbox" id="lifetime"> Lifetime License (No Expiry)
+    </label>
+    
+    <button type="submit">Generate License</button>
+  </form>
+  
+  <div id="result" class="result" style="display:none;">
+    <h3>Generated License:</h3>
+    <p id="licenseKey"></p>
+    <button onclick="copyLicense()">Copy License</button>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000/api/generate-license';
+    
+    document.getElementById('lifetime').addEventListener('change', (e) => {
+      document.getElementById('expiryDate').disabled = e.target.checked;
+    });
+    
+    document.getElementById('licenseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value;
+      const isLifetime = document.getElementById('lifetime').checked;
+      const expiryDate = isLifetime ? '9999-12-31' : document.getElementById('expiryDate').value;
+      const maxInstances = parseInt(document.getElementById('maxInstances').value);
+      
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, expiryDate, maxInstances })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          document.getElementById('licenseKey').textContent = data.license;
+          document.getElementById('result').style.display = 'block';
+        } else {
+          alert('Error: ' + data.error);
+        }
+      } catch (error) {
+        alert('Failed to generate license: ' + error.message);
+      }
+    });
+    
+    function copyLicense() {
+      const license = document.getElementById('licenseKey').textContent;
+      navigator.clipboard.writeText(license);
+      alert('License copied to clipboard!');
+    }
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
   "homepage": "./",
   "private": true,
   "type": "module",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "main": "electron/main.js",
   "scripts": {
     "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
@@ -22,6 +22,7 @@
     "html-react-parser": "^5.2.5",
     "lucide-react": "^0.522.0",
     "mqtt": "^5.13.1",
+    "node-machine-id": "^1.1.12",
     "prismjs": "^1.30.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
