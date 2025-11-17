@@ -7,6 +7,7 @@ import CodeEditor from '../components/CodeEditor';
 
 import { FiUpload, FiSave, FiPlay, FiPlus, FiEdit, FiTrash } from "react-icons/fi"; // For icons
 import { doToast } from "../utils/toastHelper";
+import { useLanguage } from "../contexts/LanguageContext";
 
 // Default script template - defined outside component to avoid recreation
 const DEFAULT_SCRIPT_CONTENT = String.raw`/**
@@ -75,6 +76,7 @@ const DEFAULT_INPUT = `{
 }`;
 
 const Script = () => {
+    const { t } = useLanguage();
     const navigate = useNavigate();
     const highlightedOutputRef = useRef(null);
     const [isApiReady, setIsApiReady] = useState(false);
@@ -187,7 +189,7 @@ const Script = () => {
                     }
                 } catch (error) {
                     console.error("Failed to fetch initial data for Script tab:", error);
-                        doToast.error("Failed to load connections or saved scripts.");
+                        doToast.t.error('failedToLoadConnectionsOrScripts');
                 }
             };
             fetchInitialData();
@@ -207,7 +209,7 @@ const Script = () => {
                     formattedResult = String(result);
                 }
                 setOutput(formattedResult);
-                    doToast.success("Script executed successfully!");
+                    doToast.t.success('scriptExecutedSuccessfully');
             });
 
             // Listen for script execution errors from main process
@@ -216,12 +218,12 @@ const Script = () => {
                 if (typeof errorMsg === 'string') {
                     displayError = `Script Error:\n${errorMsg}`;
                     const firstLine = errorMsg.split('\n')[0];
-                        doToast.error(`Script execution failed: ${firstLine}`);
+                        doToast.t.error('scriptExecutionFailed', { error: firstLine });
                 } else if (errorMsg && typeof errorMsg === 'object' && errorMsg.message) {
                     displayError = `Script Error: ${errorMsg.message}\n${errorMsg.stack || ''}`;
-                        doToast.error(`Script execution failed: ${errorMsg.message}`);
+                        doToast.t.error('scriptExecutionFailed', { error: errorMsg.message });
                 } else {
-                        doToast.error("Script execution failed. Check output for errors.");
+                        doToast.t.error('scriptExecutionFailedCheckOutput');
                 }
                 setOutput(displayError);
             });
@@ -276,7 +278,7 @@ const Script = () => {
                     }
                 } catch (error) {
                     console.error("Failed to fetch topics for selected profile:", error);
-                        doToast.error("Failed to load topics.");
+                        doToast.t.error('failedToLoadTopics');
                 }
             } else {
                 setAvailableTopics([]);
@@ -311,7 +313,7 @@ const Script = () => {
     // Function to run the user's script by sending it to the main process
     const runScript = async () => {
         if (!isApiReady || !window.api.runScriptInSandbox) {
-            doToast.error("Electron API not ready for script execution.");
+            doToast.t.error('electronApiNotAvailable');
             return;
         }
 
@@ -322,7 +324,7 @@ const Script = () => {
                 try {
                     payloadToSend = JSON.parse(input);
                 } catch (e) {
-                    doToast.error("Input is not valid JSON. Please correct or change format to Plaintext.");
+                    doToast.t.error('inputNotValidJson');
                     setOutput(`Input Parsing Error: ${e.message}\nPlease ensure input is valid JSON or select Plaintext format.`);
                     return;
                 }
@@ -347,22 +349,22 @@ const Script = () => {
             const errorMsg = `Failed to execute script: ${e.message}`;
             console.error(errorMsg);
             setOutput(errorMsg);
-            doToast.error("Script execution failed");
+            doToast.t.error('scriptExecutionFailedGeneric');
         }
     };
 
     // ⭐ NEW: Handle saving the script for analytics
     const handleSaveAnalyticsScript = async () => {
         if (!isApiReady || !window.api.saveMqttScript) {
-            doToast.error("Electron API not ready for saving scripts.");
+            doToast.t.error('electronApiNotAvailable');
             return;
         }
         if (!scriptName.trim()) {
-            doToast.error("Script Name cannot be empty.");
+            doToast.t.error('scriptNameCannotBeEmpty');
             return;
         }
         if (!selectedProfile || !selectedTopic) {
-            doToast.error("Please select both a Profile and a Topic for the analytics script.");
+            doToast.t.error('selectProfileAndTopic');
             return;
         }
 
@@ -405,13 +407,13 @@ const Script = () => {
         setSelectedTopic(scriptToLoad.topic);
         setScript(scriptToLoad.scriptContent);
         setEditingScriptId(scriptToLoad.id);
-        doToast.info(`Loaded script: ${scriptToLoad.name}`);
+        doToast.t.info('scriptLoaded', { name: scriptToLoad.name });
     };
 
     // ⭐ NEW: Handle deleting a saved script
     const handleDeleteScript = async (scriptNameToDelete) => {
         if (!isApiReady || !window.api.deleteMqttScript) {
-            doToast.error("Electron API not ready for deleting scripts.");
+            doToast.t.error('electronApiNotAvailable');
             return;
         }
         // Replace window.confirm with a custom modal for better UX in Electron
@@ -486,7 +488,7 @@ const Script = () => {
     // Original handleSave (kept for general file save)
     const handleSave = async () => {
         if (!isApiReady || !window.api.showSaveDialog || !window.api.writeFile) {
-            doToast.error("Electron API not ready for file saving.");
+            doToast.t.error('electronApiNotAvailable');
             return;
         }
 
@@ -499,13 +501,13 @@ const Script = () => {
 
             if (!result.canceled && result.filePath) {
                 await window.api.writeFile(result.filePath, script);
-                doToast.success(`Script saved to: ${result.filePath.split(/[\\/]/).pop()}`);
+                doToast.t.success('scriptSavedToFile', { file: result.filePath.split(/[\\/]/).pop() });
             } else {
-                doToast.info("Script save cancelled.");
+                doToast.t.info('scriptSaveCancelled');
             }
         } catch (error) {
             console.error("Error saving script file:", error);
-            doToast.error(`Failed to save file: ${error.message}`);
+            doToast.t.error('failedToSaveFile', { error: error.message });
         }
     };
 
@@ -516,10 +518,10 @@ const Script = () => {
                 onClick={() => navigate("/")}
                 className="px-4 py-2 mb-6 rounded-md bg-purple-600 text-white hover:bg-purple-700 shadow-md transition self-start flex items-center gap-2 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500"
             >
-                <span className="text-lg">&larr;</span> Back to Dashboard
+                <span className="text-lg">&larr;</span> {t('backToDashboard')}
             </button>
 
-            <h1 className="text-2xl font-bold text-purple-700 mb-4 border-b border-purple-300 pb-3">Script Testing & Analytics Management</h1>
+            <h1 className="text-2xl font-bold text-purple-700 mb-4 border-b border-purple-300 pb-3">{t('scriptTestingAnalytics')}</h1>
 
             {/* Script Editing Block */}
             <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg mb-6">
@@ -528,7 +530,7 @@ const Script = () => {
                         className="border border-purple-300 px-2 py-1 rounded text-sm bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
                         defaultValue="JavaScript"
                     >
-                        <option value="JavaScript">JavaScript</option>
+                        <option value="JavaScript">{t('javascript')}</option>
                     </select>
 
                     <div className="flex gap-2">
@@ -536,13 +538,13 @@ const Script = () => {
                             onClick={handleImport}
                             className="flex items-center gap-1 border border-purple-300 px-3 py-1 rounded text-sm text-purple-700 hover:bg-purple-100 transition focus:outline-none focus:ring-2 focus:ring-purple-500"
                         >
-                            <FiUpload size={14} /> Import .js file
+                            <FiUpload size={14} /> {t('importJsFile')}
                         </button>
                         <button
                             onClick={handleSave}
                             className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-1 text-sm rounded shadow-md transition focus:outline-none focus:ring-2 focus:ring-gray-500"
                         >
-                            <FiSave size={14} /> Save to File
+                            <FiSave size={14} /> {t('saveToFile')}
                         </button>
                     </div>
                 </div>
@@ -556,12 +558,12 @@ const Script = () => {
             {/* Input Section */}
             <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg mb-4">
                 <div className="flex justify-between items-center mb-2">
-                    <h2 className="font-semibold text-purple-700">Test Input</h2>
+                    <h2 className="font-semibold text-purple-700">{t('testInput')}</h2>
                     <button
                         onClick={runScript}
                         className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-1 rounded text-sm shadow-md transition focus:outline-none focus:ring-2 focus:ring-purple-500 flex items-center gap-1"
                     >
-                        <FiPlay size={14} /> Test Current Script
+                        <FiPlay size={14} /> {t('testCurrentScript')}
                     </button>
                 </div>
                 <textarea
@@ -572,21 +574,21 @@ const Script = () => {
                     spellCheck="false"
                 />
                 <div className="mt-2">
-                    <label className="text-sm text-gray-700 mr-2">Format:</label>
+                    <label className="text-sm text-gray-700 mr-2">{t('format')}:</label>
                     <select
                         value={inputFormat}
                         onChange={(e) => setInputFormat(e.target.value)}
                         className="p-1 border border-gray-300 rounded text-sm bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
                     >
-                        <option value="JSON">JSON</option>
-                        <option value="Plaintext">Plaintext</option>
+                        <option value="JSON">{t('json')}</option>
+                        <option value="Plaintext">{t('plaintext')}</option>
                     </select>
                 </div>
             </div>
 
             {/* Output */}
             <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg mb-6">
-                <h2 className="font-semibold text-purple-700 mb-2">Test Output</h2>
+                <h2 className="font-semibold text-purple-700 mb-2">{t('testOutput')}</h2>
                 <pre className="bg-gray-50 p-3 border border-gray-300 rounded text-sm overflow-auto custom-scrollbar max-h-[250px]">
                     <code
                         ref={highlightedOutputRef}
@@ -599,35 +601,35 @@ const Script = () => {
 
             {/* Analytics Script Management Section */}
             <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg mb-6">
-                <h2 className="text-xl font-bold text-purple-700 mb-3 border-b border-purple-300 pb-2">Analytics Script Configuration</h2>
+                <h2 className="text-xl font-bold text-purple-700 mb-3 border-b border-purple-300 pb-2">{t('analyticsScriptConfig')}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
-                        <label htmlFor="scriptName" className="block text-sm font-medium text-gray-700 mb-1">Script Name:</label>
+                        <label htmlFor="scriptName" className="block text-sm font-medium text-gray-700 mb-1">{t('scriptName')}:</label>
                         <input
                             type="text"
                             id="scriptName"
                             value={scriptName}
                             onChange={(e) => setScriptName(e.target.value)}
-                            placeholder="e.g., Temperature Extractor"
+                            placeholder={t('scriptNamePlaceholder')}
                             className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
                         />
                     </div>
                     <div>
-                        <label htmlFor="profileSelect" className="block text-sm font-medium text-gray-700 mb-1">Associate with Profile:</label>
+                        <label htmlFor="profileSelect" className="block text-sm font-medium text-gray-700 mb-1">{t('associateWithProfile')}:</label>
                         <select
                             id="profileSelect"
                             value={selectedProfile}
                             onChange={(e) => setSelectedProfile(e.target.value)}
                             className="w-full p-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                         >
-                            <option value="">Select a Profile</option>
+                            <option value="">{t('selectProfile')}</option>
                             {availableProfiles.map(profile => (
                                 <option key={profile} value={profile}>{profile}</option>
                             ))}
                         </select>
                     </div>
                     <div>
-                        <label htmlFor="topicSelect" className="block text-sm font-medium text-gray-700 mb-1">Associate with Topic:</label>
+                        <label htmlFor="topicSelect" className="block text-sm font-medium text-gray-700 mb-1">{t('associateWithTopic')}:</label>
                         <select
                             id="topicSelect"
                             value={selectedTopic}
@@ -635,7 +637,7 @@ const Script = () => {
                             className="w-full p-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                             disabled={!selectedProfile || availableTopics.length === 0}
                         >
-                            <option value="">Select a Topic</option>
+                            <option value="">{t('selectTopic')}</option>
                             {availableTopics.map(topic => (
                                 <option key={topic} value={topic}>{topic}</option>
                             ))}
@@ -646,24 +648,24 @@ const Script = () => {
                     onClick={handleSaveAnalyticsScript}
                     className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-md transition focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center gap-2 transform hover:scale-105"
                 >
-                    <FiSave size={16} /> {editingScriptId ? "Update Analytics Script" : "Save as Analytics Script"}
+                    <FiSave size={16} /> {editingScriptId ? t('updateAnalyticsScript') : t('saveAsAnalyticsScript')}
                 </button>
             </div>
 
             {/* Saved Analytics Scripts List */}
             <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg mb-6">
-                <h2 className="text-xl font-bold text-purple-700 mb-3 border-b border-purple-300 pb-2">Saved Analytics Scripts</h2>
+                <h2 className="text-xl font-bold text-purple-700 mb-3 border-b border-purple-300 pb-2">{t('savedAnalyticsScripts')}</h2>
                 {savedScripts.length === 0 ? (
-                    <p className="text-gray-600 italic">No analytics scripts saved yet.</p>
+                    <p className="text-gray-600 italic">{t('noAnalyticsScripts')}</p>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Profile</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Topic</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('name')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('profile')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('topic')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">

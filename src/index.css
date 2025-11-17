@@ -5,6 +5,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Dark mode styles */
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  background-color: #1a1a1a;
+  color: #e5e5e5;
+}
+
 /* Import PrismJS theme */
 @import 'prismjs/themes/prism.css'; /* Use 'prism-tomorrow.css' for dark theme */
 
@@ -17,6 +27,7 @@
 body {
   font-family: 'Inter', sans-serif;
   background-color: theme('colors.slack.background');
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Hover effect for table rows */

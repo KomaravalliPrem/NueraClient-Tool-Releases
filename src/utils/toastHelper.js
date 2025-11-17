@@ -1,19 +1,15 @@
 /**
- * Toast Helper Utility
+ * Toast Helper Utility with Translation Support
  * 
  * This utility provides guarded toast functions that respect the `showNotifications` setting
- * from the application settings (window.appSettings.app.showNotifications).
+ * and support multilingual notifications.
  * 
  * Usage:
  *   import { doToast } from '../utils/toastHelper';
- *   doToast.success('Operation completed!');
- *   doToast.error('Something went wrong.');
- *   doToast.info('For your information...');
- *   doToast.warning('Be careful!');
+ *   doToast.success('Operation completed!'); // Direct message (backward compatible)
+ *   doToast.t.success('settingsSaved'); // Translation key (recommended)
  * 
  * The toast will only be shown if showNotifications is true in the Settings.
- * Note: All notifications are gated through this central location, so disabling
- * "Show Desktop Notifications" in Settings will disable all toasts app-wide.
  */
 
 import { toast } from 'react-toastify';
@@ -25,17 +21,48 @@ import { toast } from 'react-toastify';
 const isNotificationsEnabled = () => {
   try {
     const enabled = window?.appSettings?.app?.showNotifications;
-    // Explicitly check if it's false; undefined or missing means enabled (true)
     return enabled !== false;
   } catch {
-    return true; // Default to true if there's any error
+    return true;
   }
 };
 
 /**
- * Guarded toast object with success, error, info, and warning methods.
- * Each method checks isNotificationsEnabled() before calling the actual toast.
- * This ensures the "Show Desktop Notifications" setting is respected everywhere.
+ * Gets translation function from window context.
+ * Falls back to returning the key if translation is not available.
+ */
+const getTranslation = (key, params = {}) => {
+  try {
+    // Wait a bit for window.__translate to be available
+    const maxAttempts = 10;
+    let attempts = 0;
+    
+    const tryTranslate = () => {
+      if (window.__translate && typeof window.__translate === 'function') {
+        let translated = window.__translate(key);
+        // Replace parameters in the translated string
+        Object.keys(params).forEach(paramKey => {
+          translated = translated.replace(`{${paramKey}}`, params[paramKey]);
+        });
+        return translated;
+      }
+      return null;
+    };
+    
+    // Try immediately first
+    const result = tryTranslate();
+    if (result) return result;
+    
+    // If not available, return key as fallback
+    // The translation will be applied when the component re-renders
+    return key;
+  } catch {
+    return key;
+  }
+};
+
+/**
+ * Standard toast object (backward compatible - accepts direct messages)
  */
 export const doToast = {
   success: (message) => {
@@ -56,6 +83,33 @@ export const doToast = {
   warning: (message) => {
     if (isNotificationsEnabled()) {
       toast.warning(message);
+    }
+  },
+  
+  /**
+   * Translation-aware toast methods
+   * Usage: doToast.t.success('translationKey', { param: 'value' })
+   */
+  t: {
+    success: (key, params) => {
+      if (isNotificationsEnabled()) {
+        toast.success(getTranslation(key, params));
+      }
+    },
+    error: (key, params) => {
+      if (isNotificationsEnabled()) {
+        toast.error(getTranslation(key, params));
+      }
+    },
+    info: (key, params) => {
+      if (isNotificationsEnabled()) {
+        toast.info(getTranslation(key, params));
+      }
+    },
+    warning: (key, params) => {
+      if (isNotificationsEnabled()) {
+        toast.warning(getTranslation(key, params));
+      }
     }
   }
 };

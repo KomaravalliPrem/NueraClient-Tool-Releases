@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { doToast } from "../utils/toastHelper";
+import { useLanguage } from '../contexts/LanguageContext';
 import { PlusCircle, Save, XCircle, ChevronLeft, Upload, FileText, RefreshCw } from "lucide-react"; // Added RefreshCw for client ID regeneration
 import {mqttDefaults} from '~electron/MQTT_files/mqttDefaults.js';
 // Reusable Toggle component
@@ -97,6 +98,7 @@ const initialForm = {
 
 
 const Connections = () => {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   // ⭐ MODIFIED: Use editId instead of editIndex
@@ -116,7 +118,7 @@ const Connections = () => {
       console.log("Connections: window.api is ready.");
     } else {
       console.log("Connections: window.api is NOT ready.");
-      doToast.error("Electron API not available. Please restart application.");
+      doToast.t.error('electronApiNotAvailable');
     }
     // Apply any settings already available on window (populated in App.jsx)
     try {
@@ -180,12 +182,12 @@ const Connections = () => {
             setOriginalProfileId(connectionToEdit.id || "");
             setOriginalProfileName(connectionToEdit.name || "");
           } else {
-            doToast.error("Connection profile not found.");
+            doToast.t.error('profileNotFound');
             navigate("/"); // Redirect if not found
           }
         } catch (error) {
           console.error("Error loading connection for edit:", error);
-          doToast.error("Failed to load connection profile for editing.");
+          doToast.t.error('failedToLoadProfiles');
           navigate("/");
         }
       } else if (editId === null) {
@@ -243,7 +245,7 @@ const Connections = () => {
   // Handle file selection for certificates
   const handleFileSelect = useCallback(async (fieldName) => {
     if (!isApiReady || !window.api || !window.api.openFile) {
-      doToast.error("Electron API for file dialog not available.");
+      doToast.t.error('electronApiNotAvailable');
       return;
     }
     try {
@@ -259,12 +261,11 @@ const Connections = () => {
             ...prev,
             [fieldName]: filePath,
           }));
-          doToast.info(`Selected file: ${filePath.split(/[\\/]/).pop()}`);
+          doToast.success(`Selected file: ${filePath.split(/[\\/]/).pop()}`);
         } else {
-          doToast.error("Selected file path is invalid.");
+          doToast.t.error('electronApiNotAvailable');
         }
       } else {
-        doToast.info(`File selection cancelled.`);
         setForm(prev => ({
           ...prev,
           [fieldName]: "",
@@ -272,7 +273,7 @@ const Connections = () => {
       }
     } catch (error) {
       console.error("Error opening file dialog:", error);
-      doToast.error(`Failed to open file dialog: ${error.message}`);
+      doToast.t.error('electronApiNotAvailable');
     }
   }, [isApiReady]);
 
@@ -311,25 +312,25 @@ const Connections = () => {
     e.preventDefault();
 
     if (!isApiReady || !window.api) {
-      doToast.error("Electron API not available. Please restart application.");
+      doToast.t.error('electronApiNotAvailable');
       return;
     }
 
     // Basic validation
     if (!form.name.trim()) {
-      doToast.error("Profile Name is required.");
+      doToast.t.error('profileNameRequired');
       return;
     }
     if (!form.host.trim()) {
-      doToast.error("Host is required.");
+      doToast.t.error('hostRequired');
       return;
     }
     if (form.port === null || form.port === "" || isNaN(parseInt(form.port, 10))) {
-      doToast.error("Valid Port is required.");
+      doToast.t.error('portRequired');
       return;
     }
     if (form.useTLS && form.certificateType === 'Self' && (!form.caFile || !form.clientCertFile || !form.clientKeyFile)) {
-      doToast.error("All certificate files (CA, Client Cert, Client Key) are required for Self-signed TLS.");
+      doToast.t.error('allCertificatesRequired');
       return;
     }
 
@@ -382,13 +383,13 @@ const Connections = () => {
           if (connectionData.name.toLowerCase() !== originalProfileName.toLowerCase()) {
             const existingConnections = await window.api.getConnections();
             if (existingConnections.some(conn => conn.name && conn.name.toLowerCase() === connectionData.name.toLowerCase() && conn.id !== originalProfileId)) {
-              doToast.error("A profile with this new name already exists. Please choose a different name.");
+              doToast.t.error('profileWithNewNameExists');
               return;
             }
           }
           // Pass the original ID and the updated connection data
           await window.api.updateConnection(originalProfileId, connectionData);
-          doToast.success("✅ Profile updated successfully!");
+          doToast.t.success('profileUpdated');
         } else {
           throw new Error("updateConnection API not available.");
         }
@@ -397,14 +398,14 @@ const Connections = () => {
         if (window.api.saveConnection) {
           const existingConnections = await window.api.getConnections();
           if (existingConnections.some(conn => conn.name && conn.name.toLowerCase() === connectionData.name.toLowerCase())) {
-            doToast.error("A profile with this name already exists. Please choose a different name.");
+            doToast.t.error('profileWithNameExists');
             return;
           }
           // Ensure ID and createdAt are present for new profiles
           connectionData.id = form.id || crypto.randomUUID(); // Use existing form.id if set, otherwise generate
           connectionData.createdAt = form.createdAt || Date.now(); // Use existing form.createdAt if set, otherwise generate
           await window.api.saveConnection(connectionData);
-          doToast.success("✅ Profile saved successfully!");
+          doToast.t.success('profileSaved');
         } else {
           throw new Error("saveConnection API not available.");
         }
@@ -412,7 +413,7 @@ const Connections = () => {
       navigate("/"); // Go back to dashboard after save/update
     } catch (error) {
       console.error("Error saving/updating connection:", error);
-      doToast.error(`Failed to save/update profile: ${error.message}`);
+      doToast.t.error('failedToSaveProfile', { error: error.message });
     }
   };
 
@@ -421,10 +422,10 @@ const Connections = () => {
     await handleSubmit(fakeEvent);
 
     if (!isApiReady || !window.api || !window.api.mqttConnect) {
-      doToast.error("Electron API for MQTT connection not available.");
+      doToast.t.error('electronApiNotAvailable');
       return;
     }
-    doToast.info("Attempting to connect with saved/updated profile...");
+    doToast.t.info('attemptingConnect', { profile: form.name });
     window.api.mqttConnect(form);
   };
 
@@ -443,14 +444,14 @@ const Connections = () => {
             onClick={() => navigate("/")}
             className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition"
           >
-            Back to Dashboard
+            {t('backToDashboard')}
           </button>
         ) : (
           <button
             onClick={() => navigate("/")}
             className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition flex items-center gap-2"
           >
-            <ChevronLeft size={18} /> Back to Dashboard
+            <ChevronLeft size={18} /> {t('backToDashboard')}
           </button>
         )}
 
@@ -461,14 +462,14 @@ const Connections = () => {
             onClick={handleSaveProfile}
             className="bg-gray-200 text-gray-800 px-5 py-2 rounded-lg hover:bg-gray-300 shadow"
           >
-            {editId !== null ? "Update Profile" : "Save Profile"}
+            {editId !== null ? t('updateProfile') : t('saveProfile')}
           </button>
           <button
             type="button"
             onClick={handleConnect}
             className="bg-slack-primary text-white px-5 py-2 rounded-lg hover:bg-slack-hover shadow"
           >
-            Connect
+            {t('connect')}
           </button>
         </div>
       </div>
@@ -477,24 +478,24 @@ const Connections = () => {
       <form id="connection-form" onSubmit={handleSubmit} className="space-y-8">
         <div className="bg-white rounded-xl shadow p-6 space-y-8">
           <h1 className="text-2xl font-bold text-slate-800">
-            MQTT Connection Configuration
+            {t('mqttConfiguration')}
           </h1>
 
           <section>
-            <h2 className="text-xl font-semibold border-b pb-1 mb-4">General</h2>
+            <h2 className="text-xl font-semibold border-b pb-1 mb-4">{t('general')}</h2>
             <div className="grid md:grid-cols-2 gap-4">
               <TextInput
                 name="name"
                 value={form.name}
                 onChange={handleChange}
-                label="Connection Name *"
-                placeholder="e.g., My Local Broker"
+                label={t('connectionNameRequired')}
+                placeholder={t('connectionNamePlaceholder')}
               />
-              <TextInput name="host" value={form.host} onChange={handleChange} label="Host *" placeholder="e.g., localhost, broker.hivemq.com" />
-              <NumberInput name="port" value={form.port} onChange={handleChange} label="Port *" placeholder="e.g., 1883, 8883" />
+              <TextInput name="host" value={form.host} onChange={handleChange} label={t('hostRequired')} placeholder={t('hostPlaceholder')} />
+              <NumberInput name="port" value={form.port} onChange={handleChange} label={t('portRequired')} placeholder="8883" />
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Client ID (Base)
+                  {t('clientId')}
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -513,20 +514,20 @@ const Connections = () => {
                     <RefreshCw size={18} />
                   </button>
                 </div>
-                   <p className="text-xs text-gray-500 mt-1">A unique ID will be generated for each connection based on this base and profile name.</p>
+                   <p className="text-xs text-gray-500 mt-1">{t('clientIdDescription')}</p>
               </div>
               <TextInput
                 name="username"
                 value={form.username}
                 onChange={handleChange}
-                label="Username"
+                label={t('username')}
               />
               <TextInput
                 name="password"
                 type="password"
                 value={form.password}
                 onChange={handleChange}
-                label="Password"
+                label={t('password')}
               />
             </div>
 
@@ -535,7 +536,7 @@ const Connections = () => {
                 name="useTLS"
                 checked={form.useTLS}
                 onChange={handleChange}
-                label="Enable SSL/TLS"
+                label={t('enableTLS')}
               />
             </div>
 
@@ -545,12 +546,12 @@ const Connections = () => {
                   name="sslSecure"
                   checked={form.sslSecure}
                   onChange={handleChange}
-                  label="SSL Secure (Validate Certificate)"
+                  label={t('sslSecure')}
                 />
-                <TextInput name="alpn" value={form.alpn} onChange={handleChange} label="ALPN" placeholder="e.g., mqtt" />
+                <TextInput name="alpn" value={form.alpn} onChange={handleChange} label={t('alpn')} placeholder={t('alpnPlaceholder')} />
                 <div>
                   <label className="text-sm text-gray-700 block mb-1">
-                    Certificate Type
+                    {t('certificateType')}
                   </label>
                   <select
                     name="certificateType"
@@ -560,19 +561,19 @@ const Connections = () => {
                   >
                     <option value="None">None</option>
                     <option value="CA">CA signed</option>
-                    <option value="Self">Self signed</option>
+                    <option value="Self">{t('selfSigned')}</option>
                   </select>
                 </div>
 
                 {form.certificateType !== "None" && (
                   <>
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">CA Certificate File</label>
+                      <label className="text-sm text-gray-700 block mb-1">{t('caCertificateFile')}</label>
                       <div className="flex items-center gap-2">
                         <input
                           value={form.caFile}
                           readOnly
-                          placeholder="No file selected"
+                          placeholder={t('noFileSelected')}
                           className="input flex-1 bg-gray-100 cursor-not-allowed"
                         />
                         <button
@@ -601,12 +602,12 @@ const Connections = () => {
                 {form.certificateType === "Self" && (
                   <>
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">Client Certificate File</label>
+                      <label className="text-sm text-gray-700 block mb-1">{t('clientCertificateFile')}</label>
                       <div className="flex items-center gap-2">
                         <input
                           value={form.clientCertFile}
                           readOnly
-                          placeholder="No file selected"
+                          placeholder={t('noFileSelected')}
                           className="input flex-1 bg-gray-100 cursor-not-allowed"
                         />
                         <button
@@ -630,12 +631,12 @@ const Connections = () => {
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">Client Key File</label>
+                      <label className="text-sm text-gray-700 block mb-1">{t('clientKeyFile')}</label>
                       <div className="flex items-center gap-2">
                         <input
                           value={form.clientKeyFile}
                           readOnly
-                          placeholder="No file selected"
+                          placeholder={t('noFileSelected')}
                           className="input flex-1 bg-gray-500 cursor-not-allowed"
                         />
                         <button
@@ -665,51 +666,51 @@ const Connections = () => {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold border-b pb-1 mb-4">Advanced</h2>
+            <h2 className="text-xl font-semibold border-b pb-1 mb-4">{t('advanced')}</h2>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">MQTT Version</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('mqttVersion')}</label>
                 <select
                   name="mqttVersion"
                   value={form.mqttVersion}
                   onChange={handleChange}
                   className="input w-full"
                 >
-                  <option value="5.0">MQTT 5.0</option>
-                  <option value="3.1.1">MQTT 3.1.1</option>
+                  <option value="5.0">{t('mqtt50')}</option>
+                  <option value="3.1.1">{t('mqtt311')}</option>
                 </select>
               </div>
               <NumberInput
                 name="connectTimeout"
                 value={form.connectTimeout}
                 onChange={handleChange}
-                label="Connect Timeout (s)"
+                label={t('connectTimeout')}
               />
               <NumberInput
                 name="keepAlive"
                 value={form.keepAlive}
                 onChange={handleChange}
-                label="Keep Alive (s)"
+                label={t('keepAlive')}
               />
               <Toggle
                 name="autoReconnect"
                 checked={form.autoReconnect}
                 onChange={handleChange}
-                label="Auto Reconnect"
+                label={t('autoReconnect')}
               />
               {form.autoReconnect && (
                 <NumberInput
                   name="reconnectPeriod"
                   value={form.reconnectPeriod}
                   onChange={handleChange}
-                  label="Reconnect Period (ms)"
+                  label={t('reconnectPeriod')}
                 />
               )}
               <Toggle
                 name="cleanStart"
                 checked={form.cleanStart}
                 onChange={handleChange}
-                label="Clean Start (Clean Session)"
+                label={t('cleanStart')}
               />
               {form.mqttVersion === "5.0" && !form.cleanStart && (
                 <NumberInput
@@ -726,38 +727,38 @@ const Connections = () => {
                     name="receiveMaximum"
                     value={form.receiveMaximum}
                     onChange={handleChange}
-                    label="Receive Maximum"
+                    label={t('receiveMaximum')}
                   />
                   <NumberInput
                     name="maxPacketSize"
                     value={form.maxPacketSize}
                     onChange={handleChange}
-                    label="Max Packet Size"
+                    label={t('maxPacketSize')}
                   />
                   <NumberInput
                     name="topicAliasMax"
                     value={form.topicAliasMax}
                     onChange={handleChange}
-                    label="Topic Alias Maximum"
+                    label={t('topicAliasMaximum')}
                   />
                   <Toggle
                     name="requestResponseInfo"
                     checked={form.requestResponseInfo}
                     onChange={handleChange}
-                    label="Request Response Info"
+                    label={t('requestResponseInfo')}
                   />
                   <Toggle
                     name="requestProblemInfo"
                     checked={form.requestProblemInfo}
                     onChange={handleChange}
-                    label="Request Problem Info"
+                    label={t('requestProblemInfo')}
                   />
                 </>
               )}
             </div>
 
             <div className="mt-6">
-              <label className="block font-medium mb-2">User Properties</label>
+              <label className="block font-medium mb-2">{t('userProperties')}</label>
               {form.userProperties.map((prop, i) => (
                 <div key={i} className="grid md:grid-cols-3 gap-2 mb-2">
                   <input
@@ -765,7 +766,7 @@ const Connections = () => {
                     name="key"
                     value={prop.key}
                     onChange={(e) => handleUserPropertyChange(e, i)}
-                    placeholder="Key"
+                    placeholder={t('key')}
                     className="input"
                   />
                   <input
@@ -773,7 +774,7 @@ const Connections = () => {
                     name="value"
                     value={prop.value}
                     onChange={(e) => handleUserPropertyChange(e, i)}
-                    placeholder="Value"
+                    placeholder={t('value')}
                     className="input"
                   />
                   {form.userProperties.length > 1 && (
@@ -792,46 +793,46 @@ const Connections = () => {
                 onClick={handleAddUserProperty}
                 className="text-sm text-slack-primary hover:underline mt-2"
               >
-                + Add Property
+                {t('addProperty')}
               </button>
             </div>
           </section>
 
           <section>
             <h2 className="text-xl font-semibold border-b pb-1 mb-4">
-              Last Will Message
+              {t('lastWillMessage')}
             </h2>
             <div className="grid md:grid-cols-2 gap-4">
               <TextInput
                 name="willTopic"
                 value={form.willTopic}
                 onChange={handleChange}
-                label="Will Topic"
+                label={t('willTopic')}
               />
               <TextInput
                 name="willPayload"
                 value={form.willPayload}
                 onChange={handleChange}
-                label="Will Payload"
+                label={t('willPayload')}
               />
               <div>
-                <label className="text-sm text-gray-700 block mb-1">Will QoS</label>
+                <label className="text-sm text-gray-700 block mb-1">{t('willQos')}</label>
                 <select
                   name="willQoS"
                   value={form.willQoS}
                   onChange={handleChange}
                   className="input"
                 >
-                  <option value={0}>QoS 0</option>
-                  <option value={1}>QoS 1</option>
-                  <option value={2}>QoS 2</option>
+                  <option value={0}>{t('qos0')}</option>
+                  <option value={1}>{t('qos1')}</option>
+                  <option value={2}>{t('qos2')}</option>
                 </select>
               </div>
               <Toggle
                 name="willRetain"
                 checked={form.willRetain}
                 onChange={handleChange}
-                label="Will Retain"
+                label={t('willRetain')}
               />
               {form.mqttVersion === "5.0" && (
                 <>
@@ -839,39 +840,39 @@ const Connections = () => {
                     name="willDelayInterval"
                     value={form.willDelayInterval}
                     onChange={handleChange}
-                    label="Will Delay Interval (s)"
+                    label={t('willDelayInterval')}
                     min="0"
                   />
                   <NumberInput
                     name="messageExpiryInterval"
                     value={form.messageExpiryInterval}
                     onChange={handleChange}
-                    label="Message Expiry Interval (s)"
+                    label={t('messageExpiryInterval')}
                     min="0"
                   />
                   <TextInput
                     name="contentType"
                     value={form.contentType}
                     onChange={handleChange}
-                    label="Content Type"
+                    label={t('contentType')}
                   />
                   <TextInput
                     name="responseTopic"
                     value={form.responseTopic}
                     onChange={handleChange}
-                    label="Response Topic"
+                    label={t('responseTopic')}
                   />
                   <TextInput
                     name="correlationData"
                     value={form.correlationData}
                     onChange={handleChange}
-                    label="Correlation Data"
+                    label={t('correlationData')}
                   />
                   <Toggle
                     name="payloadFormat"
                     checked={form.payloadFormat}
                     onChange={handleChange}
-                    label="Payload Format Indicator"
+                    label={t('payloadFormatIndicator')}
                   />
                 </>
               )}
@@ -884,7 +885,7 @@ const Connections = () => {
               type="submit"
               className="btn-primary flex items-center gap-2 px-6 py-2"
             >
-              <Save size={18} /> {editId !== null ? "Save Changes" : "Save Profile"}
+              <Save size={18} /> {editId !== null ? t('updateProfile') : t('saveProfile')}
             </button>
           </div>
         </div>

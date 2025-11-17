@@ -11,20 +11,22 @@ import {
   CloudCog,
   Puzzle
 } from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export default function Sidebar() {
   const { pathname } = useLocation();
+  const { t } = useLanguage();
 
   const navItems = [
-    { path: "/connections", icon: <Network size={20} />, label: "Connections" },
-    { path: "/publish", icon: <Send size={20} />, label: "Publish" },
-    { path: "/serial-port", icon: <CloudCog size={20} />, label: "Serial Port" },
-    { path: "/subscribe", icon: <Eye size={20} />, label: "Subscribe" },
-    { path: "/analytics", icon: <BarChart2 size={20} />, label: "Analytics" },
-    { path: "/script", icon: <Code size={20} />, label: "Script" },
-    { path: "/log", icon: <FileText size={20} />, label: "Log" },
-    { path: "/ai-suggestions", icon: <Sparkles size={20} />, label: "AI Suggestions" },
-    { path: "/plugins", icon: <Puzzle size={20} />, label: "Plugins" },
+    { path: "/connections", icon: <Network size={20} />, label: t('connections') },
+    { path: "/publish", icon: <Send size={20} />, label: t('publish') },
+    { path: "/serial-port", icon: <CloudCog size={20} />, label: t('serialPort') },
+    { path: "/subscribe", icon: <Eye size={20} />, label: t('subscribe') },
+    { path: "/analytics", icon: <BarChart2 size={20} />, label: t('analytics') },
+    { path: "/script", icon: <Code size={20} />, label: t('script') },
+    { path: "/log", icon: <FileText size={20} />, label: t('log') },
+    { path: "/ai-suggestions", icon: <Sparkles size={20} />, label: t('aiSuggestions') },
+    { path: "/plugins", icon: <Puzzle size={20} />, label: t('plugins') },
   ];
 
   return (
@@ -65,7 +67,7 @@ export default function Sidebar() {
           }`}
         >
           <Info size={20} />
-          <span>About</span>
+          <span>{t('about')}</span>
         </Link>
       </div>
     </div>

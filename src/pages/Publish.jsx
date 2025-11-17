@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { doToast } from "../utils/toastHelper";
+import { useLanguage } from '../contexts/LanguageContext';
 import { FaFolderOpen } from "react-icons/fa"; // Using react-icons for convenience
 import { CircleDot, Eye, Trash2 } from "lucide-react"; // Eye icon for Preview, Trash2 for deleting templates
 import Prism from 'prismjs'; // For syntax highlighting
@@ -49,6 +50,7 @@ const predefinedTemplates = [
 ];
 
 const Publish = () => {
+    const { t } = useLanguage();
     const navigate = useNavigate();
     const [connections, setConnections] = useState([]);
     const [publishTemplates, setPublishTemplates] = useState([]); // State for user-saved templates
@@ -86,7 +88,7 @@ const Publish = () => {
             console.log("Publish: window.api is ready.");
         } else {
             console.log("Publish: window.api NOT ready.");
-            setTimeout(() => doToast.error("Electron API not available. Please restart application."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
         }
     }, []);
 
@@ -102,7 +104,7 @@ const Publish = () => {
             console.log("Publish: Connections loaded:", storedConnections);
         } catch (error) {
             console.error("Publish: Error loading connections:", error);
-            setTimeout(() => doToast.error("Failed to load connection profiles."), 0);
+            setTimeout(() => doToast.t.error('failedToLoadProfiles'), 0);
         }
     }, [isApiReady]);
 
@@ -118,7 +120,7 @@ const Publish = () => {
             console.log("Publish: Templates loaded:", storedTemplates);
         } catch (error) {
             console.error("Publish: Error loading templates:", error);
-            setTimeout(() => doToast.error("Failed to load publishing templates."), 0);
+            setTimeout(() => doToast.t.error('failedToLoadPublishTemplates'), 0);
         }
     }, [isApiReady]);
 
@@ -164,7 +166,7 @@ const Publish = () => {
             }
         } catch (error) {
             console.error("Publish: Error loading last published message:", error);
-            setTimeout(() => doToast.error("Failed to load last published message."), 0);
+            setTimeout(() => doToast.t.error('failedToLoadLastPublishedMessage'), 0);
         }
     }, [isApiReady]);
 
@@ -182,13 +184,31 @@ const Publish = () => {
                 setConnectedClients(prevStates => {
                     const newStates = new Map(prevStates);
                     if (status === 'success') {
-                        setTimeout(() => doToast.success(message || `✅ Connected: ${receivedProfileName}!`), 0);
+                        try {
+                            const parsed = JSON.parse(message);
+                            if (parsed.key && parsed.params) {
+                                setTimeout(() => doToast.t.success(parsed.key, parsed.params), 0);
+                            } else {
+                                setTimeout(() => doToast.success(message || `✅ Connected: ${receivedProfileName}!`), 0);
+                            }
+                        } catch {
+                            setTimeout(() => doToast.success(message || `✅ Connected: ${receivedProfileName}!`), 0);
+                        }
                         newStates.set(receivedProfileName, {
                             clientId: receivedClientId,
                             profileName: receivedProfileName,
                         });
                     } else if (status === 'error' || status === 'closed' || status === 'disconnected') {
-                        setTimeout(() => doToast.warning(message || `Connection closed/disconnected for ${receivedProfileName}.`), 0);
+                        try {
+                            const parsed = JSON.parse(message);
+                            if (parsed.key && parsed.params) {
+                                setTimeout(() => doToast.t.warning(parsed.key, parsed.params), 0);
+                            } else {
+                                setTimeout(() => doToast.warning(message || `Connection closed/disconnected for ${receivedProfileName}.`), 0);
+                            }
+                        } catch {
+                            setTimeout(() => doToast.warning(message || `Connection closed/disconnected for ${receivedProfileName}.`), 0);
+                        }
                         newStates.delete(receivedProfileName);
                     }
                     return newStates;
@@ -233,12 +253,12 @@ const Publish = () => {
     // Handle connecting to a broker
     const handleConnect = async () => {
         if (!isApiReady || !window.api || !window.api.mqttConnect || !window.api.getConnections) {
-            setTimeout(() => doToast.error("Electron API for MQTT connection not available."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
             return;
         }
 
         if (!connectionName.trim()) {
-            setTimeout(() => doToast.error("Please select a connection profile to connect."), 0);
+            setTimeout(() => doToast.t.error('selectConnectionToConnect'), 0);
             return;
         }
 
@@ -247,7 +267,7 @@ const Publish = () => {
         );
 
         if (!selectedConnection) {
-            setTimeout(() => doToast.error(`Connection profile "${connectionName}" not found.`), 0);
+            setTimeout(() => doToast.t.error('profileNotFound'), 0);
             return;
         }
 
@@ -255,27 +275,27 @@ const Publish = () => {
         const isAlreadyConnected = connectedClients.has(connectionName);
 
         if (isAlreadyConnected) {
-            setTimeout(() => doToast.info(`Already connected to "${connectionName}".`), 0);
+            setTimeout(() => doToast.t.info('alreadyConnected', { profile: connectionName }), 0);
             return;
         }
 
-        setTimeout(() => doToast.info(`Attempting to connect to "${connectionName}"...`), 0);
+        setTimeout(() => doToast.t.info('attemptingConnect', { profile: connectionName }), 0);
         window.api.mqttConnect(selectedConnection); // Pass the full connection object
     };
 
     // Handle publishing a message
     const handlePublish = () => {
         if (!isApiReady || !window.api || !window.api.mqttPublish || !window.api.saveLastPublishedMessage) {
-            setTimeout(() => doToast.error("Electron API for MQTT publish/persistence not available."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
             return;
         }
 
         if (!connectionName.trim()) {
-            setTimeout(() => doToast.error("Please select a connection profile to publish."), 0);
+            setTimeout(() => doToast.t.error('selectConnectionToPublish'), 0);
             return;
         }
         if (!topic.trim()) {
-            setTimeout(() => doToast.error("Topic is required to publish."), 0);
+            setTimeout(() => doToast.t.error('topicRequired'), 0);
             return;
         }
 
@@ -284,11 +304,11 @@ const Publish = () => {
         const finalDelay = delay === '' ? 0 : parseInt(delay, 10);
 
         if (finalNumMessages <= 0 || !Number.isInteger(finalNumMessages)) {
-            setTimeout(() => doToast.error("Number of messages must be a positive integer."), 0);
+            setTimeout(() => doToast.t.error('numMessagesMustBePositive'), 0);
             return;
         }
         if (finalDelay < 0 || !Number.isInteger(finalDelay)) {
-            setTimeout(() => doToast.error("Delay must be a non-negative integer (milliseconds)."), 0);
+            setTimeout(() => doToast.t.error('delayMustBeNonNegative'), 0);
             return;
         }
 
@@ -296,7 +316,7 @@ const Publish = () => {
         const currentConnectionInfo = connectedClients.get(connectionName);
 
         if (!currentConnectionInfo) {
-            setTimeout(() => doToast.error(`No active connection found for profile "${connectionName}". Please connect first.`), 0);
+            setTimeout(() => doToast.t.error('noActiveConnectionFound', { profile: connectionName }), 0);
             return;
         }
 
@@ -322,9 +342,9 @@ const Publish = () => {
             window.api.mqttPublish(publishData);
 
             if (finalNumMessages === 1) {
-                setTimeout(() => doToast.success(`📤 Published to "${topic}" on connection "${connectionName}"`), 0);
+                setTimeout(() => doToast.t.success('publishedToTopic', { topic, profile: connectionName }), 0);
             } else {
-                setTimeout(() => doToast.info(`📤 Publishing ${finalNumMessages} messages to "${topic}" with ${finalDelay}ms delay...`), 0);
+                setTimeout(() => doToast.t.info('publishingMultipleMessages', { count: finalNumMessages, topic, delay: finalDelay }), 0);
             }
 
 
@@ -333,9 +353,9 @@ const Publish = () => {
 
         } catch (e) {
             if (format === "JSON") {
-                setTimeout(() => doToast.error("Invalid JSON payload."), 0);
+                setTimeout(() => doToast.t.error('invalidJsonPayload'), 0);
             } else {
-                setTimeout(() => doToast.error(`Failed to publish: ${e.message}`), 0);
+                setTimeout(() => doToast.t.error('failedToPublish', { error: e.message }), 0);
             }
             console.error("Publish error:", e);
         }
@@ -353,14 +373,14 @@ const Publish = () => {
             setRetain(selectedTemplate.retain);
             setNumMessages(selectedTemplate.numMessages !== undefined ? selectedTemplate.numMessages : 1); // NEW: Load numMessages
             setDelay(selectedTemplate.delay !== undefined ? selectedTemplate.delay : 0);          // NEW: Load delay
-            setTimeout(() => doToast.info(`🧩 Template "${selectedTemplate.name}" loaded.`), 0);
+            setTimeout(() => doToast.t.info('templateLoaded', { name: selectedTemplate.name }), 0);
         }
     };
 
     // Handle Save Template (opens modal)
     const handleOpenSaveTemplateModal = () => {
         if (!topic.trim()) {
-            setTimeout(() => doToast.error("Topic is required to save as a template."), 0);
+            setTimeout(() => doToast.t.error('topicRequiredForTemplate'), 0);
             return;
         }
         setNewTemplateName(''); // Reset input field
@@ -370,14 +390,14 @@ const Publish = () => {
     // Handle Save Template Confirmation from Modal
     const handleConfirmSaveTemplate = async () => {
         if (!isApiReady || !window.api || !window.api.savePublishTemplate) {
-            setTimeout(() => doToast.error("Electron API for saving templates not available."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
             setShowSaveTemplateModal(false); // Close modal
             return;
         }
 
         let templateName = newTemplateName.trim();
         if (!templateName) {
-            setTimeout(() => doToast.info("Template name cannot be empty."), 0);
+            setTimeout(() => doToast.t.info('templateNameRequired'), 0);
             return;
         }
 
@@ -387,7 +407,7 @@ const Publish = () => {
         );
 
         if (isDuplicate) {
-            setTimeout(() => doToast.error(`A template named "${templateName}" already exists. Please choose a different name.`), 0);
+            setTimeout(() => doToast.t.error('templateNameExists', { name: templateName }), 0);
             return;
         }
 
@@ -417,7 +437,7 @@ const Publish = () => {
     // Handle Delete Template Confirmation from Modal
     const handleConfirmDeleteTemplate = async () => {
         if (!isApiReady || !window.api || !window.api.deletePublishTemplate) {
-            setTimeout(() => doToast.error("Electron API for deleting templates not available."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
             setShowDeleteConfirmModal(false); // Close modal
             return;
         }
@@ -430,7 +450,7 @@ const Publish = () => {
     // Handle import files using Electron's dialog API and read content
     const handleImport = async () => {
         if (!isApiReady || !window.api || !window.api.openFile || !window.api.readFile) {
-            setTimeout(() => doToast.error("Electron API for file import/read not available."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
             return;
         }
         try {
@@ -445,7 +465,7 @@ const Publish = () => {
             if (filePaths && filePaths.length > 0) {
                 const filePath = filePaths[0]; // Take the first selected file
                 const fileName = filePath.split(/[\\/]/).pop();
-                setTimeout(() => doToast.info(`Reading content from: ${fileName}`), 0);
+                setTimeout(() => doToast.t.info('readingFileContent', { file: fileName }), 0);
 
                 const fileContent = await window.api.readFile(filePath);
                 setPayload(fileContent); // Set payload to file content
@@ -455,13 +475,13 @@ const Publish = () => {
                 } else {
                     setFormat('Plain Text'); // Default to plain text if not JSON
                 }
-                setTimeout(() => doToast.success(`📁 Content from "${fileName}" loaded into payload.`), 0);
+                setTimeout(() => doToast.t.success('fileContentLoaded', { file: fileName }), 0);
             } else {
-                setTimeout(() => doToast.info("File import cancelled."), 0);
+                setTimeout(() => doToast.t.info('fileImportCancelled'), 0);
             }
         } catch (error) {
             console.error("Error importing file:", error);
-            setTimeout(() => doToast.error(`Failed to import file: ${error.message}`), 0);
+            setTimeout(() => doToast.t.error('failedToImportFile', { error: error.message }), 0);
         }
     };
 
@@ -494,7 +514,7 @@ const Publish = () => {
                 }
             }
         } catch (err) {
-            setTimeout(() => doToast.error(`Payload parsing error for preview (${format}): ${err.message}`), 0);
+            setTimeout(() => doToast.t.error('payloadParsingError', { format, error: err.message }), 0);
             contentToPreview = `Error parsing payload: ${err.message}\n\nOriginal Payload:\n${payload}`;
             language = 'text';
         }
@@ -523,21 +543,21 @@ const Publish = () => {
                 onClick={() => navigate("/")}
                 className="px-4 py-2 mb-6 rounded-md bg-purple-600 text-white hover:bg-purple-700 shadow-md transition"
             >
-                Back to Dashboard
+                {t('backToDashboard')}
             </button>
 
-            <h1 className="text-3xl font-bold text-slate-800 mb-6">Publish Message</h1>
+            <h1 className="text-3xl font-bold text-slate-800 mb-6">{t('publishMessage')}</h1>
 
             {/* Connection Selection */}
             <div className="bg-white p-6 rounded-xl shadow-md mb-6 space-y-4">
-                <h2 className="text-xl font-semibold text-slate-700">Connection Selection</h2>
+                <h2 className="text-xl font-semibold text-slate-700">{t('connectionSelection')}</h2>
                 <div className="flex items-center gap-2">
                     <label className="block text-sm font-medium text-slate-700">
-                        Select Connection Profile:
+                        {t('selectConnectionProfile')}:
                     </label>
                     <span className={`flex items-center gap-1 text-sm font-medium ${isSelectedProfileConnected ? 'text-green-600' : 'text-red-600'}`}>
                         <CircleDot size={14} className={isSelectedProfileConnected ? 'fill-green-600' : 'fill-red-600'} />
-                        {isSelectedProfileConnected ? 'Connected' : 'Disconnected'}
+                        {isSelectedProfileConnected ? t('connected') : t('disconnected')}
                     </span>
                 </div>
                 {/* ⭐ MODIFIED: Custom dropdown for connection selection */}
@@ -545,7 +565,7 @@ const Publish = () => {
                     <input
                         ref={connectionInputRef}
                         type="text"
-                        placeholder="e.g., MyBrokerConnection"
+                        placeholder={t('connectionPlaceholder')}
                         value={connectionName}
                         onChange={(e) => {
                             setConnectionName(e.target.value);
@@ -580,13 +600,13 @@ const Publish = () => {
                     onClick={handleConnect}
                     className="mt-4 bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 shadow-md transition"
                 >
-                    Connect
+                    {t('connect')}
                 </button>
             </div>
 
             {/* Message Publishing */}
             <div className="bg-white p-6 rounded-xl shadow-md mb-6 space-y-4">
-                <h2 className="text-xl font-semibold text-slate-700">Message Publishing</h2>
+                <h2 className="text-xl font-semibold text-slate-700">{t('messagePublishing')}</h2>
                 <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
                     {/* Templates */}
                     <div className="flex gap-2 flex-wrap">
@@ -594,7 +614,7 @@ const Publish = () => {
                             onChange={(e) => handleTemplateSelect(e.target.value)}
                             className="px-4 py-2 border rounded-md border-slate-300 text-slate-700"
                         >
-                            <option value="">-- Load Template --</option>
+                            <option value="">{t('loadTemplate')}</option>
                             {/* Combine predefined and user-saved templates */}
                             <optgroup label="Predefined">
                                 {predefinedTemplates.map((template, idx) => (
@@ -614,7 +634,7 @@ const Publish = () => {
                             className="px-4 py-2 border rounded-md border-slate-300 text-slate-700 hover:bg-slate-100 transition"
                             onClick={handleOpenSaveTemplateModal} // Opens custom modal
                         >
-                            Save Template
+                            {t('saveTemplate')}
                         </button>
 
                         {/* Delete Template Dropdown */}
@@ -629,7 +649,7 @@ const Publish = () => {
                                 }}
                                 className="px-4 py-2 border rounded-md border-slate-300 text-slate-700 hover:bg-slate-100 transition"
                             >
-                                <option value="">-- Delete Template --</option>
+                                <option value="">{t('deleteTemplate')}</option>
                                 {publishTemplates.map((template, idx) => (
                                     <option key={`delete-${idx}`} value={template.name}>{template.name}</option>
                                 ))}
@@ -642,7 +662,7 @@ const Publish = () => {
                             onClick={handleImport} // Call new import handler
                         >
                             <FaFolderOpen className="text-slate-600" />
-                            Import Files
+                            {t('importFiles')}
                         </button>
                     </div>
 
@@ -652,16 +672,16 @@ const Publish = () => {
                         onClick={handlePreview} // Call new preview handler
                     >
                         <Eye size={18} />
-                        Preview
+                        {t('preview')}
                     </button>
                 </div>
 
                 {/* Topic Field */}
                 <div className="mb-4">
-                    <label className="block font-medium text-slate-700 mb-1">Topic *</label>
+                    <label className="block font-medium text-slate-700 mb-1">{t('topicRequired')}</label>
                     <input
                         type="text"
-                        placeholder="Enter topic (e.g., sensors/temperature)"
+                        placeholder={t('enterTopic')}
                         value={topic}
                         onChange={(e) => setTopic(e.target.value)}
                         className="w-full p-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
@@ -670,10 +690,10 @@ const Publish = () => {
 
                 {/* Payload Field */}
                 <div className="mb-4">
-                    <label className="block font-medium text-slate-700 mb-1">Payload</label>
+                    <label className="block font-medium text-slate-700 mb-1">{t('payload')}</label>
                     <textarea
                         rows="5"
-                        placeholder="Enter message payload"
+                        placeholder={t('enterPayload')}
                         value={payload}
                         onChange={(e) => setPayload(e.target.value)}
                         className="w-full p-2 border border-slate-300 rounded resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
@@ -683,21 +703,21 @@ const Publish = () => {
                 {/* Format, QoS, Retain */}
                 <div className="flex gap-6 flex-wrap items-center">
                     <div className="flex items-center gap-2">
-                        <label className="text-slate-700 font-medium">Format:</label>
+                        <label className="text-slate-700 font-medium">{t('format')}:</label>
                         <select
                             value={format}
                             onChange={(e) => setFormat(e.target.value)}
                             className="p-2 border border-slate-300 rounded text-slate-700"
                         >
-                            <option value="JSON">JSON</option>
-                            <option value="Plain Text">Plain Text</option>
-                            <option value="Base64">Base64</option>
-                            <option value="Hex">Hex</option>
+                            <option value="JSON">{t('json')}</option>
+                            <option value="Plain Text">{t('plainText')}</option>
+                            <option value="Base64">{t('base64')}</option>
+                            <option value="Hex">{t('hex')}</option>
                         </select>
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <label className="text-slate-700 font-medium">QoS:</label>
+                        <label className="text-slate-700 font-medium">{t('qos')}:</label>
                         <select
                             value={qos}
                             onChange={(e) => setQos(e.target.value)}
@@ -716,14 +736,14 @@ const Publish = () => {
                             onChange={(e) => setRetain(e.target.checked)}
                             className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
                         />
-                        <label className="text-slate-700 font-medium">Retain</label>
+                        <label className="text-slate-700 font-medium">{t('retain')}</label>
                     </div>
                 </div>
 
                 {/* Number of Messages and Delay */}
                 <div className="flex gap-6 flex-wrap items-center mt-4">
                     <div className="flex items-center gap-2">
-                        <label className="text-slate-700 font-medium">Number of Messages:</label>
+                        <label className="text-slate-700 font-medium">{t('numberOfMessages')}:</label>
                         <input
                             type="number"
                             min="1"
@@ -743,7 +763,7 @@ const Publish = () => {
                         />
                     </div>
                     <div className="flex items-center gap-2">
-                        <label className="text-slate-700 font-medium">Delay (ms):</label>
+                        <label className="text-slate-700 font-medium">{t('delayMs')}:</label>
                         <input
                             type="number"
                             min="0"
@@ -769,7 +789,7 @@ const Publish = () => {
                 onClick={handlePublish}
                 className="bg-purple-700 text-white px-6 py-3 rounded-lg hover:bg-purple-800 shadow-md transition text-lg"
             >
-                Publish
+                {t('publish')}
             </button>
 
             {/* Preview Modal */}

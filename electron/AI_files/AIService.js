@@ -260,16 +260,27 @@ class AIService {
     /**
      * Handles the conversational chat flow.
      * @param {Array<object>} conversationHistory - [{role: 'user/assistant', content: '...'}]
+     * @param {string} userLanguage - User's preferred language (e.g., 'English', 'Hindi', 'Chinese')
      * @returns {Promise<string>} - The assistant's text response.
      */
-    async getChatResponse(conversationHistory) {
+    async getChatResponse(conversationHistory, userLanguage = 'English') {
         
         const contents = conversationHistory.map(msg => ({
             role: msg.role === 'assistant' ? 'model' : 'user', // Gemini uses 'model' for the AI
             parts: [{ text: msg.content }]
         }));
         
-        const systemPrompt = "You are the MQTT View Copilot. Your role is to assist the user with MQTT configuration, troubleshooting, best practices, and general knowledge. Be concise, helpful, and maintain a friendly, professional tone. If they ask for code, provide only the code block.";
+        // Map language names to natural language instructions
+        const languageMap = {
+            'English': 'English',
+            'Hindi': 'Hindi (हिन्दी)',
+            'Chinese': 'Chinese (中文)'
+        };
+        const targetLanguage = languageMap[userLanguage] || 'English';
+        
+        const systemPrompt = `You are the MQTT View Copilot. Your role is to assist the user with MQTT configuration, troubleshooting, best practices, and general knowledge. Be concise, helpful, and maintain a friendly, professional tone. If they ask for code, provide only the code block.
+
+IMPORTANT: Respond in ${targetLanguage} language. All your responses must be in ${targetLanguage}.`;
 
         const payload = {
             contents: contents,

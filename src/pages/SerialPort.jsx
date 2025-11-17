@@ -1,6 +1,7 @@
 // src/pages/Iot_devices.jsx
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { doToast } from "../utils/toastHelper";
+import { useLanguage } from '../contexts/LanguageContext';
 import styled from 'styled-components';
 import { RefreshCcw } from 'lucide-react';
 
@@ -208,6 +209,7 @@ const IconButton = styled(Button)`
 
 
 const Iot_devices = () => {
+  const { t } = useLanguage();
   const [ports, setPorts] = useState([]);
   const [selectedPortPath, setSelectedPortPath] = useState('');
   const [baudRate, setBaudRate] = useState(115200);
@@ -262,7 +264,7 @@ const Iot_devices = () => {
       }
     } catch (error) {
       console.error('Failed to list serial ports:', error);
-      doToast.error(`Failed to list serial ports: ${error.message}`);
+      doToast.t.error('failedToListSerialPorts', { error: error.message });
     }
   }, [isApiReady, selectedPortPath]);
 
@@ -277,7 +279,7 @@ const Iot_devices = () => {
       console.log("Iot_devices: Loaded persisted subscriptions for topic selection:", subs);
     } catch (error) {
       console.error("Iot_devices: Error loading subscriptions:", error);
-      doToast.error("Failed to load subscriber topics.");
+      doToast.t.error('failedToLoadSubscriberTopics');
     }
   }, [isApiReady]);
 
@@ -302,7 +304,7 @@ const Iot_devices = () => {
         setParity(status.parity);
         setParserType(status.parser);
         setDelimiter(status.delimiter || '\n');
-        doToast.info(`Serial port ${status.path} is currently open.`);
+        doToast.t.info('serialPortCurrentlyOpen', { port: status.path });
       }
 
       setMqttBridgeEnabled(status.mqttBridgeEnabled || false);
@@ -341,7 +343,7 @@ const Iot_devices = () => {
         console.error('Serial Error:', error);
         const timestamp = new Date().toLocaleTimeString();
         setReceivedDataLog(prev => [...prev, { type: 'error', message: `ERROR: ${error.message}`, timestamp }]);
-        doToast.error(`Serial Port Error: ${error.message}`);
+        doToast.t.error('serialPortError', { error: error.message });
         scrollToBottom();
         setIsPortOpen(false); // Update UI state if port errors out
       });
@@ -350,7 +352,7 @@ const Iot_devices = () => {
         console.log('Serial Status:', status, message);
         const timestamp = new Date().toLocaleTimeString();
         setReceivedDataLog(prev => [...prev, { type: 'info', message: `STATUS: ${message}`, timestamp }]);
-        doToast.info(`Serial Port Status: ${message}`);
+        doToast.t.info('serialPortStatus', { message });
         setIsPortOpen(status === 'open'); // Update UI state based on main process status
         if (status === 'open' && path && path !== selectedPortPath) {
           setSelectedPortPath(path); // Update selected port if main process reports a different open port
@@ -416,11 +418,11 @@ const Iot_devices = () => {
 
   const handleConnect = async () => {
     if (!isApiReady) {
-      doToast.error("Electron API not ready yet.");
+      doToast.t.error('electronApiNotAvailable');
       return;
     }
     if (!selectedPortPath || !baudRate) {
-      doToast.error('Please select a port and baud rate.');
+      doToast.t.error('selectPortAndBaudRate');
       return;
     }
     try {
@@ -434,41 +436,41 @@ const Iot_devices = () => {
         parser: parserType,
         delimiter: parserType !== 'raw' ? delimiter : undefined
       });
-      doToast.success(`Attempting to open port ${selectedPortPath}...`);
+      doToast.t.success('attemptingToOpenPort', { port: selectedPortPath });
       // State will be updated by 'serial-status-change' listener from main process
     } catch (error) {
       console.error('Error opening serial port:', error);
-      doToast.error(`Failed to open port: ${error.message}`);
+      doToast.t.error('failedToOpenPort', { error: error.message });
     }
   };
 
   const handleDisconnect = async () => {
     if (!isApiReady) {
-      doToast.error("Electron API not ready yet.");
+      doToast.t.error('electronApiNotAvailable');
       return;
     }
     try {
       // IPC call to main process to close serial port
       await window.api.closeSerialPort();
-      doToast.info(`Attempting to close port ${selectedPortPath}...`);
+      doToast.t.info('attemptingToClosePort', { port: selectedPortPath });
       // State will be updated by 'serial-status-change' listener from main process
     } catch (error) {
       console.error('Error closing serial port:', error);
-      doToast.error(`Failed to close port: ${error.message}`);
+      doToast.t.error('failedToClosePort', { error: error.message });
     }
   };
 
   const handleSendData = async () => {
     if (!isApiReady) {
-      doToast.error("Electron API not ready yet.");
+      doToast.t.error('electronApiNotAvailable');
       return;
     }
     if (!isPortOpen) {
-      doToast.warning('Serial port is not open.');
+      doToast.t.warning('serialPortNotOpen');
       return;
     }
     if (!dataToSend.trim()) {
-      doToast.warning('Please enter data to send.');
+      doToast.t.warning('pleaseEnterDataToSend');
       return;
     }
     try {
@@ -478,10 +480,10 @@ const Iot_devices = () => {
       setReceivedDataLog(prev => [...prev, { type: 'sent', message: `SENT: ${dataToSend}`, timestamp }]);
       scrollToBottom();
       setDataToSend('');
-      doToast.success('Data sent successfully.');
+      doToast.t.success('dataSentSuccessfully');
     } catch (error) {
       console.error('Error sending data:', error);
-      doToast.error(`Failed to send data: ${error.message}`);
+      doToast.t.error('failedToSendData', { error: error.message });
     }
   };
 
@@ -525,10 +527,10 @@ const Iot_devices = () => {
   return (
     <PageContainer>
       <Section>
-        <SectionHeader>COM Port Settings</SectionHeader>
+        <SectionHeader>{t('comPortSettings')}</SectionHeader>
         <FormRow>
           <FormGroup style={{ flex: '1.5', minWidth: '200px' }}>
-            <Label htmlFor="port-select">Port:</Label>
+            <Label htmlFor="port-select">{t('port')}:</Label>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <IconButton onClick={fetchPorts} disabled={isPortOpen || !isApiReady} title="Refresh Ports">
                 <RefreshCcw size={20} />
@@ -547,13 +549,13 @@ const Iot_devices = () => {
                     </option>
                   ))
                 ) : (
-                  <option value="">No ports found</option>
+                  <option value="">{t('noPortsFound')}</option>
                 )}
               </Select>
             </div>
           </FormGroup>
           <FormGroup style={{ flex: '1', minWidth: '100px' }}>
-            <Label htmlFor="baud-rate">Baud Rate:</Label>
+            <Label htmlFor="baud-rate">{t('baudRate')}:</Label>
             <Input
               id="baud-rate"
               type="number"
@@ -563,7 +565,7 @@ const Iot_devices = () => {
             />
           </FormGroup>
           <FormGroup>
-            <Label htmlFor="data-bits">Data Bits:</Label>
+            <Label htmlFor="data-bits">{t('dataBits')}:</Label>
             <Select
               id="data-bits"
               value={dataBits}
@@ -574,7 +576,7 @@ const Iot_devices = () => {
             </Select>
           </FormGroup>
           <FormGroup>
-            <Label htmlFor="stop-bits">Stop Bits:</Label>
+            <Label htmlFor="stop-bits">{t('stopBits')}:</Label>
             <Select
               id="stop-bits"
               value={stopBits}
@@ -585,7 +587,7 @@ const Iot_devices = () => {
             </Select>
           </FormGroup>
           <FormGroup>
-            <Label htmlFor="parity">Parity:</Label>
+            <Label htmlFor="parity">{t('parity')}:</Label>
             <Select
               id="parity"
               value={parity}
@@ -598,21 +600,21 @@ const Iot_devices = () => {
         </FormRow>
         <FormRow>
           <FormGroup>
-            <Label htmlFor="parser-type">Parser:</Label>
+            <Label htmlFor="parser-type">{t('parser')}:</Label>
             <Select
               id="parser-type"
               value={parserType}
               onChange={(e) => setParserType(e.target.value)}
               disabled={isPortOpen || !isApiReady}
             >
-              <option value="readline">Readline (CR/LF)</option>
-              <option value="delimiter">Delimiter</option>
-              <option value="raw">Raw (Bytes)</option>
+              <option value="readline">{t('readlineCRLF')}</option>
+              <option value="delimiter">{t('delimiter')}</option>
+              <option value="raw">{t('rawBytes')}</option>
             </Select>
           </FormGroup>
           {parserType === 'delimiter' && (
             <FormGroup>
-              <Label htmlFor="delimiter">Delimiter Character:</Label>
+              <Label htmlFor="delimiter">{t('delimiterCharacter')}:</Label>
               <Input
                 id="delimiter"
                 type="text"
@@ -627,20 +629,20 @@ const Iot_devices = () => {
         <FormRow style={{ justifyContent: 'flex-start', gap: '15px' }}>
           {!isPortOpen ? (
             <PrimaryButton onClick={handleConnect} disabled={!selectedPortPath || !isApiReady}>
-              Connect
+              {t('connect')}
             </PrimaryButton>
           ) : (
             <DangerButton onClick={handleDisconnect} disabled={!isApiReady}>
-              Disconnect
+              {t('disconnect')}
             </DangerButton>
           )}
         </FormRow>
       </Section>
 
       <Section>
-        <SectionHeader>MQTT Bridge Settings</SectionHeader>
+        <SectionHeader>{t('mqttBridgeSettings')}</SectionHeader>
         <ToggleSwitchContainer>
-          <Label htmlFor="mqtt-bridge-toggle">Enable MQTT Bridging (Serial In to MQTT Out):</Label>
+          <Label htmlFor="mqtt-bridge-toggle">{t('enableMqttBridging')}:</Label>
           <ToggleSwitch>
             <input
               type="checkbox"
@@ -657,14 +659,14 @@ const Iot_devices = () => {
           <>
             <FormRow style={{ alignItems: 'flex-end', gap: '20px' }}>
               <FormGroup style={{ flex: '2', minWidth: '250px' }}>
-                <Label htmlFor="mqtt-bridge-topic">Publish Serial Data to Topic:</Label>
+                <Label htmlFor="mqtt-bridge-topic">{t('publishSerialDataToTopic')}:</Label>
                 <Select
                   id="mqtt-bridge-topic"
                   value={mqttBridgeTopic}
                   onChange={handleMqttBridgeTopicChange} // Removed the comment from here
                   disabled={!isApiReady}
                 >
-                  <option value="">-- Select a Topic --</option>
+                  <option value="">{t('selectTopic')}</option>
                   {savedSubscriptions.length > 0 ? (
                     savedSubscriptions.map((sub, index) => (
                       <option key={`${sub.profileName}-${sub.topic}-${index}`} value={sub.topic}>
@@ -672,12 +674,12 @@ const Iot_devices = () => {
                       </option>
                     ))
                   ) : (
-                    <option value="" disabled>No subscriptions found. Add them in 'Subscribe' tab.</option>
+                    <option value="" disabled>{t('noSubscriptionsFound')}</option>
                   )}
                 </Select>
               </FormGroup>
               <FormGroup style={{ flex: '1', minWidth: '100px' }}>
-                <Label htmlFor="mqtt-qos">QoS:</Label>
+                <Label htmlFor="mqtt-qos">{t('qos')}:</Label>
                 <Select
                   id="mqtt-qos"
                   value={mqttQos}
@@ -690,7 +692,7 @@ const Iot_devices = () => {
                 </Select>
               </FormGroup>
               <FormGroup style={{ flex: '0.5', minWidth: '80px', alignItems: 'center' }}>
-                <Label htmlFor="mqtt-retain">Retain:</Label>
+                <Label htmlFor="mqtt-retain">{t('retain')}:</Label>
                 <input
                   type="checkbox"
                   id="mqtt-retain"
@@ -706,13 +708,13 @@ const Iot_devices = () => {
       </Section>
 
       <Section style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-        <SectionHeader>Data Console</SectionHeader>
+        <SectionHeader>{t('dataConsole')}</SectionHeader>
         <FormRow>
           <Input
             type="text"
             value={dataToSend}
             onChange={(e) => setDataToSend(e.target.value)}
-            placeholder="Enter data to send (e.g., AT+INFO)"
+            placeholder={t('enterDataToSend')}
             style={{ flexGrow: 1 }}
             disabled={!isPortOpen || !isApiReady}
             onKeyPress={(e) => {
@@ -720,9 +722,9 @@ const Iot_devices = () => {
             }}
           />
           <PrimaryButton onClick={handleSendData} disabled={!isPortOpen || !dataToSend.trim() || !isApiReady}>
-            Send
+            {t('send')}
           </PrimaryButton>
-          <Button onClick={clearLog}>Clear Log</Button>
+          <Button onClick={clearLog}>{t('clearLog')}</Button>
         </FormRow>
         <DataDisplay ref={receivedDataRef}>
           {receivedDataLog.map((entry, index) => {

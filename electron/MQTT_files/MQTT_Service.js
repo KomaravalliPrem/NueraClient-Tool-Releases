@@ -696,12 +696,12 @@ class MQTTService {
                         console.log(`[MQTT_Service.js] Successfully published to "${topic}" for profile ${profileName} (message ${messageCount + 1}/${numMessages}).`);
                         this.lastPublishError = null; // Clear last error if successful
                         if (numMessages === 1) {
-                            this.sendStatusToRenderer('success', `Published to "${topic}"`, client.options.clientId, profileName);
+                            this.sendStatusToRenderer('success', JSON.stringify({ key: 'publishedToTopic', params: { topic, profile: profileName } }), client.options.clientId, profileName);
                             this.systemLogger(profileName, 'success', 
                                 `Successfully published to topic "${topic}"`, 
                                 `QOS: ${qos}. Retain: ${retain}.`);
                         } else if (messageCount + 1 < numMessages) {
-                            this.sendStatusToRenderer('info', `Published ${messageCount + 1}/${numMessages} to "${topic}"`, client.options.clientId, profileName);
+                            this.sendStatusToRenderer('info', JSON.stringify({ key: 'publishingMultipleMessages', params: { count: messageCount + 1, total: numMessages, topic } }), client.options.clientId, profileName);
                             this.systemLogger(profileName, 'info', 
                                 `Published message ${messageCount + 1}/${numMessages} to topic "${topic}"`,
                                 `Delay: ${delay}ms. QOS: ${qos}.`);
@@ -712,7 +712,7 @@ class MQTTService {
             } else {
                 clearInterval(publishInterval);
                 if (numMessages > 1) {
-                    this.sendStatusToRenderer('success', `Finished publishing ${numMessages} messages to "${topic}"`, client.options.clientId, profileName);
+                    this.sendStatusToRenderer('success', JSON.stringify({ key: 'finishedPublishingMessages', params: { count: numMessages, topic } }), client.options.clientId, profileName);
                     this.systemLogger(profileName, 'success', 
                         `Finished sending ${numMessages} messages to topic "${topic}"`, 
                         `Last QOS: ${qos}. Total delay: ${numMessages * delay}ms.`);

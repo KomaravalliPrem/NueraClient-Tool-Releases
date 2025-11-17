@@ -692,7 +692,10 @@ app.whenReady().then(async () => {
     ipcMain.handle('ai:chat', async (event, conversationHistory) => {
         if (!aiService) throw new Error('AI service not available');
         aiService.refreshConfig();
-        return aiService.getChatResponse(conversationHistory || []);
+        // Get user's language preference from settings
+        const userSettings = store.get('userSettings', {});
+        const userLanguage = userSettings.language || 'English';
+        return aiService.getChatResponse(conversationHistory || [], userLanguage);
     });
 
     // ⭐ IMPORTANT: Ensure mqttService has the latest connections BEFORE any bridging attempts

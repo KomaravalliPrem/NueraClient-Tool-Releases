@@ -2,9 +2,11 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { doToast } from "../utils/toastHelper";
+import { useLanguage } from "../contexts/LanguageContext";
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [connections, setConnections] = useState([]);
   const [search, setSearch] = useState("");
   // ⭐ MODIFIED: Sort state to allow for 'name-asc', 'name-desc', 'created-asc', 'created-desc'
@@ -47,7 +49,7 @@ const Dashboard = () => {
         // console.log("Dashboard: Connections loaded:", storedConnections);
       } catch (error) {
         console.error("Dashboard: Error loading connections:", error);
-        setTimeout(() => doToast.error("Failed to load connection profiles."), 0); // Defer toast
+        setTimeout(() => doToast.t.error('failedToLoadProfiles'), 0); // Defer toast
         setConnections([]);
       } finally {
         setIsLoading(false);
@@ -155,10 +157,16 @@ const Dashboard = () => {
 
           if (status === "success") {
             // Defer toast notification
-            setTimeout(
-              () => doToast.success(message || `✅ MQTT Connected: ${receivedProfileName}!`),
-              0
-            ); // Defer toast
+            try {
+              const parsed = JSON.parse(message);
+              if (parsed.key && parsed.params) {
+                setTimeout(() => doToast.t.success(parsed.key, parsed.params), 0);
+              } else {
+                setTimeout(() => doToast.t.success('mqttConnected', { profile: receivedProfileName }), 0);
+              }
+            } catch {
+              setTimeout(() => doToast.t.success('mqttConnected', { profile: receivedProfileName }), 0);
+            }
             newStates.set(clientIdToUse, {
               clientId: clientIdToUse,
               profileName: receivedProfileName,
@@ -171,7 +179,7 @@ const Dashboard = () => {
           } else if (status === "error" || status === "closed" || status === "disconnected") {
             // Defer toast notification
             setTimeout(
-              () => doToast.warning(message || `Connection closed/disconnected for ${receivedProfileName}.`),
+              () => doToast.t.warning('connectionClosed', { profile: receivedProfileName }),
               0
             ); // Defer toast
             newStates.delete(clientIdToUse);
@@ -179,7 +187,7 @@ const Dashboard = () => {
           } else if (status === "reconnecting") {
             // Handle reconnecting status if needed
             setTimeout(
-              () => doToast.info(message || `Attempting to reconnect ${receivedProfileName}...`),
+              () => doToast.t.info('attemptingReconnect', { profile: receivedProfileName }),
               0
             ); // Defer toast
             // No change to connectedClientStates needed for reconnecting, as it's still "active"
@@ -203,9 +211,7 @@ const Dashboard = () => {
         );
         setTimeout(
           () =>
-            doToast.error(
-              "Electron API for MQTT connection/disconnection not available. Please restart application."
-            ),
+            doToast.t.error('electronApiNotAvailable'),
           0
         ); // Defer toast
       }
@@ -223,11 +229,11 @@ const Dashboard = () => {
       }
 
       if (!window.api || !window.api.mqttDisconnectClient) {
-        setTimeout(() => doToast.error("Electron API for MQTT disconnection not available."), 0); // Defer toast
+        setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0); // Defer toast
         console.error("Dashboard: Electron API for mqttDisconnectClient not available.");
         return;
       }
-      setTimeout(() => doToast.info(`Initiating disconnection for ${clientId}...`), 0); // Defer toast
+      setTimeout(() => doToast.t.info('initiatingDisconnection', { clientId }), 0); // Defer toast
       window.api.mqttDisconnectClient(clientId);
       // Optimistic update - this will be confirmed by the mqtt-connect-status listener
       setConnectedClientStates((prevStates) => {
@@ -250,7 +256,7 @@ const Dashboard = () => {
 
       if (!window.api || !window.api.mqttConnect || !window.api.mqttDisconnectProfile) {
         setTimeout(
-          () => doToast.error("Electron API for MQTT connection/disconnection not available."),
+          () => doToast.t.error('electronApiNotAvailable'),
           0
         ); // Defer toast
         console.error("Dashboard: Electron API for mqttConnect or mqttDisconnectProfile not available.");
@@ -268,14 +274,14 @@ const Dashboard = () => {
         // console.log(`Dashboard: Profile '${connectionToConnect.name}' has active clients. Initiating profile-wide disconnect.`);
         await window.api.mqttDisconnectProfile(connectionToConnect.name);
         setTimeout(
-          () => doToast.info(`Active connections for profile '${connectionToConnect.name}' disconnected before deletion.`),
+          () => doToast.t.info('activeConnectionsDisconnected', { profile: connectionToConnect.name }),
           0
         ); // Defer toast
         return;
       }
 
       setTimeout(
-        () => doToast.info(`Attempting to connect to ${connectionToConnect.name || connectionToConnect.host}...`),
+        () => doToast.t.info('attemptingConnect', { profile: connectionToConnect.name || connectionToConnect.host }),
         0
       ); // Defer toast
       window.api.mqttConnect(connectionToConnect);
@@ -294,7 +300,7 @@ const Dashboard = () => {
       }
 
       if (!window.api || !window.api.deleteConnection || !window.api.getConnections) {
-        setTimeout(() => doToast.error("Electron API for deletion not available."), 0); // Defer toast
+        setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0); // Defer toast
         console.error("Dashboard: Electron API for deleteConnection/getConnections not available.");
         return;
       }
@@ -308,7 +314,7 @@ const Dashboard = () => {
         if (clientsForThisProfile.length > 0) {
           await window.api.mqttDisconnectProfile(connectionToDelete.name);
           setTimeout(
-            () => doToast.info(`Active connections for profile '${connectionToDelete.name}' disconnected before deletion.`),
+            () => doToast.t.info('activeConnectionsDisconnected', { profile: connectionToDelete.name }),
             0
           );
         }
@@ -317,12 +323,12 @@ const Dashboard = () => {
       try {
         // MODIFIED: Pass ID to deleteConnection
         await window.api.deleteConnection(idToDelete);
-        setTimeout(() => doToast.success("✅ Connection profile deleted!"), 0);
+        setTimeout(() => doToast.t.success('profileDeleted'), 0);
         loadConnections();
         getInitialConnectedStatus();
       } catch (error) {
         console.error("Dashboard: Error deleting connection:", error);
-        setTimeout(() => doToast.error("Failed to delete connection profile."), 0);
+        setTimeout(() => doToast.t.error('failedToDeleteProfile'), 0);
       }
     },
     [isApiReady, loadConnections, getInitialConnectedStatus]
@@ -347,7 +353,7 @@ const Dashboard = () => {
   if (isLoading || !isApiReady) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white to-[#fdf6f9] px-4">
-        <p className="text-xl text-slate-600">Loading connections...</p>
+        <p className="text-xl text-slate-600">{t('loading')}...</p>
       </div>
     );
   }
@@ -356,16 +362,15 @@ const Dashboard = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white to-[#fdf6f9] px-4">
         <div className="flex flex-col items-center justify-center text-center space-y-6 w-full max-w-md -translate-y-10">
-          <h1 className="text-3xl font-bold text-slate-800">Welcome to MQTT View</h1>
+          <h1 className="text-3xl font-bold text-slate-800">{t('welcomeToMqtt')}</h1>
           <p className="text-slate-600">
-            Start by creating your first MQTT connection profile to explore real-time message
-            exchange, device testing, or IoT debugging efforts.
+            {t('createFirstProfile')}
           </p>
           <button
             onClick={() => navigate("/connections")}
             className="flex items-center justify-center gap-2 bg-slack-primary text-white px-6 py-3 rounded-lg hover:bg-slack-hover transition-all duration-200 shadow-md hover:shadow-lg"
           >
-            <Plus size={18} /> Create New Profile
+            <Plus size={18} /> {t('createNewProfile')}
           </button>
         </div>
       </div>
@@ -376,24 +381,23 @@ const Dashboard = () => {
     <div className="p-6 space-y-6 bg-gradient-to-br from-white to-[#fdf6f9] min-h-screen">
       <div className="bg-white p-6 rounded-xl shadow-md flex justify-between items-center flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 mb-1">Saved Connection Profiles</h1>
+          <h1 className="text-2xl font-bold text-slate-800 mb-1">{t('savedProfiles')}</h1>
           <p className="text-sm text-slate-500">
-            Manage your saved MQTT broker connection profiles. Connect, edit, or delete them from
-            here.
+            {t('manageProfiles')}
           </p>
         </div>
         <button
           onClick={() => navigate("/connections")}
           className="flex items-center gap-2 bg-slack-primary text-white px-5 py-2 rounded-lg hover:bg-slack-hover shadow-md hover:shadow-lg"
         >
-          <Plus size={18} /> Add New Profile
+          <Plus size={18} /> {t('addNewProfile')}
         </button>
       </div>
 
       <div className="flex justify-between items-center flex-wrap gap-4">
         <input
           type="text"
-          placeholder="Search profiles..."
+          placeholder={t('searchProfiles')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="input w-full sm:w-1/2 border border-gray-300 px-3 py-1.5 rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent"
@@ -404,24 +408,24 @@ const Dashboard = () => {
           onChange={(e) => setSortOrder(e.target.value)} // This will now trigger the useEffect to save
           className="px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
         >
-          <option value="created-desc">Sort by Creation (Newest First)</option>
-          <option value="created-asc">Sort by Creation (Oldest First)</option>
-          <option value="name-asc">Sort by Name (A-Z)</option>
-          <option value="name-desc">Sort by Name (Z-A)</option>
+          <option value="created-desc">{t('sortByCreationNewest')}</option>
+          <option value="created-asc">{t('sortByCreationOldest')}</option>
+          <option value="name-asc">{t('sortByNameAZ')}</option>
+          <option value="name-desc">{t('sortByNameZA')}</option>
         </select>
       </div>
 
       {sortedAndFilteredConnections.length === 0 ? (
-        <p className="text-center text-gray-500 mt-8">No matching connections found.</p>
+        <p className="text-center text-gray-500 mt-8">{t('noMatchingConnections')}</p>
       ) : (
         <div className="overflow-x-auto rounded-lg shadow-md border border-gray-200">
           <table className="min-w-full bg-white">
             <thead>
               <tr className="bg-gray-100 text-left text-gray-600 text-sm uppercase">
-                <th className="px-6 py-3 rounded-tl-lg">Name</th>
-                <th className="px-6 py-3">Host</th>
-                <th className="px-6 py-3">Port</th>
-                <th className="px-6 py-3 text-center rounded-tr-lg">Actions</th>
+                <th className="px-6 py-3 rounded-tl-lg">{t('name')}</th>
+                <th className="px-6 py-3">{t('host')}</th>
+                <th className="px-6 py-3">{t('port')}</th>
+                <th className="px-6 py-3 text-center rounded-tr-lg">{t('actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -447,14 +451,14 @@ const Dashboard = () => {
                           navigate("/connections", { state: { editId: conn.id } })
                         }
                         className="text-indigo-500 hover:text-indigo-700 p-1 rounded-md hover:bg-indigo-50 transition-colors duration-200"
-                        title="Edit"
+                        title={t('edit')}
                       >
                         <Pencil size={18} />
                       </button>
                       <button
                         onClick={() => handleDelete(conn.id)}
                         className="text-red-500 hover:text-red-700 p-1 rounded-md hover:bg-red-50 transition-colors duration-200"
-                        title="Delete"
+                        title={t('delete')}
                       >
                         <Trash2 size={18} />
                       </button>
@@ -466,13 +470,9 @@ const Dashboard = () => {
                                ? "bg-red-100 text-red-700 hover:bg-red-200"
                                : "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
                            }`}
-                        title={
-                          isProfileConnected
-                            ? "Disconnect all active clients for this broker profile"
-                            : "Connect a new client to this broker profile"
-                        }
+                        title={isProfileConnected ? t('disconnect') : t('connect')}
                       >
-                        {isProfileConnected ? <span>Disconnect</span> : <span>Connect</span>}
+                        {isProfileConnected ? <span>{t('disconnect')}</span> : <span>{t('connect')}</span>}
                       </button>
                     </td>
                   </tr>
@@ -487,4 +487,3 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
-

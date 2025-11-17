@@ -1,7 +1,8 @@
 // src/pages/Profile.jsx (FIXED CODE)
-import { useState, useEffect, useCallback } from "react"; // ⭐ ADDED useEffect, useCallback
-import BackButton from "../components/BackButton"; // Assuming this is defined
-import { Settings, RefreshCw, Globe, Server, Save, User } from 'lucide-react'; 
+import { useState, useEffect, useCallback } from "react";
+import BackButton from "../components/BackButton";
+import { Settings, RefreshCw, Globe, Server, Save, User } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext'; 
 
 // Helper Component for a clean Toggle Switch UI (no changes needed here)
 const SettingToggle = ({ label, checked, onChange, icon: Icon }) => (
@@ -27,6 +28,7 @@ const SettingToggle = ({ label, checked, onChange, icon: Icon }) => (
 );
 
 export default function Profile() {
+    const { t, changeLanguage } = useLanguage();
     // ⭐ 1. INITIAL STATE: Use a single state object and a loading flag
     const [settings, setSettings] = useState(null); 
     const [isLoading, setIsLoading] = useState(true);
@@ -119,13 +121,17 @@ export default function Profile() {
             // This is just a basic alert, you should use a proper notification system (e.g., Toast)
             if (response.success) {
                 // Update the initial settings to the new saved state
-                setInitialSettings(settings); 
-                window.alert("mqtt-view\nSettings Saved!"); 
+                setInitialSettings(settings);
+                // Update language context immediately
+                changeLanguage(settings.language);
+                // Dispatch event for all components
+                window.dispatchEvent(new CustomEvent('user-settings-changed', { detail: settings }));
+                window.alert(t('settingsSaved')); 
             } else {
-                window.alert(`Error: ${response.message}`);
+                window.alert(t('errorSavingSettings'));
             }
         } catch (error) {
-            window.alert(`Save failed: ${error.message}`);
+            window.alert(t('errorSavingSettings'));
             console.error("Save error:", error);
         } finally {
             setIsSaving(false);
@@ -164,19 +170,19 @@ export default function Profile() {
                     {initials} {/* ⭐ Use dynamic initials */}
                 </div>
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">User Profile</h1>
-                    <p className="text-sm text-gray-500">Manage your application and user preferences.</p>
+                    <h1 className="text-3xl font-bold text-gray-900">{t('userProfile')}</h1>
+                    <p className="text-sm text-gray-500">{t('managePreferences')}</p>
                 </div>
             </header>
 
             {/* --- User Info --- */}
             <div className="bg-white shadow-xl rounded-xl p-6 border border-gray-200">
                 <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
-                    <User className="w-5 h-5 mr-2 text-indigo-500" /> User Information
+                    <User className="w-5 h-5 mr-2 text-indigo-500" /> {t('userInformation')}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
-                        <label className="block text-gray-600 text-sm mb-2 font-medium">Nickname (Editable)</label>
+                        <label className="block text-gray-600 text-sm mb-2 font-medium">{t('nickname')}</label>
                         <input
                             type="text"
                             value={nickname}
@@ -186,7 +192,7 @@ export default function Profile() {
                         />
                     </div>
                     <div>
-                        <label className="block text-gray-600 text-sm mb-2 font-medium">Platform (Read-Only)</label>
+                        <label className="block text-gray-600 text-sm mb-2 font-medium">{t('platform')}</label>
                         <input
                             type="text"
                             // You should ideally get this from a 'window.api.getPlatform()' call in a real app
@@ -201,50 +207,58 @@ export default function Profile() {
             {/* --- Preferences --- */}
             <div className="bg-white shadow-xl rounded-xl p-6 border border-gray-200">
                 <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
-                    <Settings className="w-5 h-5 mr-2 text-indigo-500" /> General Preferences
+                    <Settings className="w-5 h-5 mr-2 text-indigo-500" /> {t('generalPreferences')}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     {/* Theme Selector */}
                     <div>
-                        <label className="block text-sm text-gray-600 mb-2 font-medium">Application Theme</label>
+                        <label className="block text-sm text-gray-600 mb-2 font-medium">{t('applicationTheme')}</label>
                         <select
                             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
                             value={theme}
-                            // ⭐ Use generic handleChange
-                            onChange={(e) => handleChange('theme', e.target.value)} 
+                            onChange={(e) => {
+                                handleChange('theme', e.target.value);
+                                // Apply theme immediately
+                                if (e.target.value === 'Dark') {
+                                    document.documentElement.classList.add('dark');
+                                } else {
+                                    document.documentElement.classList.remove('dark');
+                                }
+                            }} 
                         >
                             <option value="Light">Light ☀️</option>
                             <option value="Dark">Dark 🌙</option>
-                            <option value="System">System Default 🖥️</option>
                         </select>
                     </div>
 
                     {/* Language Selector */}
                     <div>
-                        <label className="block text-sm text-gray-600 mb-2 font-medium">Interface Language</label>
+                        <label className="block text-sm text-gray-600 mb-2 font-medium">{t('interfaceLanguage')}</label>
                         <select
                             className="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
                             value={language}
-                            // ⭐ Use generic handleChange
-                            onChange={(e) => handleChange('language', e.target.value)} 
+                            onChange={(e) => {
+                                const newLang = e.target.value;
+                                handleChange('language', newLang);
+                            }} 
                         >
-                            <option value="English">English</option>
-                            <option value="Hindi">Hindi</option>
-                            <option value="Spanish">Spanish</option>
+                            <option value="English">English 🇺🇸</option>
+                            <option value="Hindi">हिन्दी 🇮🇳</option>
+                            <option value="Chinese">中文 🇨🇳</option>
                         </select>
                     </div>
 
                     {/* Toggles use the new SettingToggle component */}
                     <div className="col-span-1 sm:col-span-2 space-y-1">
                         <SettingToggle 
-                            label="Auto Resubscribe on Connection" 
+                            label={t('autoResubscribe')} 
                             checked={autoResubscribe} 
                             // ⭐ Use generic handleChange
                             onChange={() => handleChange('autoResubscribe', !autoResubscribe)} 
                             icon={Server}
                         />
                         <SettingToggle 
-                            label="Automatically Check for Updates" 
+                            label={t('autoCheckUpdates')} 
                             checked={autoCheckForUpdates} 
                             // ⭐ Use generic handleChange
                             onChange={() => handleChange('autoCheckForUpdates', !autoCheckForUpdates)} 
@@ -334,11 +348,11 @@ export default function Profile() {
             {/* --- App Info --- */}
             <div className="bg-white shadow-xl rounded-xl p-6 border border-gray-200">
                 <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
-                    <Globe className="w-5 h-5 mr-2 text-indigo-500" /> Application Details
+                    <Globe className="w-5 h-5 mr-2 text-indigo-500" /> {t('applicationDetails')}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
-                        <label className="block text-gray-600 text-sm mb-2 font-medium">Version</label>
+                        <label className="block text-gray-600 text-sm mb-2 font-medium">{t('version')}</label>
                         <input
                             type="text"
                             value={appVersion}
@@ -347,10 +361,10 @@ export default function Profile() {
                         />
                     </div>
                     <div>
-                        <label className="block text-gray-600 text-sm mb-2 font-medium">Build Type</label>
+                        <label className="block text-gray-600 text-sm mb-2 font-medium">{t('buildType')}</label>
                         <input
                             type="text"
-                            value="Production"
+                            value={t('production')}
                             readOnly
                             className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
                         />
@@ -361,7 +375,7 @@ export default function Profile() {
                         onClick={() => window.location.hash = '/license'}
                         className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition"
                     >
-                        Manage License
+                        {t('manageLicense')}
                     </button>
                 </div>
             </div>
@@ -373,7 +387,7 @@ export default function Profile() {
                     onClick={handleReset} // ⭐ Implemented reset
                     disabled={isSaving || isLoading}
                 >
-                    Reset to Defaults
+                    {t('resetToDefaults')}
                 </button>
                 <button 
                     className={`px-6 py-2 text-sm rounded-lg font-semibold flex items-center transition duration-150 shadow-md ${
@@ -385,7 +399,7 @@ export default function Profile() {
                     disabled={isSaving || isLoading} // ⭐ Disable while saving/loading
                 >
                     <Save className="w-4 h-4 mr-2" /> 
-                    {isSaving ? 'Saving...' : 'Save Changes'}
+                    {isSaving ? t('saving') : t('saveChanges')}
                 </button>
             </div>
         </div>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doToast } from '../utils/toastHelper';
+import { useLanguage } from '../contexts/LanguageContext';
 import { Plus, Pencil, Trash2, Search, Download, Trash, RefreshCcw } from 'lucide-react';
 import Prism from 'prismjs';
 
@@ -32,6 +33,7 @@ const formatTimestamp = (isoString) => {
 
 
 const Subscribe = () => {
+    const { t } = useLanguage();
     const navigate = useNavigate();
     const [isApiReady, setIsApiReady] = useState(false);
     const [connections, setConnections] = useState([]); // All saved connections
@@ -68,7 +70,7 @@ const Subscribe = () => {
         if (window.api) {
             setIsApiReady(true);
         } else {
-            setTimeout(() => doToast.error("Electron API not available. Please restart application."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
         }
     }, []);
 
@@ -134,7 +136,7 @@ const Subscribe = () => {
 
         } catch (error) {
             console.error("View: Error loading initial data:", error);
-            setTimeout(() => doToast.error("Failed to load initial data."), 0);
+            setTimeout(() => doToast.t.error('failedToLoadInitialData'), 0);
         }
     }, [isApiReady]);
 
@@ -359,7 +361,7 @@ const Subscribe = () => {
     // Opens the Add/Edit Subscription Modal
     const handleAddSubscriptionClick = () => {
         if (connections.length === 0) {
-            setTimeout(() => doToast.warning("Please add connection profiles in the 'Connections' tab first."), 0);
+            setTimeout(() => doToast.t.warning('addConnectionProfilesFirst'), 0);
             return;
         }
         setIsSubscribing(false); // Not actively subscribing yet
@@ -397,14 +399,14 @@ const Subscribe = () => {
         }
 
         if (!subProfileName.trim() || !subTopic.trim()) {
-            setTimeout(() => doToast.error("Profile Name and Topic are required."), 0);
+            setTimeout(() => doToast.t.error('profileNameAndTopicRequired'), 0);
             return;
         }
 
         // Allow saving even if disconnected, but show warning
         const isProfileConnected = connectedClients.has(subProfileName);
         if (!isProfileConnected) {
-            setTimeout(() => doToast.warning(`Profile "${subProfileName}" is not connected. Subscription will be saved but not activated until connected.`), 0);
+            setTimeout(() => doToast.t.warning('profileNotConnectedSubscriptionSaved', { profile: subProfileName }), 0);
         }
 
         setIsSubscribing(true); // Indicate that a subscription attempt is in progress
@@ -442,7 +444,7 @@ const Subscribe = () => {
 
             // Save or update the subscription in Electron Store (persisted)
             await window.api.saveSubscription(newSubscription);
-            setTimeout(() => doToast.success(`Subscription '${newSubscription.topic}' configuration saved/updated.`), 0);
+            setTimeout(() => doToast.t.success('subscriptionConfigSaved', { topic: newSubscription.topic }), 0);
 
             // ⭐ MODIFIED: Update savedSubscriptions state in UI
             setSavedSubscriptions(prevSubs => {
@@ -471,7 +473,7 @@ const Subscribe = () => {
             setShowAddEditModal(false);
         } catch (error) {
             console.error("View: Error managing subscription:", error);
-            setTimeout(() => doToast.error(`Failed to manage subscription: ${error.message}`), 0);
+            setTimeout(() => doToast.t.error('failedToManageSubscription', { error: error.message }), 0);
         } finally {
             setIsSubscribing(false);
         }
@@ -481,7 +483,7 @@ const Subscribe = () => {
     // This function will NOT remove the subscription from saved list, only from active broker list
     const handleUnsubscribeFromBroker = async (profileName, topic) => {
         if (!isApiReady || !window.api.mqttUnsubscribe) {
-            setTimeout(() => doToast.error("Electron API for MQTT unsubscribe not available."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
             return;
         }
         try {
@@ -489,20 +491,20 @@ const Subscribe = () => {
             // The main process will trigger 'mqtt-subscription-removed' which updates activeSubscriptions
         } catch (error) {
             console.error("View: Error unsubscribing from broker:", error);
-            setTimeout(() => doToast.error(`Failed to unsubscribe from broker: ${error.message}`), 0);
+            setTimeout(() => doToast.t.error('failedToUnsubscribe', { error: error.message }), 0);
         }
     };
 
     // Handles Toggling Subscribe/Unsubscribe state (button click)
     const handleToggleSubscribe = async (profileName, topic, qos, options) => {
         if (!isApiReady || !window.api.mqttSubscribe || !window.api.mqttUnsubscribe) {
-            setTimeout(() => doToast.error("Electron API for MQTT subscribe/unsubscribe not available."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
             return;
         }
 
         const isProfileConnected = connectedClients.has(profileName);
         if (!isProfileConnected) {
-            setTimeout(() => doToast.error(`Profile "${profileName}" is not connected. Please connect it first.`), 0);
+            setTimeout(() => doToast.t.error('profileNotConnectedPleaseConnect', { profile: profileName }), 0);
             return;
         }
 
@@ -536,7 +538,7 @@ const Subscribe = () => {
         }
 
         if (!isApiReady || !window.api.deletePersistedSubscription || !window.api.mqttUnsubscribe || !window.api.clearPersistedMessagesForTopic) {
-            setTimeout(() => doToast.error("Electron API for deleting subscriptions not available."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
             setShowDeleteConfirmModal(false);
             return;
         }
@@ -554,7 +556,7 @@ const Subscribe = () => {
 
             // Then, delete the subscription from persistent storage
             await window.api.deletePersistedSubscription(subscriptionToDelete);
-            setTimeout(() => doToast.success(`Subscription configuration for '${topic}' deleted.`), 0);
+            setTimeout(() => doToast.t.success('subscriptionConfigDeleted', { topic }), 0);
 
             // Update UI states: remove from savedSubscriptions
             setSavedSubscriptions(prevSubs => prevSubs.filter(s => !(s.profileName === profileName && s.topic === topic)));
@@ -574,7 +576,7 @@ const Subscribe = () => {
 
         } catch (error) {
             console.error("View: Error deleting subscription configuration:", error);
-            setTimeout(() => doToast.error(`Failed to delete subscription configuration: ${error.message}`), 0);
+            setTimeout(() => doToast.t.error('failedToDeleteSubscription', { error: error.message }), 0);
         } finally {
             setShowDeleteConfirmModal(false);
             setSubscriptionToDelete(null); // Clear the subscription to delete
@@ -602,7 +604,7 @@ const Subscribe = () => {
         }
 
         if (messagesToDownload.length === 0) {
-            setTimeout(() => doToast.info("No messages to download."), 0);
+            setTimeout(() => doToast.t.info('noMessagesToDownload'), 0);
             return;
         }
 
@@ -619,7 +621,7 @@ const Subscribe = () => {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        setTimeout(() => doToast.success("Messages downloaded!"), 0);
+        setTimeout(() => doToast.t.success('messagesDownloaded'), 0);
     };
 
     // Clears messages (opens confirmation modal)
@@ -631,7 +633,7 @@ const Subscribe = () => {
     // Confirms and executes clearing messages
     const handleConfirmClearMessages = async () => {
         if (!isApiReady || (!window.api.clearPersistedMessagesForTopic && !window.api.clearAllPersistedMessages)) {
-            setTimeout(() => doToast.error("Electron API for clearing messages not available."), 0);
+            setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
             setShowClearMessagesConfirmModal(false);
             return;
         }
@@ -645,15 +647,15 @@ const Subscribe = () => {
                     delete updatedMessages[`${profileName}_${topic}`];
                     return updatedMessages;
                 });
-                setTimeout(() => doToast.success(`Cleared messages for ${profileName}/${topic}.`), 0);
+                setTimeout(() => doToast.t.success('clearedMessagesForTopic', { profile: profileName, topic }), 0);
             } else if (clearScope === 'all') {
                 await window.api.clearAllPersistedMessages();
                 setMessages({}); // Clear all messages in state
-                setTimeout(() => doToast.success("Cleared all messages."), 0);
+                setTimeout(() => doToast.t.success('clearedAllMessages'), 0);
             }
         } catch (error) {
             console.error("View: Error clearing messages:", error);
-            setTimeout(() => doToast.error(`Failed to clear messages: ${error.message}`), 0);
+            setTimeout(() => doToast.t.error('failedToClearMessages', { error: error.message }), 0);
         } finally {
             setShowClearMessagesConfirmModal(false);
         }
@@ -749,18 +751,18 @@ const Subscribe = () => {
                 onClick={() => navigate("/")}
                 className="px-4 py-2 mb-6 rounded-md bg-purple-600 text-white hover:bg-purple-700 shadow-md transition self-start flex items-center gap-2 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500"
             >
-                <span className="text-lg">&larr;</span> Back to Dashboard
+                <span className="text-lg">&larr;</span> {t('backToDashboard')}
             </button>
 
             <div className="flex-grow flex gap-6 overflow-hidden">
                 {/* Subscriptions Panel */}
                 <div className="w-1/3 min-w-[300px] bg-white p-6 rounded-xl shadow-lg flex flex-col overflow-hidden border border-purple-200">
-                    <h2 className="text-2xl font-bold text-purple-700 mb-4 border-b border-purple-300 pb-3">Subscriptions</h2>
+                    <h2 className="text-2xl font-bold text-purple-700 mb-4 border-b border-purple-300 pb-3">{t('subscriptions')}</h2>
                     <button
                         onClick={handleAddSubscriptionClick}
                         className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 shadow-md transition flex items-center justify-center gap-2 mb-4 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500"
                     >
-                        <Plus size={20} /> Add Subscription
+                        <Plus size={20} /> {t('addSubscription')}
                     </button>
 
                     <div className="flex-grow overflow-y-auto space-y-3 pr-2 custom-scrollbar">
@@ -822,7 +824,7 @@ const Subscribe = () => {
 
                 {/* Messages Panel */}
                 <div className="w-2/3 bg-white p-6 rounded-xl shadow-lg flex flex-col overflow-hidden border border-purple-200">
-                    <h2 className="text-2xl font-bold text-purple-700 mb-4 border-b border-purple-300 pb-3">Messages
+                    <h2 className="text-2xl font-bold text-purple-700 mb-4 border-b border-purple-300 pb-3">{t('messages')}
                         {selectedSubscription && (
                             <span className="text-lg text-gray-600 ml-2">({selectedSubscription.topic})</span>
                         )}
@@ -832,7 +834,7 @@ const Subscribe = () => {
                     <div className="flex flex-wrap gap-3 mb-4 items-center">
                         <input
                             type="text"
-                            placeholder="Search messages..."
+                            placeholder={t('searchMessages')}
                             value={messageSearchTerm}
                             onChange={(e) => setMessageSearchTerm(e.target.value)}
                             className="flex-grow p-2 border border-gray-300 rounded bg-gray-100 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 min-w-[150px]"
@@ -842,7 +844,7 @@ const Subscribe = () => {
                             onChange={(e) => setMessageFilterFormat(e.target.value)}
                             className="p-2 border border-gray-300 rounded bg-gray-100 text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
                         >
-                            <option value="All Messages">All Formats</option>
+                            <option value="All Messages">{t('allFormats')}</option>
                             <option value="JSON">JSON</option>
                             <option value="Plain Text">Plain Text</option>
                             <option value="Base64">Base64</option>
@@ -857,7 +859,7 @@ const Subscribe = () => {
                                 onChange={(e) => setAutoScroll(e.target.checked)}
                                 className="w-4 h-4 text-purple-600 bg-gray-200 border-gray-300 rounded focus:ring-purple-500"
                             />
-                            Auto-scroll
+                            {t('autoScroll')}
                         </label>
                         <button
                             onClick={handleDownloadMessages}

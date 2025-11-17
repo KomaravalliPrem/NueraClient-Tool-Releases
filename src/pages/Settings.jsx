@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 // BackButton component definition moved inside this file to fix compilation error.
 import { doToast } from "../utils/toastHelper";
-import { Settings as SettingsIcon, Zap, Server, AlertTriangle, ArrowLeft } from 'lucide-react'; 
+import { Settings as SettingsIcon, Zap, Server, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext'; 
 
 // --- Back Button Component (Moved Inline to Fix Import Error) ---
 const BackButton = ({ to = '/', label = 'Back' }) => (
@@ -30,13 +31,13 @@ const ConfirmModal = ({ show, title, message, onConfirm, onCancel }) => {
                         onClick={onCancel}
                         className="px-4 py-2 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-100 transition"
                     >
-                        Cancel
+                        {window.__translate?.('cancel') || 'Cancel'}
                     </button>
                     <button
                         onClick={onConfirm}
                         className="px-4 py-2 text-sm font-medium bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
                     >
-                        Yes, Clear Data
+                        {window.__translate?.('clearLogs') || 'Yes, Clear Data'}
                     </button>
                 </div>
             </div>
@@ -47,6 +48,7 @@ const ConfirmModal = ({ show, title, message, onConfirm, onCancel }) => {
 
 
 export default function Settings() {
+    const { t } = useLanguage();
     const defaultSettings = {
         mqtt: {
             autoReconnect: true,
@@ -91,7 +93,7 @@ export default function Settings() {
                 }
             } catch (error) {
                 console.error('Failed to load settings:', error);
-                doToast.error('Failed to load settings');
+                doToast.t.error('errorLoadingSettings');
             } finally {
                 setIsLoading(false);
             }
@@ -108,7 +110,7 @@ export default function Settings() {
     // Save settings when they change (using direct IPC invoke response)
     const saveSettings = async () => {
         if (typeof window.api === 'undefined') {
-            doToast.error('API service not available. Cannot save settings.');
+            doToast.t.error('apiNotAvailable');
             return;
         }
 
@@ -125,13 +127,13 @@ export default function Settings() {
                     console.warn('Failed to broadcast settings to window', e);
                 }
 
-                doToast.success('Settings saved successfully');
+                doToast.t.success('settingsSaved');
             } else {
-                doToast.error(`Failed to save settings: ${response?.message || 'Unknown error'}`);
+                doToast.t.error('errorSavingSettings');
             }
         } catch (error) {
             console.error('Failed to save settings:', error);
-            doToast.error('Failed to save settings');
+            doToast.t.error('errorSavingSettings');
         }
     };
 
@@ -157,27 +159,27 @@ export default function Settings() {
         setShowConfirmModal(false); // Hide modal immediately
 
         if (typeof window.api === 'undefined') {
-            doToast.error('API service not available. Cannot clear history.');
+            doToast.t.error('apiNotAvailable');
             return;
         }
 
         try {
             const response = await window.api.clearAllPersistedMessages();
             if (response && response.success) {
-                 doToast.success('History data cleared successfully');
+                 doToast.t.success('settingsSaved');
             } else {
-                doToast.error(`Failed to clear history: ${response?.message || 'Unknown error'}`);
+                doToast.t.error('errorSavingSettings');
             }
         } catch (error) {
             console.error('Failed to clear history:', error);
-            doToast.error('Failed to clear history data');
+            doToast.t.error('errorSavingSettings');
         }
     };
 
     if (isLoading) {
         return (
             <div className="p-8 w-full bg-gray-50 flex items-center justify-center">
-                <div className="text-gray-600">Loading settings...</div>
+                <div className="text-gray-600">{t('loading')}...</div>
             </div>
         );
     }
@@ -186,34 +188,34 @@ export default function Settings() {
         <div className="p-8 w-full bg-gray-50 overflow-y-auto max-h-screen space-y-8">
             <ConfirmModal 
                 show={showConfirmModal}
-                title="Confirm Data Deletion"
-                message="Are you sure you want to clear ALL persisted message history? This action cannot be undone."
+                title={t('confirmClearLogs')}
+                message={t('clearLogsWarning')}
                 onConfirm={handleConfirmClearHistory}
                 onCancel={() => setShowConfirmModal(false)}
             />
 
             {/* Back Button and Save Button */}
             <div className="flex justify-between items-center">
-                <BackButton to="/" label="Back to Dashboard" />
+                <BackButton to="/" label={t('backToDashboard')} />
                 {isDirty && (
                     <button
                         onClick={saveSettings}
                         className="px-6 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition shadow-md"
                     >
-                        Save Changes
+                        {t('saveChanges')}
                     </button>
                 )}
             </div>
 
             {/* Page Title */}
             <h1 className="text-3xl font-bold text-gray-900 flex items-center">
-                <SettingsIcon className="w-6 h-6 mr-3 text-indigo-600" /> Application Settings
+                <SettingsIcon className="w-6 h-6 mr-3 text-indigo-600" /> {t('applicationSettings')}
             </h1>
 
             {/* MQTT Connection Settings */}
             <section className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 space-y-4">
                 <h2 className="font-bold text-xl text-gray-800 flex items-center">
-                    <Server className="w-5 h-5 mr-2 text-indigo-500" /> MQTT Connection Defaults
+                    <Server className="w-5 h-5 mr-2 text-indigo-500" /> {t('mqttConnectionDefaults')}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Checkboxes */}
@@ -224,7 +226,7 @@ export default function Settings() {
                             onChange={(e) => handleChange('mqtt', 'autoReconnect', e.target.checked)}
                             className="form-checkbox h-5 w-5 text-indigo-600 rounded"
                         />
-                        <span className="text-gray-700">Auto Reconnect</span>
+                        <span className="text-gray-700">{t('autoReconnect')}</span>
                     </label>
                     <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
                         <input
@@ -233,7 +235,7 @@ export default function Settings() {
                             onChange={(e) => handleChange('mqtt', 'saveCredentials', e.target.checked)}
                             className="form-checkbox h-5 w-5 text-indigo-600 rounded"
                         />
-                        <span className="text-gray-700">Save Connection Credentials</span>
+                        <span className="text-gray-700">{t('saveCredentials')}</span>
                     </label>
                     <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
                         <input
@@ -242,16 +244,16 @@ export default function Settings() {
                             onChange={(e) => handleChange('mqtt', 'confirmDisconnect', e.target.checked)}
                             className="form-checkbox h-5 w-5 text-indigo-600 rounded"
                         />
-                        <span className="text-gray-700">Confirm Before Disconnecting</span>
+                        <span className="text-gray-700">{t('confirmDisconnect')}</span>
                     </label>
                     
                     {/* Numeric Inputs */}
                     <div className="space-y-4 md:space-y-0 md:col-span-2 grid md:grid-cols-4 gap-4 pt-2">
                         {[
-                            { label: "Default Timeout (s)", key: "defaultTimeout" },
-                            { label: "Keep Alive (s)", key: "keepAlive" },
-                            { label: "Max Reconnect Attempts", key: "maxReconnectAttempts" },
-                            { label: "Reconnect Interval (s)", key: "reconnectInterval" }
+                            { label: t('defaultTimeout'), key: "defaultTimeout" },
+                            { label: t('keepAlive'), key: "keepAlive" },
+                            { label: t('maxReconnectAttempts'), key: "maxReconnectAttempts" },
+                            { label: t('reconnectInterval'), key: "reconnectInterval" }
                         ].map(({ label, key }) => (
                             <div key={key}>
                                 <label className="block text-sm font-medium text-gray-600 mb-1">{label}</label>
@@ -275,7 +277,7 @@ export default function Settings() {
             {/* Application Settings */}
             <section className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 space-y-4">
                 <h2 className="font-bold text-xl text-gray-800 flex items-center">
-                    <SettingsIcon className="w-5 h-5 mr-2 text-indigo-500" /> Application Preferences
+                    <SettingsIcon className="w-5 h-5 mr-2 text-indigo-500" /> {t('applicationPreferences')}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
@@ -285,7 +287,7 @@ export default function Settings() {
                             onChange={(e) => handleChange('app', 'showNotifications', e.target.checked)}
                             className="form-checkbox h-5 w-5 text-indigo-600 rounded"
                         />
-                        <span className="text-gray-700">Show Desktop Notifications</span>
+                        <span className="text-gray-700">{t('showNotifications')}</span>
                     </label>
                     <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
                         <input
@@ -294,10 +296,10 @@ export default function Settings() {
                             onChange={(e) => handleChange('app', 'jsonHighlighting', e.target.checked)}
                             className="form-checkbox h-5 w-5 text-indigo-600 rounded"
                         />
-                        <span className="text-gray-700">Enable JSON Highlighting in Viewer</span>
+                        <span className="text-gray-700">{t('jsonHighlighting')}</span>
                     </label>
                     <div>
-                        <label className="block text-sm font-medium text-gray-600 mb-1">Log Level</label>
+                        <label className="block text-sm font-medium text-gray-600 mb-1">{t('logLevel')}</label>
                         <select
                             title="Show logs at this severity and above (Debug = most, Error = least)"
                             aria-label="Log level - Show logs at this severity and above"
@@ -315,7 +317,7 @@ export default function Settings() {
                         onClick={handleClearHistory}
                         className="px-4 py-2 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition shadow-md flex items-center justify-center gap-2 mt-4"
                     >
-                        <AlertTriangle className="w-5 h-5" /> Clear All History Data
+                        <AlertTriangle className="w-5 h-5" /> {t('clearAllHistory')}
                     </button>
                 </div>
             </section>
@@ -323,7 +325,7 @@ export default function Settings() {
             {/* AI Copilot Settings */}
             <section className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 space-y-4 mb-10">
                 <h2 className="font-bold text-xl text-gray-800 flex items-center">
-                    <Zap className="w-5 h-5 mr-2 text-indigo-500" /> AI Copilot Settings
+                    <Zap className="w-5 h-5 mr-2 text-indigo-500" /> {t('aiCopilotSettings')}
                 </h2>
                 <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
                     <input
@@ -332,11 +334,11 @@ export default function Settings() {
                         onChange={(e) => handleChange('ai', 'enabled', e.target.checked)}
                         className="form-checkbox h-5 w-5 text-indigo-600 rounded"
                     />
-                    <span className="text-gray-700">Enable AI Copilot (Uses external API)</span>
+                    <span className="text-gray-700">{t('enableAiCopilot')}</span>
                 </label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label className="block text-sm font-medium text-gray-600 mb-1">API Key</label>
+                        <label className="block text-sm font-medium text-gray-600 mb-1">{t('apiKey')}</label>
                         <input
                             type="password"
                             value={settings.ai.apiKey}
@@ -346,7 +348,7 @@ export default function Settings() {
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-600 mb-1">Model</label>
+                        <label className="block text-sm font-medium text-gray-600 mb-1">{t('model')}</label>
                         <input
                             list="ai-models"
                             value={settings.ai.model}

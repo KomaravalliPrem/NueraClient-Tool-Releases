@@ -2,8 +2,10 @@
 import { useState, useEffect } from 'react';
 import { Key, CheckCircle, XCircle, Info, Copy } from 'lucide-react';
 import { doToast } from '../utils/toastHelper';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export default function License({ onLicenseChanged }) {
+    const { t } = useLanguage();
     const [licenseKey, setLicenseKey] = useState('');
     const [licenseInfo, setLicenseInfo] = useState(null);
     const [isLicensed, setIsLicensed] = useState(false);
@@ -35,7 +37,7 @@ export default function License({ onLicenseChanged }) {
 
     const handleActivate = async () => {
         if (!licenseKey.trim()) {
-            doToast.error('Please enter a license key');
+            doToast.t.error('pleaseEnterLicenseKey');
             return;
         }
 
@@ -52,7 +54,7 @@ export default function License({ onLicenseChanged }) {
                 doToast.error(result.message);
             }
         } catch (error) {
-            doToast.error('Activation failed: ' + error.message);
+            doToast.t.error('errorActivatingLicense');
         } finally {
             setLoading(false);
         }
@@ -84,14 +86,14 @@ export default function License({ onLicenseChanged }) {
 
     const copyMachineId = () => {
         navigator.clipboard.writeText(machineId);
-        doToast.success('Machine ID copied to clipboard');
+        doToast.success(t('copiedToClipboard'));
     };
 
     return (
         <div className="p-6 max-w-2xl mx-auto space-y-6">
             <div className="flex items-center space-x-3 mb-6">
                 <Key className="w-8 h-8 text-indigo-600" />
-                <h1 className="text-3xl font-bold text-gray-900">License Management</h1>
+                <h1 className="text-3xl font-bold text-gray-900">{t('licenseManagement')}</h1>
             </div>
 
             {/* License Status */}
@@ -107,19 +109,19 @@ export default function License({ onLicenseChanged }) {
                         <XCircle className="w-6 h-6 text-red-600" />
                     )}
                     <h2 className="text-xl font-semibold">
-                        {isLicensed ? 'Licensed' : 'Unlicensed'}
+                        {isLicensed ? t('licensed') : t('unlicensed')}
                     </h2>
                 </div>
 
                 {isLicensed && licenseInfo && (
                     <div className="space-y-2 text-sm">
-                        <p><strong>Email:</strong> {licenseInfo.email}</p>
-                        <p><strong>Expires:</strong> {
+                        <p><strong>{t('email')}:</strong> {licenseInfo.email}</p>
+                        <p><strong>{t('expires')}:</strong> {
                             licenseInfo.expiryDate 
-                                ? `${new Date(licenseInfo.expiryDate).toLocaleDateString()} (${licenseInfo.daysRemaining} days remaining)`
-                                : 'Never'
+                                ? `${new Date(licenseInfo.expiryDate).toLocaleDateString()} (${licenseInfo.daysRemaining} ${t('daysRemaining')})`
+                                : t('never')
                         }</p>
-                        <p><strong>Machine ID:</strong> {licenseInfo.machineId}</p>
+                        <p><strong>{t('machineId')}:</strong> {licenseInfo.machineId}</p>
                     </div>
                 )}
             </div>
@@ -130,7 +132,7 @@ export default function License({ onLicenseChanged }) {
                     <Info className="w-5 h-5 text-blue-600 mt-0.5" />
                     <div className="flex-1">
                         <p className="text-sm font-medium text-blue-900 mb-2">
-                            Your Machine ID (needed for license generation):
+                            {t('yourMachineId')}:
                         </p>
                         <div className="flex items-center space-x-2">
                             <code className="flex-1 bg-white px-3 py-2 rounded border border-blue-300 text-xs font-mono">
@@ -139,7 +141,7 @@ export default function License({ onLicenseChanged }) {
                             <button
                                 onClick={copyMachineId}
                                 className="p-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
-                                title="Copy Machine ID"
+                                title={t('copyMachineId')}
                             >
                                 <Copy className="w-4 h-4" />
                             </button>
@@ -151,16 +153,16 @@ export default function License({ onLicenseChanged }) {
             {/* Activation Form */}
             {!isLicensed && (
                 <div className="bg-white shadow-xl rounded-xl p-6 border border-gray-200">
-                    <h3 className="text-lg font-semibold mb-4">Activate License</h3>
+                    <h3 className="text-lg font-semibold mb-4">{t('activateLicense')}</h3>
                     <div className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                License Key
+                                {t('licenseKey')}
                             </label>
                             <textarea
                                 value={licenseKey}
                                 onChange={(e) => setLicenseKey(e.target.value)}
-                                placeholder="Paste your license key here..."
+                                placeholder={t('pasteLicenseKey')}
                                 className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm"
                                 rows={4}
                             />
@@ -170,7 +172,7 @@ export default function License({ onLicenseChanged }) {
                             disabled={loading}
                             className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 disabled:bg-gray-400 transition"
                         >
-                            {loading ? 'Activating...' : 'Activate License'}
+                            {loading ? t('activating') : t('activateLicense')}
                         </button>
                     </div>
                 </div>
@@ -179,16 +181,16 @@ export default function License({ onLicenseChanged }) {
             {/* Deactivation */}
             {isLicensed && (
                 <div className="bg-white shadow-xl rounded-xl p-6 border border-gray-200">
-                    <h3 className="text-lg font-semibold mb-4">Deactivate License</h3>
+                    <h3 className="text-lg font-semibold mb-4">{t('deactivateLicense')}</h3>
                     <p className="text-sm text-gray-600 mb-4">
-                        Deactivating will free up this license slot for use on another machine.
+                        {t('deactivateWarning')}
                     </p>
                     <button
                         onClick={handleDeactivate}
                         disabled={loading}
                         className="bg-red-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-700 disabled:bg-gray-400 transition"
                     >
-                        {loading ? 'Deactivating...' : 'Deactivate License'}
+                        {loading ? t('deactivating') : t('deactivateLicense')}
                     </button>
                 </div>
             )}

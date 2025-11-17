@@ -8,6 +8,8 @@ import Layout from "./components/Layout";
 import ErrorBoundary from './components/ErrorBoundary';
 import UpdateNotification from './components/UpdateNotification';
 import LicenseActivation from './pages/LicenseActivation';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { LanguageProvider } from './contexts/LanguageContext';
 import { useEffect, useState } from 'react';
 import Dashboard from "./pages/Dashboard";
 import Connections from "./pages/Connections";
@@ -113,10 +115,11 @@ export default function App() {
   }
 
   return (
-    <>
-      <Router>
-        <ErrorBoundary>
-          <Layout>
+    <ThemeProvider>
+      <LanguageProvider>
+        <Router>
+          <ErrorBoundary>
+            <Layout>
             <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/connections" element={<Connections />} />
@@ -133,12 +136,13 @@ export default function App() {
             <Route path="/plugins" element={<Plugins />} />
             <Route path="/license" element={<License onLicenseChanged={checkLicense} />} />
             </Routes>
-          </Layout>
-        </ErrorBoundary>
-      </Router>
+            </Layout>
+          </ErrorBoundary>
+        </Router>
 
-      <ToastContainer position="top-right" autoClose={3000} />
-      <UpdateNotification />
-    </>
+        <ToastContainer position="top-right" autoClose={3000} />
+        <UpdateNotification />
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

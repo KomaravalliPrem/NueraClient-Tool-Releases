@@ -1,7 +1,9 @@
 import { GitBranch, Globe, Server, Cloud } from "lucide-react";
 import BackButton from "../components/BackButton";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export default function About() {
+  const { t } = useLanguage();
   // Function to open external links in browser
   const openExternalLink = (url) => {
     if (window.api && window.api.openExternal) {
@@ -28,12 +30,12 @@ export default function About() {
               <span className="text-white text-3xl font-bold">MV</span> 
             </div>
             
-            <h1 className="text-4xl font-extrabold text-gray-800 mb-2">MQTT View</h1>
-            <p className="text-gray-600 text-xl mb-4">Your Modern MQTT Companion</p>
+            <h1 className="text-4xl font-extrabold text-gray-800 mb-2">{t('mqttView')}</h1>
+            <p className="text-gray-600 text-xl mb-4">{t('yourModernMqttCompanion')}</p>
             
             <div className="flex items-center space-x-4">
                 <span className="bg-green-100 text-green-700 font-semibold px-5 py-2 rounded-full text-md shadow-sm">
-                    Version 1.0.1
+                    {t('version')} 1.0.1
                 </span>
             </div>
           </div>
@@ -47,14 +49,14 @@ export default function About() {
                 <div className="flex items-center mb-4 md:mb-0">
                     <Cloud className="w-8 h-8 mr-4 text-white" />
                     <div>
-                        <h2 className="text-2xl font-bold">Get Your Dedicated MQTT Server Now!</h2>
-                        <p className="text-purple-100 text-lg">Unlock the power of IoT with <b>NueraMQ Cloud</b> — fully managed and scalable.</p>
+                        <h2 className="text-2xl font-bold">{t('getDedicatedMqttServer')}</h2>
+                        <p className="text-purple-100 text-lg">{t('unlockPowerOfIot')}</p>
                     </div>
                 </div>
                 <button 
                    onClick={() => openExternalLink("https://main.d14m0psm74yhwh.amplifyapp.com/")}
                    className="flex items-center px-6 py-3 bg-white text-[#7c3aed] font-bold rounded-lg shadow-xl hover:bg-gray-100 transition duration-200 whitespace-nowrap cursor-pointer">
-                    Learn More &rarr;
+                    {t('learnMore')} &rarr;
                 </button>
             </div>
         </div>
@@ -64,12 +66,12 @@ export default function About() {
         {/* === SECTION 3: ABOUT / PITCH                           === */}
         {/* ========================================================== */}
         <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-200 mb-10">
-          <h2 className="text-2xl font-bold text-gray-800 mb-3">About This Application</h2>
+          <h2 className="text-2xl font-bold text-gray-800 mb-3">{t('aboutThisApplication')}</h2>
           <p className="text-gray-700 mb-4 leading-relaxed">
-            MQTT View is a comprehensive, cross-platform MQTT client designed specifically for developers and IoT enthusiasts. Built with a modern <strong className="text-gray-900">Electron, React, and Tailwind CSS</strong> stack, it offers an intuitive, sleek interface for all your messaging needs.
+            {t('aboutDescription1')}
           </p>
           <p className="text-gray-700 leading-relaxed">
-            From testing <strong className="text-gray-900">IoT devices</strong> and <strong className="text-gray-900">analyzing real-time data flows</strong> to leveraging experimental <strong className="text-gray-900">AI-powered troubleshooting</strong>, MQTT View is the indispensable tool for effectively managing and debugging your MQTT traffic.
+            {t('aboutDescription2')}
           </p>
         </div>
 
@@ -80,27 +82,27 @@ export default function About() {
             {/* Key Features Block */}
             <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100">
                 <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
-                    <Server className="w-5 h-5 mr-2 text-red-500" /> Key Features
+                    <Server className="w-5 h-5 mr-2 text-red-500" /> {t('keyFeatures')}
                 </h2>
                 <ul className="space-y-3 text-sm text-gray-700">
-                    <li className="flex items-center">✅ Real-time Topic Subscriptions & Publishing (QoS)</li>
-                    <li className="flex items-center">✅ Advanced Data Analytics & Scripting</li>
-                    <li className="flex items-center">✅ Serial/COM Port Bridging for IoT Devices</li>
-                    <li className="flex items-center">✅ Persistent Connection & Security (TLS/SSL)</li>
-                    <li className="flex items-center">✅ Experimental AI Troubleshooting Companion</li>
+                    <li className="flex items-center">✅ {t('feature1')}</li>
+                    <li className="flex items-center">✅ {t('feature2')}</li>
+                    <li className="flex items-center">✅ {t('feature3')}</li>
+                    <li className="flex items-center">✅ {t('feature4')}</li>
+                    <li className="flex items-center">✅ {t('feature5')}</li>
                 </ul>
             </div>
 
             {/* Tech Stack Block */}
             <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100">
                 <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
-                    <GitBranch className="w-5 h-5 mr-2 text-blue-500" /> Built With
+                    <GitBranch className="w-5 h-5 mr-2 text-blue-500" /> {t('builtWith')}
                 </h2>
                 <ul className="space-y-3 text-sm text-gray-700">
-                    <li><strong className="text-gray-900">Electron</strong>: Cross-platform desktop framework</li>
-                    <li><strong className="text-gray-900">React/Vite</strong>: Component-based UI and fast tooling</li>
-                    <li><strong className="text-gray-900">Tailwind CSS</strong>: Modern, responsive styling</li>
-                    <li><strong className="text-gray-900">MQTT.js</strong>: Reliable MQTT protocol handling</li>
+                    <li><strong className="text-gray-900">{t('tech1')}</strong>: {t('tech1Desc')}</li>
+                    <li><strong className="text-gray-900">{t('tech2')}</strong>: {t('tech2Desc')}</li>
+                    <li><strong className="text-gray-900">{t('tech3')}</strong>: {t('tech3Desc')}</li>
+                    <li><strong className="text-gray-900">{t('tech4')}</strong>: {t('tech4Desc')}</li>
                 </ul>
             </div>
         </div>
@@ -113,14 +115,14 @@ export default function About() {
             <button 
                onClick={() => openExternalLink("https://github.com")}
                className="flex items-center px-6 py-3 bg-gray-800 text-white rounded-lg shadow-lg hover:bg-gray-700 transition duration-200 cursor-pointer">
-                <GitBranch className="w-5 h-5 mr-2" /> GitHub
+                <GitBranch className="w-5 h-5 mr-2" /> {t('github')}
             </button>
             
             {/* Website Link */}
             <button 
                onClick={() => openExternalLink("https://www.nueramq.com")}
                className="flex items-center px-6 py-3 bg-[#7c3aed] text-white rounded-lg shadow-lg hover:bg-purple-700 transition duration-200 cursor-pointer">
-                <Globe className="w-5 h-5 mr-2" /> Website
+                <Globe className="w-5 h-5 mr-2" /> {t('website')}
             </button>
         </div>
         
@@ -128,7 +130,7 @@ export default function About() {
         {/* === SECTION 6: FOOTER (Copyright)                      === */}
         {/* ========================================================== */}
         <div className="text-center text-sm text-gray-500 pt-5 border-t border-gray-200">
-            <p>&copy; {new Date().getFullYear()} MQTT View. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} {t('mqttView')}. {t('allRightsReserved')}</p>
         </div>
 
       </div>

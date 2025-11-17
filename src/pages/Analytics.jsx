@@ -3,11 +3,13 @@ import BackButton from "../components/BackButton";
 import AnalyticsPlot from "../components/AnalyticsPlot"; // Memoized component
 import { doToast } from "../utils/toastHelper";
 import { FiPlus } from "react-icons/fi"; // ONLY FiPlus needed now (cleanup)
+import { useLanguage } from "../contexts/LanguageContext";
 
 // ⭐ CONSTANT: Maximum number of data points to keep in the frontend state per plot
 const MAX_DATA_POINTS = 20; 
 
 const Analytics = () => {
+    const { t } = useLanguage();
     const [isApiReady, setIsApiReady] = useState(false);
 
     const [availableProfiles, setAvailableProfiles] = useState([]);
@@ -51,7 +53,7 @@ const Analytics = () => {
                                 // ⭐ FIX 1/3: Apply MAX_DATA_POINTS limit to initial data fetch
                                 if (!Array.isArray(fetchedData)) {
                                     console.error(`Analytics: API for plot ${plot.id} did not return an array.`, fetchedData);
-                                    doToast.error(`Invalid data received for plot ${plot.name || plot.id}.`);
+                                    doToast.t.error('invalidPlotData', { plot: plot.name || plot.id });
                                     return { ...plot, data: [], dataKeys: [] }; 
                                 }
                                 
@@ -76,7 +78,7 @@ const Analytics = () => {
 
                             } catch (error) {
                                 console.error(`Analytics: Failed to load data for plot ${plot.id} (${plot.profileName}/${plot.topic}/${plot.scriptName}):`, error);
-                                doToast.error(`Failed to load data for plot ${plot.name || plot.id}. Check console for details.`);
+                                doToast.t.error('failedToLoadPlotData', { plot: plot.name || plot.id });
                                 return { ...plot, data: [], dataKeys: [] }; 
                             }
                         }
@@ -86,7 +88,7 @@ const Analytics = () => {
 
                 } catch (error) {
                     console.error("Analytics: Failed to fetch initial data for Analytics tab:", error);
-                    doToast.error("Failed to load connections, scripts, subscriptions, or plots.");
+                    doToast.t.error('failedToLoadAnalyticsData');
                 }
             };
             fetchInitialData();
@@ -186,13 +188,13 @@ const Analytics = () => {
                 dataKeys: [], 
             }
         ]);
-        doToast.info("New plot added. Configure it to see data.");
+        doToast.t.info('newPlotAdded');
     };
 
     // Function to delete a plot
     const handleDeletePlot = (idToDelete) => {
         setPlots(prevPlots => prevPlots.filter(plot => plot.id !== idToDelete));
-        doToast.success("Plot deleted.");
+        doToast.t.success('plotDeleted');
     };
     
     // Function to update ONLY the plot name synchronously
@@ -243,10 +245,10 @@ const Analytics = () => {
                                                 newPlotData.dataKeys = ['value'];
                                             }
                                             const plotLabel = scriptToUse ? `with script ${scriptToUse}` : 'for raw topic data';
-                                            doToast.success(`Data loaded for plot ${newPlotData.profileName}/${newPlotData.topic} ${plotLabel}.`);
+                                            doToast.t.success('plotDataLoaded', { profile: newPlotData.profileName, topic: newPlotData.topic, label: plotLabel });
                                         } else {
                                             newPlotData.dataKeys = [];
-                                            doToast.info(`No data found for the selected configuration.`);
+                                            doToast.t.info('noPlotDataFound');
                                         }
                                         return newPlotData;
                                     }
@@ -254,7 +256,7 @@ const Analytics = () => {
                                 }));
                             } catch (error) {
                                 console.error(`Analytics: Failed to load data for plot ${id} during config change:`, error);
-                                doToast.error(`Failed to load data for plot: ${error.message}. Check console.`);
+                                doToast.t.error('failedToLoadPlotDataError', { error: error.message });
                                 setPlots(currentPlots => currentPlots.map(p => p.id === id ? { ...p, data: [], dataKeys: [] } : p));
                             }
                         })();
@@ -273,7 +275,7 @@ const Analytics = () => {
         <div className="p-6 bg-gray-100 min-h-screen text-gray-900 font-sans">
             <BackButton to="/" label="Back to Dashboard" />
             <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold text-purple-700">Dynamic Analytics Dashboard</h1>
+                <h1 className="text-2xl font-bold text-purple-700">{t('dynamicAnalyticsDashboard')}</h1>
                 <div className="flex gap-2 items-center">
                     {/* <button className="bg-purple-600 text-white px-4 py-1 rounded hover:bg-purple-700 shadow-md transition focus:outline-none focus:ring-2 focus:ring-purple-500">Export All</button> */}
                     <button
@@ -288,12 +290,12 @@ const Analytics = () => {
 
             {plots.length === 0 && (
                 <div className="flex flex-col items-center justify-center h-64 bg-white rounded-xl border border-purple-200 shadow-lg">
-                    <p className="text-gray-600 text-lg mb-4">No plots added yet. Click the '+' button to add your first plot.</p>
+                    <p className="text-gray-600 text-lg mb-4">{t('noPlotsAdded')}</p>
                     <button
                         onClick={handleAddPlot}
                         className="bg-purple-600 text-white px-6 py-3 rounded-md shadow-lg transition hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 text-lg"
                     >
-                        Add First Plot
+                        {t('addFirstPlot')}
                     </button>
                 </div>
             )}

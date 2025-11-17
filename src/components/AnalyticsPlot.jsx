@@ -2,6 +2,7 @@
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, ResponsiveContainer, Legend } from "recharts";
 import { FiTrash, FiBarChart, FiActivity } from "react-icons/fi";
+import { useLanguage } from "../contexts/LanguageContext";
 
 // Helper to format timestamp for XAxis (can be imported or defined here)
 const formatTimestamp = (timestamp) => {
@@ -25,6 +26,7 @@ const AnalyticsPlot = React.memo(({
     handleDeletePlot,
     handlePlotNameChange,
 }) => {
+    const { t } = useLanguage();
 
     // Helper to get topics for a given profile (moved here)
     const getTopicsForProfile = (profileName) => {
@@ -52,7 +54,7 @@ const AnalyticsPlot = React.memo(({
                     value={plot.name}
                     onChange={(e) => handlePlotNameChange(plot.id, e.target.value)}
                     className="text-xl font-semibold text-purple-700 border-none bg-transparent focus:ring-0 focus:outline-none w-3/4 p-0 m-0"
-                    placeholder={plot.topic || plot.scriptName ? `${plot.topic} / ${plot.scriptName}` : 'Enter Plot Name'}
+                    placeholder={plot.topic || plot.scriptName ? `${plot.topic} / ${plot.scriptName}` : t('newPlot')}
                     title="Edit Plot Name"
                 />
                 
@@ -87,7 +89,7 @@ const AnalyticsPlot = React.memo(({
                         onChange={(e) => handlePlotConfigChange(plot.id, 'profileName', e.target.value)}
                         className="w-full p-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                     >
-                        <option value="">Select Profile</option>
+                        <option value="">{t('selectProfile')}</option>
                         {availableProfiles.map(profile => (
                             <option key={profile} value={profile}>{profile}</option>
                         ))}
@@ -103,7 +105,7 @@ const AnalyticsPlot = React.memo(({
                         className="w-full p-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                         disabled={!plot.profileName || getTopicsForProfile(plot.profileName).length === 0}
                     >
-                        <option value="">Select Topic</option>
+                        <option value="">{t('selectTopic')}</option>
                         {getTopicsForProfile(plot.profileName).map(topic => (
                             <option key={topic} value={topic}>{topic}</option>
                         ))}
@@ -119,7 +121,7 @@ const AnalyticsPlot = React.memo(({
                         className="w-full p-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                         disabled={!plot.profileName || !plot.topic || getScriptsForProfileAndTopic(plot.profileName, plot.topic).length === 0}
                     >
-                        <option value="">Select Script</option>
+                        <option value="">{t('selectScript')}</option>
                         {getScriptsForProfileAndTopic(plot.profileName, plot.topic).map(scriptName => (
                             <option key={scriptName} value={scriptName}>{scriptName}</option>
                         ))}
@@ -184,7 +186,7 @@ const AnalyticsPlot = React.memo(({
                 <div className="h-[300px] flex items-center justify-center text-gray-500 italic">
                     {plot.profileName && plot.topic ?
                         "No data found for this plot configuration. Ensure MQTT messages are being received and processed correctly." :
-                        "Select Profile and Topic to display chart (Script is optional)."
+                        t('selectProfileTopicMessage')
                     }
                 </div>
             )}

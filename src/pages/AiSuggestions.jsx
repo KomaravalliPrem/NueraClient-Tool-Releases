@@ -3,29 +3,31 @@ import { doToast } from "../utils/toastHelper";
 import { Sparkles, SendHorizonal, Copy, Trash2, RotateCcw, Settings, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import BackButton from "../components/BackButton";
-
-const SUGGESTIONS = [
-  "How do I troubleshoot MQTT connection issues?",
-  "What's the best way to structure MQTT topics?",
-  "How do I implement MQTT authentication?",
-  "What are MQTT wildcards and how do I use them?",
-  "How do I optimize MQTT performance?",
-  "What's the difference between MQTT and WebSockets?",
-];
+import { useLanguage } from "../contexts/LanguageContext";
 
 const getTimestamp = () => {
   return new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
 };
 
 export default function AiSuggestions() {
-  const defaultInitialMessage = {
-    role: "assistant",
-    content:
-      "Hi! 👋 Ask me anything about MQTT configuration, SSL/TLS, best practices, or click a suggested prompt below.",
-    timestamp: getTimestamp(),
-  };
+  const { t, language } = useLanguage();
 
-  const [messages, setMessages] = useState([defaultInitialMessage]);
+  const SUGGESTIONS = [
+    t('prompt1'),
+    t('prompt2'),
+    t('prompt3'),
+    t('prompt4'),
+    t('prompt5'),
+    t('prompt6'),
+  ];
+
+  const getDefaultInitialMessage = () => ({
+    role: "assistant",
+    content: t('aiWelcomeMessage'),
+    timestamp: getTimestamp(),
+  });
+
+  const [messages, setMessages] = useState([getDefaultInitialMessage()]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [aiEnabled, setAiEnabled] = useState(false);
@@ -42,13 +44,6 @@ export default function AiSuggestions() {
 
   // Load settings and conversation history on component mount
   useEffect(() => {
-    const defaultMessage = {
-      role: "assistant",
-      content:
-        "Hi! 👋 Ask me anything about MQTT configuration, SSL/TLS, best practices, or click a suggested prompt below.",
-      timestamp: getTimestamp(),
-    };
-
     const loadSettingsAndHistory = async () => {
       try {
         if (typeof window.api === "undefined") return;
@@ -64,7 +59,7 @@ export default function AiSuggestions() {
         if (savedHistory && Array.isArray(savedHistory) && savedHistory.length > 0) {
           setMessages(savedHistory);
         } else {
-          setMessages([defaultMessage]);
+          setMessages([getDefaultInitialMessage()]);
         }
       } catch (err) {
         console.warn("AiSuggestions: could not load settings or history", err);
@@ -83,7 +78,7 @@ export default function AiSuggestions() {
 
     // Listen for history clear events
     const unsubHistoryCleared = window.api?.onAiConversationHistoryCleared?.(() => {
-      setMessages([defaultMessage]);
+      setMessages([getDefaultInitialMessage()]);
       setInput("");
       // Refresh AI settings from store (in case external events changed them)
       try {
@@ -104,13 +99,27 @@ export default function AiSuggestions() {
       if (typeof unsub === "function") unsub();
       if (typeof unsubHistoryCleared === "function") unsubHistoryCleared();
     };
-  }, []);
+  }, [t]);
+
+  // Update welcome message when language changes
+  useEffect(() => {
+    setMessages(prevMessages => {
+      // Only update if the first message is the default welcome message (no user interaction yet)
+      if (prevMessages.length === 1 && prevMessages[0].role === 'assistant') {
+        const newWelcomeMsg = getDefaultInitialMessage();
+        // Save the updated welcome message
+        window.api?.saveAiConversationHistory?.([newWelcomeMsg]);
+        return [newWelcomeMsg];
+      }
+      return prevMessages;
+    });
+  }, [language]);
 
   const handleSend = async () => {
     if (!input.trim()) return;
 
     if (!aiEnabled || !apiKeyPresent) {
-      doToast.error("AI is not enabled or API key is missing. Open Settings to configure.");
+      doToast.t.error('aiNotEnabledOrMissingKey');
       const errorMsg = {
         role: "assistant",
         content: "⚠️ AI is not configured. Please enable AI and provide an API key in Settings.",
@@ -151,7 +160,7 @@ export default function AiSuggestions() {
       window.api.saveAiConversationHistory(updatedMessages);
     } catch (err) {
       setError(err.message || "Failed to get response from AI");
-      doToast.error(`Error: ${err.message || "Unknown error"}`);
+      doToast.t.error('aiError', { error: err.message || 'Unknown error' });
 
       const errorMsg = {
         role: "assistant",
@@ -166,34 +175,25 @@ export default function AiSuggestions() {
 
   const handleCopyMessage = (content) => {
     navigator.clipboard.writeText(content);
-    doToast.success("Copied to clipboard!");
+    doToast.success(t('copiedToClipboard'));
   };
 
   const handleDeleteMessage = (index) => {
     const newMessages = messages.filter((_, i) => i !== index);
-    const finalMessages = newMessages.length > 0 ? newMessages : [defaultInitialMessage];
+    const finalMessages = newMessages.length > 0 ? newMessages : [getDefaultInitialMessage()];
     setMessages(finalMessages);
     window.api.saveAiConversationHistory(finalMessages);
   };
 
   const handleClearChat = () => {
-    if (window.confirm("Are you sure you want to clear the chat history? This cannot be undone.")) {
-      setMessages([defaultInitialMessage]);
+    if (window.confirm(t('confirmClearChat'))) {
+      setMessages([getDefaultInitialMessage()]);
       setInput("");
       setError(null);
-      window.api.saveAiConversationHistory([defaultInitialMessage]);
-      doToast.success("Chat cleared");
-      // Refresh AI settings from store and refocus the input so it becomes active immediately
-      try {
-        window.api?.getSettings?.().then((settings) => {
-          const ai = settings?.ai || {};
-          setAiEnabled(!!ai.enabled);
-          setApiKeyPresent(Boolean(ai.apiKey && ai.apiKey.trim()));
-          setTimeout(() => inputRef.current?.focus(), 50);
-        });
-      } catch {
-        setTimeout(() => inputRef.current?.focus(), 50);
-      }
+      window.api.saveAiConversationHistory([getDefaultInitialMessage()]);
+      doToast.success(t('chatCleared'));
+      // Refocus the input immediately
+      setTimeout(() => inputRef.current?.focus(), 100);
     }
   };
 
@@ -207,10 +207,10 @@ export default function AiSuggestions() {
 
       <div className="border-b pb-4">
         <h2 className="text-3xl font-bold text-slate-800 flex items-center gap-2 mb-1">
-          <Sparkles className="text-purple-600" size={28} /> AI Suggestions
+          <Sparkles className="text-purple-600" size={28} /> {t('aiSuggestionsTitle')}
         </h2>
         <p className="text-slate-600 text-sm">
-          Get AI-powered help with MQTT configuration, troubleshooting, and best practices.
+          {t('aiSuggestionsSubtitle')}
         </p>
       </div>
 
@@ -227,12 +227,12 @@ export default function AiSuggestions() {
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start gap-3">
           <AlertCircle className="text-yellow-600 flex-shrink-0 mt-0.5" size={18} />
           <div className="flex-1">
-            <p className="text-sm font-medium text-yellow-800 mb-2">AI is not configured yet.</p>
+            <p className="text-sm font-medium text-yellow-800 mb-2">{t('aiNotConfigured')}</p>
             <button
               onClick={handleOpenSettings}
               className="text-sm bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1.5 rounded transition flex items-center gap-2"
             >
-              <Settings size={16} /> Go to Settings
+              <Settings size={16} /> {t('goToSettings')}
             </button>
           </div>
         </div>
@@ -242,7 +242,7 @@ export default function AiSuggestions() {
         <div className="space-y-2">
           <h4 className="text-lg font-semibold text-slate-700 flex items-center gap-2">
             <Sparkles size={18} className="text-purple-500" />
-            Suggested Prompts
+            {t('suggestedPrompts')}
           </h4>
           <div className="space-y-2">
             {SUGGESTIONS.map((prompt, idx) => (
@@ -278,7 +278,7 @@ export default function AiSuggestions() {
                     <button
                       onClick={() => handleCopyMessage(msg.content)}
                       className="p-1 bg-slate-200 hover:bg-slate-300 rounded text-slate-700 transition"
-                      title="Copy message"
+                      title={t('copyMessage')}
                     >
                       <Copy size={14} />
                     </button>
@@ -286,7 +286,7 @@ export default function AiSuggestions() {
                       <button
                         onClick={() => handleDeleteMessage(idx)}
                         className="p-1 bg-red-200 hover:bg-red-300 rounded text-red-700 transition"
-                        title="Delete message"
+                        title={t('deleteMessage')}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -305,7 +305,7 @@ export default function AiSuggestions() {
                       <span className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: "100ms" }} />
                       <span className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: "200ms" }} />
                     </div>
-                    <span className="text-xs text-slate-600 ml-1">AI is thinking...</span>
+                    <span className="text-xs text-slate-600 ml-1">{t('aiThinking')}</span>
                   </div>
                 </div>
               </div>
@@ -329,16 +329,16 @@ export default function AiSuggestions() {
                 }}
                 className="flex-1 px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm transition"
                 disabled={!aiEnabled || !apiKeyPresent || loading}
-                placeholder={aiEnabled && apiKeyPresent ? "Ask me anything... (Shift+Enter for new line)" : "Configure AI in Settings first"}
+                placeholder={aiEnabled && apiKeyPresent ? t('askMeAnything') : t('configureAiFirst')}
               />
               <button
                 onClick={handleSend}
                 disabled={!aiEnabled || !apiKeyPresent || loading || !input.trim()}
                 className="bg-purple-600 hover:bg-purple-700 disabled:bg-slate-400 text-white px-4 py-2.5 rounded-lg transition flex items-center gap-2 font-medium"
-                title={!aiEnabled || !apiKeyPresent ? "AI disabled or API key missing" : loading ? "AI is responding..." : "Send message"}
+                title={!aiEnabled || !apiKeyPresent ? t('aiDisabledOrMissing') : loading ? t('aiResponding') : t('sendMessage')}
               >
                 <SendHorizonal size={18} />
-                <span className="hidden sm:inline">Send</span>
+                <span className="hidden sm:inline">{t('send')}</span>
               </button>
             </div>
 
@@ -347,9 +347,9 @@ export default function AiSuggestions() {
                 onClick={handleClearChat}
                 disabled={messages.length <= 1 || loading}
                 className="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 rounded-lg transition flex items-center gap-1 text-slate-700"
-                title="Clear entire chat history"
+                title={t('clearChatHistory')}
               >
-                <RotateCcw size={14} /> Clear
+                <RotateCcw size={14} /> {t('clear')}
               </button>
             </div>
           </div>
