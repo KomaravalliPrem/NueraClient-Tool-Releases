@@ -272,15 +272,15 @@ const Analytics = () => {
     }, []); // availableScripts is no longer needed in the dependency array since we moved the logic out
 
     return (
-        <div className="p-6 bg-gray-100 min-h-screen text-gray-900 font-sans">
+        <div className="p-6 bg-gray-100 dark:bg-dark-bg-primary min-h-screen text-gray-900 dark:text-dark-text-primary font-sans transition-colors duration-300">
             <BackButton to="/" label="Back to Dashboard" />
             <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold text-purple-700">{t('dynamicAnalyticsDashboard')}</h1>
+                <h1 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple">{t('dynamicAnalyticsDashboard')}</h1>
                 <div className="flex gap-2 items-center">
                     {/* <button className="bg-purple-600 text-white px-4 py-1 rounded hover:bg-purple-700 shadow-md transition focus:outline-none focus:ring-2 focus:ring-purple-500">Export All</button> */}
                     <button
                         onClick={handleAddPlot}
-                        className="bg-green-600 text-white p-2 rounded-full shadow-md transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+                        className="bg-green-600 dark:bg-dark-accent-green text-white p-2 rounded-full shadow-md transition hover:bg-green-700 dark:hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-dark-accent-green"
                         title="Add New Plot"
                     >
                         <FiPlus size={20} />
@@ -289,11 +289,11 @@ const Analytics = () => {
             </div>
 
             {plots.length === 0 && (
-                <div className="flex flex-col items-center justify-center h-64 bg-white rounded-xl border border-purple-200 shadow-lg">
-                    <p className="text-gray-600 text-lg mb-4">{t('noPlotsAdded')}</p>
+                <div className="flex flex-col items-center justify-center h-64 bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm rounded-xl border border-purple-200 dark:border-dark-border shadow-lg dark:shadow-dark-lg transition-colors duration-300">
+                    <p className="text-gray-600 dark:text-dark-text-secondary text-lg mb-4">{t('noPlotsAdded')}</p>
                     <button
                         onClick={handleAddPlot}
-                        className="bg-purple-600 text-white px-6 py-3 rounded-md shadow-lg transition hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 text-lg"
+                        className="bg-purple-600 dark:bg-dark-accent-purple text-white px-6 py-3 rounded-md shadow-lg transition hover:bg-purple-700 dark:hover:bg-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple text-lg"
                     >
                         {t('addFirstPlot')}
                     </button>

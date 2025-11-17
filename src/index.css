@@ -5,14 +5,35 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Dark mode styles */
+/* Import Dark Theme Utilities */
+@import './darkTheme.css';
+
+/* Dark mode root styles */
 .dark {
   color-scheme: dark;
 }
 
+/* Dark mode body */
 .dark body {
-  background-color: #1a1a1a;
-  color: #e5e5e5;
+  @apply bg-gray-900 text-gray-100;
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  @apply bg-gray-800;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  @apply bg-gray-600 rounded-lg;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-500;
 }
 
 /* Import PrismJS theme */

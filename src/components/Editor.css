@@ -9,6 +9,12 @@
     overflow: auto;
 }
 
+.dark .editor-wrapper {
+    border-color: #475569;
+    background-color: #1e293b;
+    color: #f1f5f9;
+}
+
 .editor-main {
     min-height: 100%;
     position: relative;
@@ -26,6 +32,12 @@
     background-color: transparent !important;
     overflow: auto !important;
     min-height: 100% !important;
+    color: #1f2937;
+}
+
+.dark .editor-main textarea {
+    color: #f1f5f9;
+    caret-color: #f1f5f9;
 }
 
 .editor-main pre {
@@ -39,6 +51,65 @@
     overflow: visible !important;
     background-color: transparent !important;
     pointer-events: none;
+}
+
+.dark .editor-main pre {
+    color: #f1f5f9;
+}
+
+.dark .editor-main pre .token.comment,
+.dark .editor-main pre .token.prolog,
+.dark .editor-main pre .token.doctype,
+.dark .editor-main pre .token.cdata {
+    color: #64748b;
+}
+
+.dark .editor-main pre .token.punctuation {
+    color: #cbd5e1;
+}
+
+.dark .editor-main pre .token.property,
+.dark .editor-main pre .token.tag,
+.dark .editor-main pre .token.boolean,
+.dark .editor-main pre .token.number,
+.dark .editor-main pre .token.constant,
+.dark .editor-main pre .token.symbol,
+.dark .editor-main pre .token.deleted {
+    color: #f87171;
+}
+
+.dark .editor-main pre .token.selector,
+.dark .editor-main pre .token.attr-name,
+.dark .editor-main pre .token.string,
+.dark .editor-main pre .token.char,
+.dark .editor-main pre .token.builtin,
+.dark .editor-main pre .token.inserted {
+    color: #34d399;
+}
+
+.dark .editor-main pre .token.operator,
+.dark .editor-main pre .token.entity,
+.dark .editor-main pre .token.url,
+.dark .editor-main pre .language-css .token.string,
+.dark .editor-main pre .style .token.string {
+    color: #60a5fa;
+}
+
+.dark .editor-main pre .token.atrule,
+.dark .editor-main pre .token.attr-value,
+.dark .editor-main pre .token.keyword {
+    color: #c084fc;
+}
+
+.dark .editor-main pre .token.function,
+.dark .editor-main pre .token.class-name {
+    color: #fbbf24;
+}
+
+.dark .editor-main pre .token.regex,
+.dark .editor-main pre .token.important,
+.dark .editor-main pre .token.variable {
+    color: #fb923c;
 }
 
 /* Custom scrollbar styles */

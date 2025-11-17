@@ -8,7 +8,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 const BackButton = ({ to = '/', label = 'Back' }) => (
     <a 
         href={to} 
-        className="flex items-center gap-3 text-indigo-600 hover:text-indigo-800 transition duration-150 font-medium p-2 rounded-lg hover:bg-gray-100"
+        className="flex items-center gap-3 text-indigo-600 dark:text-dark-accent-purple hover:text-indigo-800 dark:hover:text-purple-400 transition duration-150 font-medium p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-bg-tertiary"
     >
         <ArrowLeft className="w-5 h-5" />
         {label}
@@ -21,21 +21,21 @@ const ConfirmModal = ({ show, title, message, onConfirm, onCancel }) => {
     if (!show) return null;
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full">
-                <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-4" />
-                <h3 className="text-xl font-bold mb-2 text-gray-800 text-center">{title}</h3>
-                <p className="text-gray-600 mb-6 text-center">{message}</p>
+        <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex items-center justify-center z-50">
+            <div className="bg-white dark:bg-dark-bg-secondary p-6 rounded-xl shadow-2xl dark:shadow-dark-xl border dark:border-dark-border max-w-sm w-full">
+                <AlertTriangle className="w-8 h-8 text-red-500 dark:text-dark-accent-red mx-auto mb-4" />
+                <h3 className="text-xl font-bold mb-2 text-gray-800 dark:text-dark-text-primary text-center">{title}</h3>
+                <p className="text-gray-600 dark:text-dark-text-secondary mb-6 text-center">{message}</p>
                 <div className="flex justify-end space-x-3">
                     <button
                         onClick={onCancel}
-                        className="px-4 py-2 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-100 transition"
+                        className="px-4 py-2 text-sm font-medium border border-gray-300 dark:border-dark-border text-gray-700 dark:text-dark-text-primary rounded-lg hover:bg-gray-100 dark:hover:bg-dark-bg-tertiary transition"
                     >
                         {window.__translate?.('cancel') || 'Cancel'}
                     </button>
                     <button
                         onClick={onConfirm}
-                        className="px-4 py-2 text-sm font-medium bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+                        className="px-4 py-2 text-sm font-medium bg-red-600 dark:bg-dark-accent-red text-white rounded-lg hover:bg-red-700 dark:hover:bg-red-600 transition"
                     >
                         {window.__translate?.('clearLogs') || 'Yes, Clear Data'}
                     </button>
@@ -178,14 +178,14 @@ export default function Settings() {
 
     if (isLoading) {
         return (
-            <div className="p-8 w-full bg-gray-50 flex items-center justify-center">
-                <div className="text-gray-600">{t('loading')}...</div>
+            <div className="p-8 w-full bg-gray-50 dark:bg-dark-bg-primary flex items-center justify-center">
+                <div className="text-gray-600 dark:text-dark-text-secondary">{t('loading')}...</div>
             </div>
         );
     }
 
     return (
-        <div className="p-8 w-full bg-gray-50 overflow-y-auto max-h-screen space-y-8">
+        <div className="p-8 w-full bg-gray-50 dark:bg-dark-bg-primary overflow-y-auto max-h-screen space-y-8 transition-colors duration-300">
             <ConfirmModal 
                 show={showConfirmModal}
                 title={t('confirmClearLogs')}
@@ -200,7 +200,7 @@ export default function Settings() {
                 {isDirty && (
                     <button
                         onClick={saveSettings}
-                        className="px-6 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition shadow-md"
+                        className="px-6 py-2 bg-indigo-600 dark:bg-dark-accent-purple text-white rounded-lg font-semibold hover:bg-indigo-700 dark:hover:bg-purple-600 transition shadow-md dark:shadow-dark-md"
                     >
                         {t('saveChanges')}
                     </button>
@@ -208,43 +208,43 @@ export default function Settings() {
             </div>
 
             {/* Page Title */}
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center">
-                <SettingsIcon className="w-6 h-6 mr-3 text-indigo-600" /> {t('applicationSettings')}
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-dark-text-primary flex items-center">
+                <SettingsIcon className="w-6 h-6 mr-3 text-indigo-600 dark:text-dark-accent-purple" /> {t('applicationSettings')}
             </h1>
 
             {/* MQTT Connection Settings */}
-            <section className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 space-y-4">
-                <h2 className="font-bold text-xl text-gray-800 flex items-center">
-                    <Server className="w-5 h-5 mr-2 text-indigo-500" /> {t('mqttConnectionDefaults')}
+            <section className="bg-white dark:bg-dark-bg-secondary p-6 rounded-xl shadow-lg dark:shadow-dark-lg border border-gray-100 dark:border-dark-border space-y-4 transition-colors duration-300">
+                <h2 className="font-bold text-xl text-gray-800 dark:text-dark-text-primary flex items-center">
+                    <Server className="w-5 h-5 mr-2 text-indigo-500 dark:text-dark-accent-purple" /> {t('mqttConnectionDefaults')}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Checkboxes */}
-                    <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
+                    <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
                         <input
                             type="checkbox"
                             checked={settings.mqtt.autoReconnect}
                             onChange={(e) => handleChange('mqtt', 'autoReconnect', e.target.checked)}
-                            className="form-checkbox h-5 w-5 text-indigo-600 rounded"
+                            className="form-checkbox h-5 w-5 text-indigo-600 dark:text-dark-accent-purple rounded"
                         />
-                        <span className="text-gray-700">{t('autoReconnect')}</span>
+                        <span className="text-gray-700 dark:text-dark-text-secondary">{t('autoReconnect')}</span>
                     </label>
-                    <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
+                    <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
                         <input
                             type="checkbox"
                             checked={settings.mqtt.saveCredentials}
                             onChange={(e) => handleChange('mqtt', 'saveCredentials', e.target.checked)}
-                            className="form-checkbox h-5 w-5 text-indigo-600 rounded"
+                            className="form-checkbox h-5 w-5 text-indigo-600 dark:text-dark-accent-purple rounded"
                         />
-                        <span className="text-gray-700">{t('saveCredentials')}</span>
+                        <span className="text-gray-700 dark:text-dark-text-secondary">{t('saveCredentials')}</span>
                     </label>
-                    <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
+                    <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
                         <input
                             type="checkbox"
                             checked={settings.mqtt.confirmDisconnect}
                             onChange={(e) => handleChange('mqtt', 'confirmDisconnect', e.target.checked)}
-                            className="form-checkbox h-5 w-5 text-indigo-600 rounded"
+                            className="form-checkbox h-5 w-5 text-indigo-600 dark:text-dark-accent-purple rounded"
                         />
-                        <span className="text-gray-700">{t('confirmDisconnect')}</span>
+                        <span className="text-gray-700 dark:text-dark-text-secondary">{t('confirmDisconnect')}</span>
                     </label>
                     
                     {/* Numeric Inputs */}
@@ -256,7 +256,7 @@ export default function Settings() {
                             { label: t('reconnectInterval'), key: "reconnectInterval" }
                         ].map(({ label, key }) => (
                             <div key={key}>
-                                <label className="block text-sm font-medium text-gray-600 mb-1">{label}</label>
+                                <label className="block text-sm font-medium text-gray-600 dark:text-dark-text-secondary mb-1">{label}</label>
                                 <input
                                     type="number"
                                     min="0"
@@ -266,7 +266,7 @@ export default function Settings() {
                                         // Allow empty string for clearing, otherwise parse as integer
                                         handleChange('mqtt', key, val === '' ? '' : parseInt(val, 10) || 0);
                                     }}
-                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                                    className="w-full border border-gray-300 dark:border-dark-border rounded-lg px-3 py-2 bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-indigo-500 dark:focus:ring-dark-accent-purple focus:border-indigo-500 dark:focus:border-dark-accent-purple transition duration-150"
                                 />
                             </div>
                         ))}
@@ -275,37 +275,37 @@ export default function Settings() {
             </section>
 
             {/* Application Settings */}
-            <section className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 space-y-4">
-                <h2 className="font-bold text-xl text-gray-800 flex items-center">
-                    <SettingsIcon className="w-5 h-5 mr-2 text-indigo-500" /> {t('applicationPreferences')}
+            <section className="bg-white dark:bg-dark-bg-secondary p-6 rounded-xl shadow-lg dark:shadow-dark-lg border border-gray-100 dark:border-dark-border space-y-4 transition-colors duration-300">
+                <h2 className="font-bold text-xl text-gray-800 dark:text-dark-text-primary flex items-center">
+                    <SettingsIcon className="w-5 h-5 mr-2 text-indigo-500 dark:text-dark-accent-purple" /> {t('applicationPreferences')}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
+                    <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
                         <input
                             type="checkbox"
                             checked={settings.app.showNotifications}
                             onChange={(e) => handleChange('app', 'showNotifications', e.target.checked)}
-                            className="form-checkbox h-5 w-5 text-indigo-600 rounded"
+                            className="form-checkbox h-5 w-5 text-indigo-600 dark:text-dark-accent-purple rounded"
                         />
-                        <span className="text-gray-700">{t('showNotifications')}</span>
+                        <span className="text-gray-700 dark:text-dark-text-secondary">{t('showNotifications')}</span>
                     </label>
-                    <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
+                    <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
                         <input
                             type="checkbox"
                             checked={settings.app.jsonHighlighting}
                             onChange={(e) => handleChange('app', 'jsonHighlighting', e.target.checked)}
-                            className="form-checkbox h-5 w-5 text-indigo-600 rounded"
+                            className="form-checkbox h-5 w-5 text-indigo-600 dark:text-dark-accent-purple rounded"
                         />
-                        <span className="text-gray-700">{t('jsonHighlighting')}</span>
+                        <span className="text-gray-700 dark:text-dark-text-secondary">{t('jsonHighlighting')}</span>
                     </label>
                     <div>
-                        <label className="block text-sm font-medium text-gray-600 mb-1">{t('logLevel')}</label>
+                        <label className="block text-sm font-medium text-gray-600 dark:text-dark-text-secondary mb-1">{t('logLevel')}</label>
                         <select
                             title="Show logs at this severity and above (Debug = most, Error = least)"
                             aria-label="Log level - Show logs at this severity and above"
                             value={settings.app.logLevel}
                             onChange={(e) => handleChange('app', 'logLevel', e.target.value)}
-                            className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                            className="w-full border border-gray-300 dark:border-dark-border rounded-lg px-3 py-2 bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-indigo-500 dark:focus:ring-dark-accent-purple focus:border-indigo-500 dark:focus:border-dark-accent-purple transition duration-150"
                         >
                             <option value="info">Info (Default)</option>
                             <option value="warning">Warning</option>
@@ -315,7 +315,7 @@ export default function Settings() {
                     </div>
                     <button
                         onClick={handleClearHistory}
-                        className="px-4 py-2 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition shadow-md flex items-center justify-center gap-2 mt-4"
+                        className="px-4 py-2 bg-red-600 dark:bg-dark-accent-red text-white rounded-lg font-semibold hover:bg-red-700 dark:hover:bg-red-600 transition shadow-md flex items-center justify-center gap-2 mt-4"
                     >
                         <AlertTriangle className="w-5 h-5" /> {t('clearAllHistory')}
                     </button>
@@ -323,37 +323,37 @@ export default function Settings() {
             </section>
 
             {/* AI Copilot Settings */}
-            <section className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 space-y-4 mb-10">
-                <h2 className="font-bold text-xl text-gray-800 flex items-center">
-                    <Zap className="w-5 h-5 mr-2 text-indigo-500" /> {t('aiCopilotSettings')}
+            <section className="bg-white dark:bg-dark-bg-secondary p-6 rounded-xl shadow-lg dark:shadow-dark-lg border border-gray-100 dark:border-dark-border space-y-4 mb-10 transition-colors duration-300">
+                <h2 className="font-bold text-xl text-gray-800 dark:text-dark-text-primary flex items-center">
+                    <Zap className="w-5 h-5 mr-2 text-indigo-500 dark:text-dark-accent-purple" /> {t('aiCopilotSettings')}
                 </h2>
-                <label className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition">
+                <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
                     <input
                         type="checkbox"
                         checked={settings.ai.enabled}
                         onChange={(e) => handleChange('ai', 'enabled', e.target.checked)}
-                        className="form-checkbox h-5 w-5 text-indigo-600 rounded"
+                        className="form-checkbox h-5 w-5 text-indigo-600 dark:text-dark-accent-purple rounded"
                     />
-                    <span className="text-gray-700">{t('enableAiCopilot')}</span>
+                    <span className="text-gray-700 dark:text-dark-text-secondary">{t('enableAiCopilot')}</span>
                 </label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label className="block text-sm font-medium text-gray-600 mb-1">{t('apiKey')}</label>
+                        <label className="block text-sm font-medium text-gray-600 dark:text-dark-text-secondary mb-1">{t('apiKey')}</label>
                         <input
                             type="password"
                             value={settings.ai.apiKey}
                             onChange={(e) => handleChange('ai', 'apiKey', e.target.value)}
-                            className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                            className="w-full border border-gray-300 dark:border-dark-border rounded-lg px-3 py-2 bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-indigo-500 dark:focus:ring-dark-accent-purple focus:border-indigo-500 dark:focus:border-dark-accent-purple transition duration-150"
                             placeholder="Enter your Gemini/GPT API Key"
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-600 mb-1">{t('model')}</label>
+                        <label className="block text-sm font-medium text-gray-600 dark:text-dark-text-secondary mb-1">{t('model')}</label>
                         <input
                             list="ai-models"
                             value={settings.ai.model}
                             onChange={(e) => handleChange('ai', 'model', e.target.value)}
-                            className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                            className="w-full border border-gray-300 dark:border-dark-border rounded-lg px-3 py-2 bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-indigo-500 dark:focus:ring-dark-accent-purple focus:border-indigo-500 dark:focus:border-dark-accent-purple transition duration-150"
                             placeholder="Type model name or choose from suggestions (e.g. gemini-2.5-flash)"
                             aria-label="AI model - type or choose a model name"
                             title="Type a model name or choose one of the suggested models. This allows using a custom model not listed here."
@@ -363,7 +363,7 @@ export default function Settings() {
                             <option value="gpt-3.5-turbo">GPT-3.5-Turbo</option>
                             <option value="gpt-4">GPT-4</option>
                         </datalist>
-                        <p className="text-xs text-gray-500 mt-1">You can type a custom model identifier or pick a preset.</p>
+                        <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">You can type a custom model identifier or pick a preset.</p>
                     </div>
                 </div>
             </section>

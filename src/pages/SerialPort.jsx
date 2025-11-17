@@ -13,14 +13,26 @@ const PageContainer = styled.div`
   gap: 20px;
   height: calc(100vh - 60px);
   overflow-y: auto;
-  background-color: #f0f2f5;
+  background: linear-gradient(to br, #ffffff, #fdf6f9);
+  
+  .dark & {
+    background: linear-gradient(to br, #0f172a, #1e293b);
+  }
 `;
 
 const Section = styled.div`
-  background-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.9);
   padding: 20px;
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(229, 231, 235, 1);
+  
+  .dark & {
+    background-color: rgba(30, 41, 59, 0.9);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    border-color: rgba(51, 65, 85, 1);
+  }
 `;
 
 const SectionHeader = styled.h2`
@@ -28,6 +40,10 @@ const SectionHeader = styled.h2`
   margin-bottom: 15px;
   color: #333;
   font-size: 1.5em;
+  
+  .dark & {
+    color: #f1f5f9;
+  }
 `;
 
 const FormRow = styled.div`
@@ -49,6 +65,10 @@ const Label = styled.label`
   margin-bottom: 5px;
   font-weight: bold;
   color: #555;
+  
+  .dark & {
+    color: #cbd5e1;
+  }
 `;
 
 const Select = styled.select`
@@ -63,6 +83,17 @@ const Select = styled.select`
     box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.5);
     outline: none;
   }
+  
+  .dark & {
+    background-color: #334155;
+    color: #f1f5f9;
+    border-color: #475569;
+    
+    &:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.5);
+    }
+  }
 `;
 
 const Input = styled.input`
@@ -70,10 +101,27 @@ const Input = styled.input`
   border: 1px solid #ddd;
   border-radius: 4px;
   font-size: 1em;
+  background-color: #fff;
+  color: #333;
   &:focus {
     border-color: #8B5CF6;
     box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.5);
     outline: none;
+  }
+  
+  .dark & {
+    background-color: #334155;
+    color: #f1f5f9;
+    border-color: #475569;
+    
+    &:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.5);
+    }
+    
+    &::placeholder {
+      color: #64748b;
+    }
   }
 `;
 
@@ -122,6 +170,11 @@ const DataDisplay = styled.div`
   word-break: break-all;
   margin-top: 15px;
   font-size: 0.9em;
+  
+  .dark & {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+  }
 `;
 
 const LogEntry = styled.div`

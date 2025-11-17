@@ -1,0 +1,199 @@
+/* Global Dark Theme Utilities */
+
+/* Form Elements */
+.dark input[type="text"],
+.dark input[type="email"],
+.dark input[type="password"],
+.dark input[type="number"],
+.dark input[type="url"],
+.dark textarea,
+.dark select,
+.dark .input {
+  background-color: #334155 !important;
+  color: #f1f5f9 !important;
+  border-color: #475569 !important;
+}
+
+/* Select options */
+.dark select option {
+  @apply bg-dark-bg-tertiary text-dark-text-primary;
+}
+
+/* Datalist options */
+.dark datalist option {
+  @apply bg-dark-bg-tertiary text-dark-text-primary;
+}
+
+/* Force select styling with higher specificity */
+.dark select,
+.dark select.input {
+  background-color: #334155 !important;
+  color: #f1f5f9 !important;
+  border-color: #475569 !important;
+}
+
+.dark select:focus,
+.dark select.input:focus {
+  --tw-ring-color: #8b5cf6 !important;
+  border-color: #8b5cf6 !important;
+}
+
+.dark input[type="text"]:focus,
+.dark input[type="email"]:focus,
+.dark input[type="password"]:focus,
+.dark input[type="number"]:focus,
+.dark input[type="url"]:focus,
+.dark textarea:focus,
+.dark select:focus,
+.dark .input:focus {
+  --tw-ring-color: #8b5cf6 !important;
+  border-color: #8b5cf6 !important;
+}
+
+/* Placeholder text */
+.dark input::placeholder,
+.dark textarea::placeholder {
+  @apply text-slate-500;
+}
+
+/* Disabled/readonly inputs */
+.dark input:disabled,
+.dark input[readonly],
+.dark textarea:disabled,
+.dark textarea[readonly] {
+  @apply bg-slate-700 text-slate-400 cursor-not-allowed;
+}
+
+/* Override any inline bg-white classes on inputs */
+.dark input.bg-white,
+.dark textarea.bg-white,
+.dark select.bg-white {
+  @apply bg-dark-bg-tertiary !important;
+  @apply text-dark-text-primary !important;
+}
+
+.dark input.bg-gray-50,
+.dark textarea.bg-gray-50,
+.dark select.bg-gray-50 {
+  @apply bg-dark-bg-tertiary !important;
+  @apply text-dark-text-primary !important;
+}
+
+.dark input.bg-gray-100,
+.dark textarea.bg-gray-100,
+.dark select.bg-gray-100 {
+  @apply bg-dark-bg-tertiary !important;
+  @apply text-dark-text-primary !important;
+}
+
+/* Force dark theme on all input types with higher specificity */
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark input.input {
+  background-color: #334155 !important;
+  color: #f1f5f9 !important;
+  border-color: #475569 !important;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+.dark input.input:focus {
+  --tw-ring-color: #8b5cf6 !important;
+  border-color: #8b5cf6 !important;
+}
+
+/* Checkboxes */
+.dark input[type="checkbox"] {
+  @apply bg-dark-bg-tertiary border-dark-border;
+}
+
+.dark input[type="checkbox"]:checked {
+  @apply bg-dark-accent-purple border-dark-accent-purple;
+}
+
+/* Cards and Sections */
+.dark section,
+.dark .card {
+  @apply bg-dark-bg-secondary border-dark-border shadow-dark-md;
+}
+
+/* Labels */
+.dark label,
+.dark .text-gray-700 {
+  @apply text-dark-text-secondary;
+}
+
+/* Headings */
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark h5,
+.dark h6 {
+  @apply text-dark-text-primary;
+}
+
+/* Paragraphs */
+.dark p {
+  @apply text-dark-text-secondary;
+}
+
+/* Buttons - Primary */
+.dark button.btn-primary,
+.dark .btn-primary {
+  @apply bg-dark-accent-purple hover:bg-purple-600;
+}
+
+/* Buttons - Danger */
+.dark button.btn-danger,
+.dark .btn-danger {
+  @apply bg-dark-accent-red hover:bg-red-600;
+}
+
+/* Tables */
+.dark table {
+  @apply bg-dark-bg-secondary;
+}
+
+.dark thead {
+  @apply bg-dark-bg-tertiary text-dark-text-secondary;
+}
+
+.dark tbody tr {
+  @apply border-dark-border;
+}
+
+.dark tbody tr:hover {
+  @apply bg-slate-700;
+}
+
+/* Modals */
+.dark .modal {
+  @apply bg-dark-bg-secondary border-dark-border;
+}
+
+/* Tooltips */
+.dark .tooltip {
+  @apply bg-dark-bg-tertiary text-dark-text-primary border-dark-border;
+}
+
+/* Code blocks */
+.dark pre,
+.dark code {
+  @apply bg-dark-bg-tertiary text-dark-text-primary;
+}
+
+/* Alerts */
+.dark .alert-info {
+  @apply bg-blue-900/30 border-blue-700 text-blue-300;
+}
+
+.dark .alert-success {
+  @apply bg-green-900/30 border-green-700 text-green-300;
+}
+
+.dark .alert-warning {
+  @apply bg-yellow-900/30 border-yellow-700 text-yellow-300;
+}
+
+.dark .alert-error {
+  @apply bg-red-900/30 border-red-700 text-red-300;
+}

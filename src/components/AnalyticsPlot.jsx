@@ -46,14 +46,14 @@ const AnalyticsPlot = React.memo(({
     const dataKeyAccessor = (key) => (d) => d.data && d.data[key];
 
     return (
-        <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg">
-            <div className="flex justify-between items-center mb-4 border-b border-gray-200 pb-2">
+        <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-4 rounded-xl border border-purple-200 dark:border-dark-border shadow-lg dark:shadow-dark-lg transition-colors duration-300">
+            <div className="flex justify-between items-center mb-4 border-b border-gray-200 dark:border-dark-border pb-2">
                 {/* Editable Input Field for Plot Name */}
                 <input
                     type="text"
                     value={plot.name}
                     onChange={(e) => handlePlotNameChange(plot.id, e.target.value)}
-                    className="text-xl font-semibold text-purple-700 border-none bg-transparent focus:ring-0 focus:outline-none w-3/4 p-0 m-0"
+                    className="text-xl font-semibold text-purple-700 dark:text-dark-accent-purple border-none bg-transparent dark:bg-transparent focus:ring-0 focus:outline-none w-3/4 p-0 m-0"
                     placeholder={plot.topic || plot.scriptName ? `${plot.topic} / ${plot.scriptName}` : t('newPlot')}
                     title="Edit Plot Name"
                 />
@@ -63,7 +63,7 @@ const AnalyticsPlot = React.memo(({
                     {/* Plot Type Selector */}
                     <button
                         onClick={() => handlePlotConfigChange(plot.id, 'type', plot.type === 'line' ? 'bar' : 'line')}
-                        className="p-1 rounded-md text-gray-600 hover:bg-gray-200"
+                        className="p-1 rounded-md text-gray-600 dark:text-dark-text-secondary hover:bg-gray-200 dark:hover:bg-slate-700 transition"
                         title={plot.type === 'line' ? 'Switch to Bar Chart' : 'Switch to Line Chart'}
                     >
                         {plot.type === 'line' ? <FiBarChart size={20} /> : <FiActivity size={20} />}
@@ -71,7 +71,7 @@ const AnalyticsPlot = React.memo(({
                     {/* Delete Plot Button */}
                     <button
                         onClick={() => handleDeletePlot(plot.id)}
-                        className="p-1 rounded-md text-red-600 hover:bg-red-100"
+                        className="p-1 rounded-md text-red-600 dark:text-dark-accent-red hover:bg-red-100 dark:hover:bg-red-900/20 transition"
                         title="Delete Plot"
                     >
                         <FiTrash size={20} />
@@ -82,12 +82,12 @@ const AnalyticsPlot = React.memo(({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
                 {/* Profile Selector */}
                 <div>
-                    <label htmlFor={`profile-${plot.id}`} className="block text-xs font-medium text-gray-600 mb-1">Profile:</label>
+                    <label htmlFor={`profile-${plot.id}`} className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1">Profile:</label>
                     <select
                         id={`profile-${plot.id}`}
                         value={plot.profileName}
                         onChange={(e) => handlePlotConfigChange(plot.id, 'profileName', e.target.value)}
-                        className="w-full p-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                     >
                         <option value="">{t('selectProfile')}</option>
                         {availableProfiles.map(profile => (
@@ -97,12 +97,12 @@ const AnalyticsPlot = React.memo(({
                 </div>
                 {/* Topic Selector */}
                 <div>
-                    <label htmlFor={`topic-${plot.id}`} className="block text-xs font-medium text-gray-600 mb-1">Topic:</label>
+                    <label htmlFor={`topic-${plot.id}`} className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1">Topic:</label>
                     <select
                         id={`topic-${plot.id}`}
                         value={plot.topic}
                         onChange={(e) => handlePlotConfigChange(plot.id, 'topic', e.target.value)}
-                        className="w-full p-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                         disabled={!plot.profileName || getTopicsForProfile(plot.profileName).length === 0}
                     >
                         <option value="">{t('selectTopic')}</option>
@@ -113,12 +113,12 @@ const AnalyticsPlot = React.memo(({
                 </div>
                 {/* Script Selector */}
                 <div>
-                    <label htmlFor={`script-${plot.id}`} className="block text-xs font-medium text-gray-600 mb-1">Script:</label>
+                    <label htmlFor={`script-${plot.id}`} className="block text-xs font-medium text-gray-600 dark:text-dark-text-secondary mb-1">Script:</label>
                     <select
                         id={`script-${plot.id}`}
                         value={plot.scriptName}
                         onChange={(e) => handlePlotConfigChange(plot.id, 'scriptName', e.target.value)}
-                        className="w-full p-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="w-full p-2 text-sm border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                         disabled={!plot.profileName || !plot.topic || getScriptsForProfileAndTopic(plot.profileName, plot.topic).length === 0}
                     >
                         <option value="">{t('selectScript')}</option>
@@ -183,7 +183,7 @@ const AnalyticsPlot = React.memo(({
                     )}
                 </ResponsiveContainer>
             ) : (
-                <div className="h-[300px] flex items-center justify-center text-gray-500 italic">
+                <div className="h-[300px] flex items-center justify-center text-gray-500 dark:text-dark-text-muted italic">
                     {plot.profileName && plot.topic ?
                         "No data found for this plot configuration. Ensure MQTT messages are being received and processed correctly." :
                         t('selectProfileTopicMessage')

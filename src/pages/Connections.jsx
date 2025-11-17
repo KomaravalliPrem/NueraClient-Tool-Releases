@@ -11,19 +11,19 @@ const Toggle = ({ name, checked, onChange, label }) => (
   <label className="flex items-center gap-3 cursor-pointer">
     <div
       className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors ${
-        checked ? "bg-slack-primary" : "bg-gray-300"
+        checked ? "bg-slack-primary dark:bg-dark-accent-purple" : "bg-gray-300 dark:bg-slate-600"
       }`}
       onClick={() =>
         onChange({ target: { name, type: "checkbox", checked: !checked } })
       }
     >
       <div
-        className={`w-4 h-4 rounded-full bg-white shadow-md transform transition-transform ${
+        className={`w-4 h-4 rounded-full bg-white dark:bg-slate-200 shadow-md transform transition-transform ${
           checked ? "translate-x-6" : ""
         }`}
       />
     </div>
-    <span className="text-sm text-gray-700">{label}</span>
+    <span className="text-sm text-gray-700 dark:text-dark-text-secondary">{label}</span>
   </label>
 );
 
@@ -34,7 +34,7 @@ const NumberInput = ({ name, value, onChange, label, min = "0", placeholder = ""
   
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">
+      <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">
         {label}
       </label>
       <input
@@ -53,7 +53,7 @@ const NumberInput = ({ name, value, onChange, label, min = "0", placeholder = ""
 // Reusable TextInput component
 const TextInput = ({ name, value, onChange, label, type = "text", placeholder = "" }) => (
   <div>
-    <label className="block text-sm font-medium text-gray-700 mb-1">
+    <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">
       {label}
     </label>
     <input
@@ -436,20 +436,20 @@ const Connections = () => {
 
 
   return (
-    <div className="space-y-8 p-4 bg-gradient-to-br from-white to-[#fdf6f9] min-h-screen">
+    <div className="space-y-8 p-4 bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-slate-900 min-h-screen transition-colors duration-300">
       <div className="flex justify-between items-center">
         {/* Fallback if BackButton is not used */}
         {!window.api || !window.api.getConnections ? (
           <button
             onClick={() => navigate("/")}
-            className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition"
+            className="px-4 py-2 rounded-md border border-gray-300 dark:border-dark-border text-gray-700 dark:text-dark-text-primary hover:bg-gray-50 dark:hover:bg-dark-bg-tertiary transition"
           >
             {t('backToDashboard')}
           </button>
         ) : (
           <button
             onClick={() => navigate("/")}
-            className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition flex items-center gap-2"
+            className="px-4 py-2 rounded-md border border-gray-300 dark:border-dark-border text-gray-700 dark:text-dark-text-primary hover:bg-gray-50 dark:hover:bg-dark-bg-tertiary transition flex items-center gap-2"
           >
             <ChevronLeft size={18} /> {t('backToDashboard')}
           </button>
@@ -460,14 +460,14 @@ const Connections = () => {
             type="submit"
             form="connection-form"
             onClick={handleSaveProfile}
-            className="bg-gray-200 text-gray-800 px-5 py-2 rounded-lg hover:bg-gray-300 shadow"
+            className="bg-gray-200 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary px-5 py-2 rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600 shadow transition"
           >
             {editId !== null ? t('updateProfile') : t('saveProfile')}
           </button>
           <button
             type="button"
             onClick={handleConnect}
-            className="bg-slack-primary text-white px-5 py-2 rounded-lg hover:bg-slack-hover shadow"
+            className="bg-slack-primary dark:bg-dark-accent-purple text-white px-5 py-2 rounded-lg hover:bg-slack-hover dark:hover:bg-purple-600 shadow transition"
           >
             {t('connect')}
           </button>
@@ -476,13 +476,13 @@ const Connections = () => {
 
       {/* The form tag needs to wrap the entire content for handleSubmit to work as expected */}
       <form id="connection-form" onSubmit={handleSubmit} className="space-y-8">
-        <div className="bg-white rounded-xl shadow p-6 space-y-8">
-          <h1 className="text-2xl font-bold text-slate-800">
+        <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-xl dark:shadow-dark-xl border border-gray-100 dark:border-dark-border p-6 space-y-8 transition-colors duration-300">
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-dark-text-primary">
             {t('mqttConfiguration')}
           </h1>
 
-          <section>
-            <h2 className="text-xl font-semibold border-b pb-1 mb-4">{t('general')}</h2>
+          <section className="bg-white/50 dark:bg-slate-800/50 p-4 rounded-lg">
+            <h2 className="text-xl font-semibold border-b dark:border-dark-border pb-1 mb-4 text-gray-800 dark:text-dark-text-primary">{t('general')}</h2>
             <div className="grid md:grid-cols-2 gap-4">
               <TextInput
                 name="name"
@@ -494,7 +494,7 @@ const Connections = () => {
               <TextInput name="host" value={form.host} onChange={handleChange} label={t('hostRequired')} placeholder={t('hostPlaceholder')} />
               <NumberInput name="port" value={form.port} onChange={handleChange} label={t('portRequired')} placeholder="8883" />
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">
                   {t('clientId')}
                 </label>
                 <div className="flex items-center gap-2">
@@ -508,13 +508,13 @@ const Connections = () => {
                   <button
                     type="button"
                     onClick={handleRegenerateClientId}
-                    className="text-slack-primary hover:text-slack-accent"
+                    className="text-slack-primary dark:text-dark-accent-purple hover:text-slack-accent dark:hover:text-purple-400"
                     title="Regenerate Client ID"
                   >
                     <RefreshCw size={18} />
                   </button>
                 </div>
-                   <p className="text-xs text-gray-500 mt-1">{t('clientIdDescription')}</p>
+                   <p className="text-xs text-gray-500 dark:text-dark-text-muted mt-1">{t('clientIdDescription')}</p>
               </div>
               <TextInput
                 name="username"
@@ -541,7 +541,7 @@ const Connections = () => {
             </div>
 
             {form.useTLS && (
-              <div className="grid md:grid-cols-2 gap-4 border p-4 mt-4 rounded bg-slate-50">
+              <div className="grid md:grid-cols-2 gap-4 border dark:border-dark-border p-4 mt-4 rounded bg-slate-50/80 dark:bg-slate-800/80 backdrop-blur-sm">
                 <Toggle
                   name="sslSecure"
                   checked={form.sslSecure}
@@ -550,7 +550,7 @@ const Connections = () => {
                 />
                 <TextInput name="alpn" value={form.alpn} onChange={handleChange} label={t('alpn')} placeholder={t('alpnPlaceholder')} />
                 <div>
-                  <label className="text-sm text-gray-700 block mb-1">
+                  <label className="text-sm text-gray-700 dark:text-dark-text-secondary block mb-1">
                     {t('certificateType')}
                   </label>
                   <select
@@ -568,18 +568,18 @@ const Connections = () => {
                 {form.certificateType !== "None" && (
                   <>
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">{t('caCertificateFile')}</label>
+                      <label className="text-sm text-gray-700 dark:text-dark-text-secondary block mb-1">{t('caCertificateFile')}</label>
                       <div className="flex items-center gap-2">
                         <input
                           value={form.caFile}
                           readOnly
                           placeholder={t('noFileSelected')}
-                          className="input flex-1 bg-gray-100 cursor-not-allowed"
+                          className="input flex-1 bg-gray-100 dark:bg-slate-700 cursor-not-allowed"
                         />
                         <button
                           type="button"
                           onClick={() => handleFileSelect("caFile")}
-                          className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+                          className="px-4 py-2 bg-blue-500 dark:bg-dark-accent-blue text-white rounded-md hover:bg-blue-600 dark:hover:bg-blue-500"
                           title="Select CA File"
                         >
                           <Upload size={18} />
@@ -588,7 +588,7 @@ const Connections = () => {
                           <button
                             type="button"
                             onClick={() => setForm(prev => ({ ...prev, caFile: '' }))}
-                            className="btn-icon text-red-500"
+                            className="btn-icon text-red-500 dark:text-dark-accent-red"
                             title="Clear CA File"
                           >
                             <XCircle size={18} />
@@ -602,18 +602,18 @@ const Connections = () => {
                 {form.certificateType === "Self" && (
                   <>
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">{t('clientCertificateFile')}</label>
+                      <label className="text-sm text-gray-700 dark:text-dark-text-secondary block mb-1">{t('clientCertificateFile')}</label>
                       <div className="flex items-center gap-2">
                         <input
                           value={form.clientCertFile}
                           readOnly
                           placeholder={t('noFileSelected')}
-                          className="input flex-1 bg-gray-100 cursor-not-allowed"
+                          className="input flex-1 bg-gray-100 dark:bg-slate-700 cursor-not-allowed"
                         />
                         <button
                           type="button"
                           onClick={() => handleFileSelect("clientCertFile")}
-                          className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+                          className="px-4 py-2 bg-blue-500 dark:bg-dark-accent-blue text-white rounded-md hover:bg-blue-600 dark:hover:bg-blue-500"
                           title="Select Client Certificate File"
                         >
                           <Upload size={18} />
@@ -622,7 +622,7 @@ const Connections = () => {
                           <button
                             type="button"
                             onClick={() => setForm(prev => ({ ...prev, clientCertFile: '' }))}
-                            className="btn-icon text-red-500"
+                            className="btn-icon text-red-500 dark:text-dark-accent-red"
                             title="Clear Client Certificate"
                           >
                             <XCircle size={18} />
@@ -631,18 +631,18 @@ const Connections = () => {
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700 block mb-1">{t('clientKeyFile')}</label>
+                      <label className="text-sm text-gray-700 dark:text-dark-text-secondary block mb-1">{t('clientKeyFile')}</label>
                       <div className="flex items-center gap-2">
                         <input
                           value={form.clientKeyFile}
                           readOnly
                           placeholder={t('noFileSelected')}
-                          className="input flex-1 bg-gray-500 cursor-not-allowed"
+                          className="input flex-1 bg-gray-100 dark:bg-slate-700 cursor-not-allowed"
                         />
                         <button
                           type="button"
                           onClick={() => handleFileSelect("clientKeyFile")}
-                          className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+                          className="px-4 py-2 bg-blue-500 dark:bg-dark-accent-blue text-white rounded-md hover:bg-blue-600 dark:hover:bg-blue-500"
                           title="Select Client Key File"
                         >
                           <Upload size={18} />
@@ -651,7 +651,7 @@ const Connections = () => {
                           <button
                             type="button"
                             onClick={() => setForm(prev => ({ ...prev, clientKeyFile: '' }))}
-                            className="btn-icon text-red-500"
+                            className="btn-icon text-red-500 dark:text-dark-accent-red"
                             title="Clear Client Key"
                           >
                             <XCircle size={18} />
@@ -665,11 +665,11 @@ const Connections = () => {
             )}
           </section>
 
-          <section>
-            <h2 className="text-xl font-semibold border-b pb-1 mb-4">{t('advanced')}</h2>
+          <section className="bg-white/50 dark:bg-slate-800/50 p-4 rounded-lg">
+            <h2 className="text-xl font-semibold border-b dark:border-dark-border pb-1 mb-4 text-gray-800 dark:text-dark-text-primary">{t('advanced')}</h2>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t('mqttVersion')}</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('mqttVersion')}</label>
                 <select
                   name="mqttVersion"
                   value={form.mqttVersion}
@@ -758,7 +758,7 @@ const Connections = () => {
             </div>
 
             <div className="mt-6">
-              <label className="block font-medium mb-2">{t('userProperties')}</label>
+              <label className="block font-medium text-gray-800 dark:text-dark-text-primary mb-2">{t('userProperties')}</label>
               {form.userProperties.map((prop, i) => (
                 <div key={i} className="grid md:grid-cols-3 gap-2 mb-2">
                   <input
@@ -781,7 +781,7 @@ const Connections = () => {
                     <button
                       type="button"
                       onClick={() => handleRemoveUserProperty(i)}
-                      className="text-red-500 hover:text-red-700 text-sm"
+                      className="text-red-500 dark:text-dark-accent-red hover:text-red-700 dark:hover:text-red-400 text-sm"
                     >
                       Remove
                     </button>
@@ -791,15 +791,15 @@ const Connections = () => {
               <button
                 type="button"
                 onClick={handleAddUserProperty}
-                className="text-sm text-slack-primary hover:underline mt-2"
+                className="text-sm text-slack-primary dark:text-dark-accent-purple hover:underline mt-2"
               >
                 {t('addProperty')}
               </button>
             </div>
           </section>
 
-          <section>
-            <h2 className="text-xl font-semibold border-b pb-1 mb-4">
+          <section className="bg-white/50 dark:bg-slate-800/50 p-4 rounded-lg">
+            <h2 className="text-xl font-semibold border-b dark:border-dark-border pb-1 mb-4 text-gray-800 dark:text-dark-text-primary">
               {t('lastWillMessage')}
             </h2>
             <div className="grid md:grid-cols-2 gap-4">
@@ -816,7 +816,7 @@ const Connections = () => {
                 label={t('willPayload')}
               />
               <div>
-                <label className="text-sm text-gray-700 block mb-1">{t('willQos')}</label>
+                <label className="text-sm text-gray-700 dark:text-dark-text-secondary block mb-1">{t('willQos')}</label>
                 <select
                   name="willQoS"
                   value={form.willQoS}

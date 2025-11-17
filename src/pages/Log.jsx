@@ -303,28 +303,28 @@ const Log = () => {
                        log.level === 'INFO' ? t('info').toUpperCase() : log.level;
 
     return (
-      <div className="bg-white border border-gray-200 p-4 rounded-lg shadow-sm hover:shadow-md transition duration-150 ease-in-out">
+      <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm border border-gray-200 dark:border-dark-border p-4 rounded-lg shadow-sm hover:shadow-md dark:hover:shadow-dark-md transition duration-150 ease-in-out">
         <div className="flex justify-between items-start">
           <div>
             <span className={`text-sm px-2 py-1 rounded-full font-semibold mr-3 inline-flex items-center ${bg} ${text}`}>
               {icon}
               {levelLabel}
             </span>
-            <span className="font-bold text-lg text-gray-900">
+            <span className="font-bold text-lg text-gray-900 dark:text-dark-text-primary">
               {log.title}
             </span>
-            <p className="text-sm text-gray-700 mt-2 whitespace-pre-wrap break-words">{translateLogText(log.description)}</p>
+            <p className="text-sm text-gray-700 dark:text-dark-text-secondary mt-2 whitespace-pre-wrap break-words">{translateLogText(log.description)}</p>
             {(log.rawPayload && log.rawPayload.trim() !== "" && log.rawPayload.trim() !== "(N/A)") && (
-                <div className="mt-2 p-2 bg-gray-50 border border-gray-200 rounded-md text-xs text-gray-800">
+                <div className="mt-2 p-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-dark-border rounded-md text-xs text-gray-800 dark:text-dark-text-primary">
                     <strong className="block mb-1">{log.isMqtt ? t('payload') : t('details')}:</strong>
                     <pre className="whitespace-pre-wrap break-words font-mono">{translateLogText(log.rawPayload)}</pre>
                 </div>
             )}
-            <p className="text-xs text-purple-600 mt-2">
+            <p className="text-xs text-purple-600 dark:text-dark-accent-purple mt-2">
               {t('source')}: {translateLogText(log.broker)}
             </p>
           </div>
-          <div className="text-xs text-gray-500 whitespace-nowrap pt-1">
+          <div className="text-xs text-gray-500 dark:text-dark-text-muted whitespace-nowrap pt-1">
             {log.formattedTimestamp}
           </div>
         </div>
@@ -333,23 +333,23 @@ const Log = () => {
   };
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div className="p-6 bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-slate-900 min-h-screen transition-colors duration-300">
       <BackButton to="/" />
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-extrabold text-gray-900 flex items-center">
-          <FileText className="w-8 h-8 mr-3 text-purple-700" />
+        <h1 className="text-3xl font-extrabold text-gray-900 dark:text-dark-text-primary flex items-center">
+          <FileText className="w-8 h-8 mr-3 text-purple-700 dark:text-dark-accent-purple" />
           {t('activityLog')}
         </h1>
         <div className="flex gap-3">
             <button
                 onClick={handleExportLogs}
-                className="inline-flex items-center bg-purple-800 text-white px-5 py-2 rounded-lg hover:bg-purple-900 transition duration-200 ease-in-out shadow-md"
+                className="inline-flex items-center bg-purple-800 dark:bg-dark-accent-purple text-white px-5 py-2 rounded-lg hover:bg-purple-900 dark:hover:bg-purple-600 transition duration-200 ease-in-out shadow-md"
             >
                 <Download className="w-5 h-5 mr-2" /> {t('exportAll')}
             </button>
             <button
                 onClick={handleClearAllLogs}
-                className="inline-flex items-center bg-red-600 text-white px-5 py-2 rounded-lg hover:bg-red-700 transition duration-200 ease-in-out shadow-md"
+                className="inline-flex items-center bg-red-600 dark:bg-dark-accent-red text-white px-5 py-2 rounded-lg hover:bg-red-700 dark:hover:bg-red-600 transition duration-200 ease-in-out shadow-md"
             >
                 <Trash2 className="w-5 h-5 mr-2" /> {t('clearAll')}
             </button>
@@ -357,7 +357,7 @@ const Log = () => {
       </div>
 
       {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+        <div className="bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-300 px-4 py-3 rounded relative mb-4" role="alert">
           <strong className="font-bold">{t('error')}!</strong>
           <span className="block sm:inline"> {error}</span>
         </div>
@@ -369,11 +369,11 @@ const Log = () => {
           placeholder={t('searchLogs')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="p-3 border border-purple-300 rounded-lg flex-1 min-w-[200px] focus:ring-purple-500 focus:border-purple-500 shadow-sm"
+          className="p-3 border border-purple-300 dark:border-dark-border rounded-lg flex-1 min-w-[200px] bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-purple-500 dark:focus:border-dark-accent-purple shadow-sm"
         />
 
         <select
-          className="p-3 border border-purple-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500"
+          className="p-3 border border-purple-300 dark:border-dark-border rounded-lg shadow-sm bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-purple-500 dark:focus:border-dark-accent-purple"
           value={logTypeFilter}
           onChange={(e) => setLogTypeFilter(e.target.value)}
         >
@@ -383,7 +383,7 @@ const Log = () => {
         </select>
 
         <select
-          className="p-3 border border-purple-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500"
+          className="p-3 border border-purple-300 dark:border-dark-border rounded-lg shadow-sm bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-purple-500 dark:focus:border-dark-accent-purple"
           value={levelFilter}
           onChange={(e) => setLevelFilter(e.target.value)}
         >
@@ -394,7 +394,7 @@ const Log = () => {
           <option>{t('error')}</option>
         </select>
         <select
-          className="p-3 border border-purple-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500"
+          className="p-3 border border-purple-300 dark:border-dark-border rounded-lg shadow-sm bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-purple-500 dark:focus:border-dark-accent-purple"
           value={brokerFilter}
           onChange={(e) => setBrokerFilter(e.target.value)}
         >
@@ -408,7 +408,7 @@ const Log = () => {
       </div>
 
       {loading ? (
-        <p className="text-center text-purple-600 text-lg py-10">{t('loadingLogs')}</p>
+        <p className="text-center text-purple-600 dark:text-dark-accent-purple text-lg py-10">{t('loadingLogs')}</p>
       ) : (
         <div className="space-y-4 max-h-[calc(100vh-250px)] overflow-y-auto pr-2">
           {filteredLogs.map((log) => (
@@ -416,33 +416,33 @@ const Log = () => {
           ))}
 
           {filteredLogs.length === 0 && (
-            <p className="text-center text-purple-600 text-lg py-10">{t('noLogsFound')}</p>
+            <p className="text-center text-purple-600 dark:text-dark-accent-purple text-lg py-10">{t('noLogsFound')}</p>
           )}
         </div>
       )}
 
       {showClearConfirmation && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 dark:bg-black dark:bg-opacity-70 flex items-center justify-center z-50">
+          <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md p-6 rounded-lg shadow-xl dark:shadow-dark-xl border dark:border-dark-border max-w-sm w-full">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-bold text-gray-800">{t('confirmClearLogs')}</h3>
-              <button onClick={cancelClearAllLogs} className="text-gray-500 hover:text-gray-700">
+              <h3 className="text-lg font-bold text-gray-800 dark:text-dark-text-primary">{t('confirmClearLogs')}</h3>
+              <button onClick={cancelClearAllLogs} className="text-gray-500 dark:text-dark-text-muted hover:text-gray-700 dark:hover:text-dark-text-secondary">
                 <XCircle className="w-6 h-6" />
               </button>
             </div>
-            <p className="text-gray-700 mb-6">
+            <p className="text-gray-700 dark:text-dark-text-secondary mb-6">
               {t('clearLogsWarning')}
             </p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={cancelClearAllLogs}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100 transition duration-150 ease-in-out"
+                className="px-4 py-2 border border-gray-300 dark:border-dark-border rounded-md text-gray-700 dark:text-dark-text-primary hover:bg-gray-100 dark:hover:bg-slate-700 transition duration-150 ease-in-out"
               >
                 {t('cancel')}
               </button>
               <button
                 onClick={confirmClearAllLogs}
-                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition duration-150 ease-in-out"
+                className="px-4 py-2 bg-red-600 dark:bg-dark-accent-red text-white rounded-md hover:bg-red-700 dark:hover:bg-red-600 transition duration-150 ease-in-out"
               >
                 {t('clearLogs')}
               </button>

@@ -512,22 +512,22 @@ const Script = () => {
     };
 
     return (
-        <div className="p-6 bg-gray-100 min-h-screen text-gray-900 font-sans">
+        <div className="p-6 bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-slate-900 min-h-screen text-gray-900 dark:text-dark-text-primary font-sans transition-colors duration-300">
             {/* Back button */}
             <button
                 onClick={() => navigate("/")}
-                className="px-4 py-2 mb-6 rounded-md bg-purple-600 text-white hover:bg-purple-700 shadow-md transition self-start flex items-center gap-2 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="px-4 py-2 mb-6 rounded-md bg-purple-600 dark:bg-dark-accent-purple text-white hover:bg-purple-700 dark:hover:bg-purple-600 shadow-md transition self-start flex items-center gap-2 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
             >
                 <span className="text-lg">&larr;</span> {t('backToDashboard')}
             </button>
 
-            <h1 className="text-2xl font-bold text-purple-700 mb-4 border-b border-purple-300 pb-3">{t('scriptTestingAnalytics')}</h1>
+            <h1 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4 border-b border-purple-300 dark:border-dark-border pb-3">{t('scriptTestingAnalytics')}</h1>
 
             {/* Script Editing Block */}
-            <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg mb-6">
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-4 rounded-xl border border-purple-200 dark:border-dark-border shadow-lg dark:shadow-dark-lg mb-6 transition-colors duration-300">
                 <div className="flex justify-between items-center mb-2">
                     <select
-                        className="border border-purple-300 px-2 py-1 rounded text-sm bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="border border-purple-300 dark:border-dark-border px-2 py-1 rounded text-sm bg-gray-50 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                         defaultValue="JavaScript"
                     >
                         <option value="JavaScript">{t('javascript')}</option>
@@ -536,13 +536,13 @@ const Script = () => {
                     <div className="flex gap-2">
                         <button
                             onClick={handleImport}
-                            className="flex items-center gap-1 border border-purple-300 px-3 py-1 rounded text-sm text-purple-700 hover:bg-purple-100 transition focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            className="flex items-center gap-1 border border-purple-300 dark:border-dark-border px-3 py-1 rounded text-sm text-purple-700 dark:text-dark-accent-purple hover:bg-purple-100 dark:hover:bg-slate-700 transition focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                         >
                             <FiUpload size={14} /> {t('importJsFile')}
                         </button>
                         <button
                             onClick={handleSave}
-                            className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-1 text-sm rounded shadow-md transition focus:outline-none focus:ring-2 focus:ring-gray-500"
+                            className="bg-gray-600 dark:bg-slate-600 hover:bg-gray-700 dark:hover:bg-slate-500 text-white px-4 py-1 text-sm rounded shadow-md transition focus:outline-none focus:ring-2 focus:ring-gray-500 dark:focus:ring-slate-500"
                         >
                             <FiSave size={14} /> {t('saveToFile')}
                         </button>
@@ -556,12 +556,12 @@ const Script = () => {
             </div>
 
             {/* Input Section */}
-            <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg mb-4">
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-4 rounded-xl border border-purple-200 dark:border-dark-border shadow-lg dark:shadow-dark-lg mb-4 transition-colors duration-300">
                 <div className="flex justify-between items-center mb-2">
-                    <h2 className="font-semibold text-purple-700">{t('testInput')}</h2>
+                    <h2 className="font-semibold text-purple-700 dark:text-dark-accent-purple">{t('testInput')}</h2>
                     <button
                         onClick={runScript}
-                        className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-1 rounded text-sm shadow-md transition focus:outline-none focus:ring-2 focus:ring-purple-500 flex items-center gap-1"
+                        className="bg-purple-600 dark:bg-dark-accent-purple hover:bg-purple-700 dark:hover:bg-purple-600 text-white px-4 py-1 rounded text-sm shadow-md transition focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple flex items-center gap-1"
                     >
                         <FiPlay size={14} /> {t('testCurrentScript')}
                     </button>
@@ -570,15 +570,15 @@ const Script = () => {
                     rows="8"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    className="w-full font-mono text-sm p-3 rounded border border-gray-300 bg-gray-50 text-gray-800 resize-y min-h-[100px] focus:outline-none focus:ring-2 focus:ring-purple-500 custom-scrollbar"
+                    className="w-full font-mono text-sm p-3 rounded border border-gray-300 dark:border-dark-border bg-gray-50 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary resize-y min-h-[100px] focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple custom-scrollbar"
                     spellCheck="false"
                 />
                 <div className="mt-2">
-                    <label className="text-sm text-gray-700 mr-2">{t('format')}:</label>
+                    <label className="text-sm text-gray-700 dark:text-dark-text-secondary mr-2">{t('format')}:</label>
                     <select
                         value={inputFormat}
                         onChange={(e) => setInputFormat(e.target.value)}
-                        className="p-1 border border-gray-300 rounded text-sm bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="p-1 border border-gray-300 dark:border-dark-border rounded text-sm bg-gray-50 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                     >
                         <option value="JSON">{t('json')}</option>
                         <option value="Plaintext">{t('plaintext')}</option>
@@ -587,9 +587,9 @@ const Script = () => {
             </div>
 
             {/* Output */}
-            <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg mb-6">
-                <h2 className="font-semibold text-purple-700 mb-2">{t('testOutput')}</h2>
-                <pre className="bg-gray-50 p-3 border border-gray-300 rounded text-sm overflow-auto custom-scrollbar max-h-[250px]">
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-4 rounded-xl border border-purple-200 dark:border-dark-border shadow-lg dark:shadow-dark-lg mb-6 transition-colors duration-300">
+                <h2 className="font-semibold text-purple-700 dark:text-dark-accent-purple mb-2">{t('testOutput')}</h2>
+                <pre className="bg-gray-50 dark:bg-slate-800 p-3 border border-gray-300 dark:border-dark-border rounded text-sm overflow-auto custom-scrollbar max-h-[250px] text-gray-900 dark:text-dark-text-primary">
                     <code
                         ref={highlightedOutputRef}
                         className="language-json"
@@ -600,27 +600,27 @@ const Script = () => {
             </div>
 
             {/* Analytics Script Management Section */}
-            <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg mb-6">
-                <h2 className="text-xl font-bold text-purple-700 mb-3 border-b border-purple-300 pb-2">{t('analyticsScriptConfig')}</h2>
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-4 rounded-xl border border-purple-200 dark:border-dark-border shadow-lg dark:shadow-dark-lg mb-6 transition-colors duration-300">
+                <h2 className="text-xl font-bold text-purple-700 dark:text-dark-accent-purple mb-3 border-b border-purple-300 dark:border-dark-border pb-2">{t('analyticsScriptConfig')}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
-                        <label htmlFor="scriptName" className="block text-sm font-medium text-gray-700 mb-1">{t('scriptName')}:</label>
+                        <label htmlFor="scriptName" className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('scriptName')}:</label>
                         <input
                             type="text"
                             id="scriptName"
                             value={scriptName}
                             onChange={(e) => setScriptName(e.target.value)}
                             placeholder={t('scriptNamePlaceholder')}
-                            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            className="w-full p-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                         />
                     </div>
                     <div>
-                        <label htmlFor="profileSelect" className="block text-sm font-medium text-gray-700 mb-1">{t('associateWithProfile')}:</label>
+                        <label htmlFor="profileSelect" className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('associateWithProfile')}:</label>
                         <select
                             id="profileSelect"
                             value={selectedProfile}
                             onChange={(e) => setSelectedProfile(e.target.value)}
-                            className="w-full p-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            className="w-full p-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                         >
                             <option value="">{t('selectProfile')}</option>
                             {availableProfiles.map(profile => (
@@ -629,12 +629,12 @@ const Script = () => {
                         </select>
                     </div>
                     <div>
-                        <label htmlFor="topicSelect" className="block text-sm font-medium text-gray-700 mb-1">{t('associateWithTopic')}:</label>
+                        <label htmlFor="topicSelect" className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('associateWithTopic')}:</label>
                         <select
                             id="topicSelect"
                             value={selectedTopic}
                             onChange={(e) => setSelectedTopic(e.target.value)}
-                            className="w-full p-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            className="w-full p-2 border border-gray-300 dark:border-dark-border rounded-md bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                             disabled={!selectedProfile || availableTopics.length === 0}
                         >
                             <option value="">{t('selectTopic')}</option>
@@ -646,45 +646,45 @@ const Script = () => {
                 </div>
                 <button
                     onClick={handleSaveAnalyticsScript}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-md transition focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center gap-2 transform hover:scale-105"
+                    className="bg-blue-600 dark:bg-dark-accent-blue hover:bg-blue-700 dark:hover:bg-blue-500 text-white px-4 py-2 rounded-md shadow-md transition focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-dark-accent-blue flex items-center gap-2 transform hover:scale-105"
                 >
                     <FiSave size={16} /> {editingScriptId ? t('updateAnalyticsScript') : t('saveAsAnalyticsScript')}
                 </button>
             </div>
 
             {/* Saved Analytics Scripts List */}
-            <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-lg mb-6">
-                <h2 className="text-xl font-bold text-purple-700 mb-3 border-b border-purple-300 pb-2">{t('savedAnalyticsScripts')}</h2>
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-4 rounded-xl border border-purple-200 dark:border-dark-border shadow-lg dark:shadow-dark-lg mb-6 transition-colors duration-300">
+                <h2 className="text-xl font-bold text-purple-700 dark:text-dark-accent-purple mb-3 border-b border-purple-300 dark:border-dark-border pb-2">{t('savedAnalyticsScripts')}</h2>
                 {savedScripts.length === 0 ? (
-                    <p className="text-gray-600 italic">{t('noAnalyticsScripts')}</p>
+                    <p className="text-gray-600 dark:text-dark-text-secondary italic">{t('noAnalyticsScripts')}</p>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
+                        <table className="min-w-full divide-y divide-gray-200 dark:divide-dark-border">
+                            <thead className="bg-gray-50 dark:bg-dark-bg-tertiary">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('name')}</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('profile')}</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('topic')}</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('actions')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-dark-text-secondary uppercase tracking-wider">{t('name')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-dark-text-secondary uppercase tracking-wider">{t('profile')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-dark-text-secondary uppercase tracking-wider">{t('topic')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-dark-text-secondary uppercase tracking-wider">{t('actions')}</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
+                            <tbody className="bg-white dark:bg-dark-bg-secondary divide-y divide-gray-200 dark:divide-dark-border">
                                 {savedScripts.map((scriptItem) => (
-                                    <tr key={scriptItem.id}>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{scriptItem.name}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{scriptItem.profileName}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{scriptItem.topic}</td>
+                                    <tr key={scriptItem.id} className="hover:bg-gray-50 dark:hover:bg-slate-700 transition">
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-dark-text-primary">{scriptItem.name}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-dark-text-secondary">{scriptItem.profileName}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-dark-text-secondary">{scriptItem.topic}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             <button
                                                 onClick={() => handleLoadScript(scriptItem)}
-                                                className="text-indigo-600 hover:text-indigo-900 mr-3"
+                                                className="text-indigo-600 dark:text-dark-accent-purple hover:text-indigo-900 dark:hover:text-purple-400 mr-3"
                                                 title="Load Script"
                                             >
                                                 <FiEdit size={18} />
                                             </button>
                                             <button
                                                 onClick={() => handleDeleteScript(scriptItem.name)}
-                                                className="text-red-600 hover:text-red-900"
+                                                className="text-red-600 dark:text-dark-accent-red hover:text-red-900 dark:hover:text-red-400"
                                                 title="Delete Script"
                                             >
                                                 <FiTrash size={18} />

@@ -352,23 +352,23 @@ const Dashboard = () => {
 
   if (isLoading || !isApiReady) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white to-[#fdf6f9] px-4">
-        <p className="text-xl text-slate-600">{t('loading')}...</p>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-dark-bg-secondary px-4">
+        <p className="text-xl text-slate-600 dark:text-dark-text-secondary">{t('loading')}...</p>
       </div>
     );
   }
 
   if (connections.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white to-[#fdf6f9] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-dark-bg-secondary px-4">
         <div className="flex flex-col items-center justify-center text-center space-y-6 w-full max-w-md -translate-y-10">
-          <h1 className="text-3xl font-bold text-slate-800">{t('welcomeToMqtt')}</h1>
-          <p className="text-slate-600">
+          <h1 className="text-3xl font-bold text-slate-800 dark:text-dark-text-primary">{t('welcomeToMqtt')}</h1>
+          <p className="text-slate-600 dark:text-dark-text-secondary">
             {t('createFirstProfile')}
           </p>
           <button
             onClick={() => navigate("/connections")}
-            className="flex items-center justify-center gap-2 bg-slack-primary text-white px-6 py-3 rounded-lg hover:bg-slack-hover transition-all duration-200 shadow-md hover:shadow-lg"
+            className="flex items-center justify-center gap-2 bg-slack-primary dark:bg-dark-accent-purple text-white px-6 py-3 rounded-lg hover:bg-slack-hover dark:hover:bg-purple-600 transition-all duration-200 shadow-md dark:shadow-dark-md hover:shadow-lg dark:hover:shadow-dark-lg"
           >
             <Plus size={18} /> {t('createNewProfile')}
           </button>
@@ -378,17 +378,17 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="p-6 space-y-6 bg-gradient-to-br from-white to-[#fdf6f9] min-h-screen">
-      <div className="bg-white p-6 rounded-xl shadow-md flex justify-between items-center flex-wrap gap-4">
+    <div className="p-6 space-y-6 bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-dark-bg-secondary min-h-screen transition-colors duration-300">
+      <div className="bg-white dark:bg-dark-bg-secondary p-6 rounded-xl shadow-md dark:shadow-dark-md border border-transparent dark:border-dark-border flex justify-between items-center flex-wrap gap-4 transition-colors duration-300">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 mb-1">{t('savedProfiles')}</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-dark-text-primary mb-1">{t('savedProfiles')}</h1>
+          <p className="text-sm text-slate-500 dark:text-dark-text-muted">
             {t('manageProfiles')}
           </p>
         </div>
         <button
           onClick={() => navigate("/connections")}
-          className="flex items-center gap-2 bg-slack-primary text-white px-5 py-2 rounded-lg hover:bg-slack-hover shadow-md hover:shadow-lg"
+          className="flex items-center gap-2 bg-slack-primary dark:bg-dark-accent-purple text-white px-5 py-2 rounded-lg hover:bg-slack-hover dark:hover:bg-purple-600 shadow-md dark:shadow-dark-md hover:shadow-lg dark:hover:shadow-dark-lg transition-all duration-200"
         >
           <Plus size={18} /> {t('addNewProfile')}
         </button>
@@ -400,13 +400,12 @@ const Dashboard = () => {
           placeholder={t('searchProfiles')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="input w-full sm:w-1/2 border border-gray-300 px-3 py-1.5 rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent"
+          className="input w-full sm:w-1/2 border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary px-3 py-1.5 rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 dark:focus:ring-dark-accent-purple focus:border-transparent transition-colors duration-200"
         />
-        {/* ⭐ MODIFIED: Sort dropdown with creation order option */}
         <select
           value={sortOrder}
-          onChange={(e) => setSortOrder(e.target.value)} // This will now trigger the useEffect to save
-          className="px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+          onChange={(e) => setSortOrder(e.target.value)}
+          className="px-3 py-1.5 border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 dark:focus:ring-dark-accent-purple transition-colors duration-200"
         >
           <option value="created-desc">{t('sortByCreationNewest')}</option>
           <option value="created-asc">{t('sortByCreationOldest')}</option>
@@ -416,12 +415,12 @@ const Dashboard = () => {
       </div>
 
       {sortedAndFilteredConnections.length === 0 ? (
-        <p className="text-center text-gray-500 mt-8">{t('noMatchingConnections')}</p>
+        <p className="text-center text-gray-500 dark:text-dark-text-muted mt-8">{t('noMatchingConnections')}</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg shadow-md border border-gray-200">
-          <table className="min-w-full bg-white">
+        <div className="overflow-x-auto rounded-lg shadow-md dark:shadow-dark-md border border-gray-200 dark:border-dark-border transition-colors duration-300">
+          <table className="min-w-full bg-white dark:bg-dark-bg-secondary">
             <thead>
-              <tr className="bg-gray-100 text-left text-gray-600 text-sm uppercase">
+              <tr className="bg-gray-100 dark:bg-dark-bg-tertiary text-left text-gray-600 dark:text-dark-text-secondary text-sm uppercase transition-colors duration-300">
                 <th className="px-6 py-3 rounded-tl-lg">{t('name')}</th>
                 <th className="px-6 py-3">{t('host')}</th>
                 <th className="px-6 py-3">{t('port')}</th>
@@ -438,26 +437,26 @@ const Dashboard = () => {
                 return (
                   <tr
                     key={conn.id}
-                    className="border-t odd:bg-white even:bg-gray-50 hover:bg-slate-50 transition"
+                    className="border-t border-gray-200 dark:border-dark-border odd:bg-white dark:odd:bg-dark-bg-secondary even:bg-gray-50 dark:even:bg-dark-bg-tertiary hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-200"
                   >
-                    <td className="px-6 py-4 font-medium text-slate-800">
+                    <td className="px-6 py-4 font-medium text-slate-800 dark:text-dark-text-primary">
                       {conn.name || "Unnamed"}
                     </td>
-                    <td className="px-6 py-4 text-slate-700">{conn.host}</td>
-                    <td className="px-6 py-4 text-slate-700">{conn.port}</td>
+                    <td className="px-6 py-4 text-slate-700 dark:text-dark-text-secondary">{conn.host}</td>
+                    <td className="px-6 py-4 text-slate-700 dark:text-dark-text-secondary">{conn.port}</td>
                     <td className="px-6 py-4 flex gap-3 justify-center">
                       <button
                         onClick={() =>
                           navigate("/connections", { state: { editId: conn.id } })
                         }
-                        className="text-indigo-500 hover:text-indigo-700 p-1 rounded-md hover:bg-indigo-50 transition-colors duration-200"
+                        className="text-indigo-500 dark:text-dark-accent-blue hover:text-indigo-700 dark:hover:text-blue-400 p-1 rounded-md hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors duration-200"
                         title={t('edit')}
                       >
                         <Pencil size={18} />
                       </button>
                       <button
                         onClick={() => handleDelete(conn.id)}
-                        className="text-red-500 hover:text-red-700 p-1 rounded-md hover:bg-red-50 transition-colors duration-200"
+                        className="text-red-500 dark:text-dark-accent-red hover:text-red-700 dark:hover:text-red-400 p-1 rounded-md hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors duration-200"
                         title={t('delete')}
                       >
                         <Trash2 size={18} />
@@ -467,8 +466,8 @@ const Dashboard = () => {
                         className={`font-semibold px-3 py-1 rounded-md transition-colors duration-200 flex items-center gap-1
                            ${
                              isProfileConnected
-                               ? "bg-red-100 text-red-700 hover:bg-red-200"
-                               : "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                               ? "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/60"
+                               : "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/60"
                            }`}
                         title={isProfileConnected ? t('disconnect') : t('connect')}
                       >

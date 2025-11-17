@@ -6,20 +6,20 @@ import { useLanguage } from '../contexts/LanguageContext';
 
 // Helper Component for a clean Toggle Switch UI (no changes needed here)
 const SettingToggle = ({ label, checked, onChange, icon: Icon }) => (
-    <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+    <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-dark-border last:border-b-0">
         <div className="flex items-center">
-            {Icon && <Icon className="w-5 h-5 text-indigo-500 mr-3" />}
-            <span className="text-gray-700 text-base">{label}</span>
+            {Icon && <Icon className="w-5 h-5 text-indigo-500 dark:text-dark-accent-purple mr-3" />}
+            <span className="text-gray-700 dark:text-dark-text-secondary text-base">{label}</span>
         </div>
         <button
             onClick={onChange}
             className={`relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 ${
-                checked ? 'bg-indigo-600' : 'bg-gray-200'
-            } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500`}
+                checked ? 'bg-indigo-600 dark:bg-dark-accent-purple' : 'bg-gray-200 dark:bg-slate-600'
+            } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-dark-accent-purple`}
         >
             <span
                 aria-hidden="true"
-                className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform ring-0 transition ease-in-out duration-200 ${
+                className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white dark:bg-slate-200 shadow transform ring-0 transition ease-in-out duration-200 ${
                     checked ? 'translate-x-5' : 'translate-x-0'
                 }`}
             />
@@ -161,60 +161,60 @@ export default function Profile() {
 
 
     return (
-        <div className="p-6 max-w-4xl mx-auto space-y-8">
+        <div className="p-6 max-w-4xl mx-auto space-y-8 bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-slate-900 min-h-screen transition-colors duration-300">
             <BackButton to="/" />
 
             {/* --- Header Section with Avatar --- */}
             <header className="flex items-center space-x-4">
-                <div className="bg-indigo-600 text-white w-14 h-14 rounded-full flex items-center justify-center text-xl font-bold">
+                <div className="bg-indigo-600 dark:bg-dark-accent-purple text-white w-14 h-14 rounded-full flex items-center justify-center text-xl font-bold">
                     {initials} {/* ⭐ Use dynamic initials */}
                 </div>
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">{t('userProfile')}</h1>
-                    <p className="text-sm text-gray-500">{t('managePreferences')}</p>
+                    <h1 className="text-3xl font-bold text-gray-900 dark:text-dark-text-primary">{t('userProfile')}</h1>
+                    <p className="text-sm text-gray-500 dark:text-dark-text-muted">{t('managePreferences')}</p>
                 </div>
             </header>
 
             {/* --- User Info --- */}
-            <div className="bg-white shadow-xl rounded-xl p-6 border border-gray-200">
-                <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
-                    <User className="w-5 h-5 mr-2 text-indigo-500" /> {t('userInformation')}
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm shadow-xl dark:shadow-dark-xl rounded-xl p-6 border border-gray-200 dark:border-dark-border transition-colors duration-300">
+                <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-dark-text-primary flex items-center">
+                    <User className="w-5 h-5 mr-2 text-indigo-500 dark:text-dark-accent-purple" /> {t('userInformation')}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
-                        <label className="block text-gray-600 text-sm mb-2 font-medium">{t('nickname')}</label>
+                        <label className="block text-gray-600 dark:text-dark-text-secondary text-sm mb-2 font-medium">{t('nickname')}</label>
                         <input
                             type="text"
                             value={nickname}
                             // ⭐ Use generic handleChange
                             onChange={(e) => handleChange('nickname', e.target.value)} 
-                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                            className="w-full p-3 border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-indigo-500 dark:focus:ring-dark-accent-purple focus:border-indigo-500 dark:focus:border-dark-accent-purple transition duration-150"
                         />
                     </div>
                     <div>
-                        <label className="block text-gray-600 text-sm mb-2 font-medium">{t('platform')}</label>
+                        <label className="block text-gray-600 dark:text-dark-text-secondary text-sm mb-2 font-medium">{t('platform')}</label>
                         <input
                             type="text"
                             // You should ideally get this from a 'window.api.getPlatform()' call in a real app
                             value="Windows 10" 
                             readOnly
-                            className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
+                            className="w-full p-3 border border-gray-300 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-slate-700 text-gray-500 dark:text-dark-text-muted"
                         />
                     </div>
                 </div>
             </div>
 
             {/* --- Preferences --- */}
-            <div className="bg-white shadow-xl rounded-xl p-6 border border-gray-200">
-                <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
-                    <Settings className="w-5 h-5 mr-2 text-indigo-500" /> {t('generalPreferences')}
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm shadow-xl dark:shadow-dark-xl rounded-xl p-6 border border-gray-200 dark:border-dark-border transition-colors duration-300">
+                <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-dark-text-primary flex items-center">
+                    <Settings className="w-5 h-5 mr-2 text-indigo-500 dark:text-dark-accent-purple" /> {t('generalPreferences')}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     {/* Theme Selector */}
                     <div>
-                        <label className="block text-sm text-gray-600 mb-2 font-medium">{t('applicationTheme')}</label>
+                        <label className="block text-sm text-gray-600 dark:text-dark-text-secondary mb-2 font-medium">{t('applicationTheme')}</label>
                         <select
-                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                            className="w-full p-3 border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-indigo-500 dark:focus:ring-dark-accent-purple focus:border-indigo-500 dark:focus:border-dark-accent-purple transition duration-150"
                             value={theme}
                             onChange={(e) => {
                                 handleChange('theme', e.target.value);
@@ -233,9 +233,9 @@ export default function Profile() {
 
                     {/* Language Selector */}
                     <div>
-                        <label className="block text-sm text-gray-600 mb-2 font-medium">{t('interfaceLanguage')}</label>
+                        <label className="block text-sm text-gray-600 dark:text-dark-text-secondary mb-2 font-medium">{t('interfaceLanguage')}</label>
                         <select
-                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                            className="w-full p-3 border border-gray-300 dark:border-dark-border rounded-lg bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-indigo-500 dark:focus:ring-dark-accent-purple focus:border-indigo-500 dark:focus:border-dark-accent-purple transition duration-150"
                             value={language}
                             onChange={(e) => {
                                 const newLang = e.target.value;
@@ -346,34 +346,34 @@ export default function Profile() {
             )}
 
             {/* --- App Info --- */}
-            <div className="bg-white shadow-xl rounded-xl p-6 border border-gray-200">
-                <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
-                    <Globe className="w-5 h-5 mr-2 text-indigo-500" /> {t('applicationDetails')}
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm shadow-xl dark:shadow-dark-xl rounded-xl p-6 border border-gray-200 dark:border-dark-border transition-colors duration-300">
+                <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-dark-text-primary flex items-center">
+                    <Globe className="w-5 h-5 mr-2 text-indigo-500 dark:text-dark-accent-purple" /> {t('applicationDetails')}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
-                        <label className="block text-gray-600 text-sm mb-2 font-medium">{t('version')}</label>
+                        <label className="block text-gray-600 dark:text-dark-text-secondary text-sm mb-2 font-medium">{t('version')}</label>
                         <input
                             type="text"
                             value={appVersion}
                             readOnly
-                            className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
+                            className="w-full p-3 border border-gray-300 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-slate-700 text-gray-500 dark:text-dark-text-muted"
                         />
                     </div>
                     <div>
-                        <label className="block text-gray-600 text-sm mb-2 font-medium">{t('buildType')}</label>
+                        <label className="block text-gray-600 dark:text-dark-text-secondary text-sm mb-2 font-medium">{t('buildType')}</label>
                         <input
                             type="text"
                             value={t('production')}
                             readOnly
-                            className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
+                            className="w-full p-3 border border-gray-300 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-slate-700 text-gray-500 dark:text-dark-text-muted"
                         />
                     </div>
                 </div>
                 <div className="mt-4 pt-4 border-t border-gray-200">
                     <button
                         onClick={() => window.location.hash = '/license'}
-                        className="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition"
+                        className="w-full px-4 py-2 bg-indigo-600 dark:bg-dark-accent-purple hover:bg-indigo-700 dark:hover:bg-purple-600 text-white rounded-lg font-medium transition"
                     >
                         {t('manageLicense')}
                     </button>
@@ -383,7 +383,7 @@ export default function Profile() {
             {/* --- Action Buttons --- */}
             <div className="flex justify-end space-x-4 pt-4">
                 <button 
-                    className="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-sm rounded-lg font-medium transition duration-150"
+                    className="px-6 py-2 bg-gray-200 dark:bg-slate-600 hover:bg-gray-300 dark:hover:bg-slate-500 text-gray-800 dark:text-dark-text-primary text-sm rounded-lg font-medium transition duration-150"
                     onClick={handleReset} // ⭐ Implemented reset
                     disabled={isSaving || isLoading}
                 >
@@ -392,8 +392,8 @@ export default function Profile() {
                 <button 
                     className={`px-6 py-2 text-sm rounded-lg font-semibold flex items-center transition duration-150 shadow-md ${
                         isSaving 
-                        ? 'bg-indigo-400 cursor-not-allowed' 
-                        : 'bg-indigo-600 hover:bg-indigo-700'
+                        ? 'bg-indigo-400 dark:bg-purple-700 cursor-not-allowed' 
+                        : 'bg-indigo-600 dark:bg-dark-accent-purple hover:bg-indigo-700 dark:hover:bg-purple-600'
                     } text-white`}
                     onClick={handleSave}
                     disabled={isSaving || isLoading} // ⭐ Disable while saving/loading

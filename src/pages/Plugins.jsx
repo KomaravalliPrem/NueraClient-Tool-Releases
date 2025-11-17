@@ -215,30 +215,30 @@ export default function Plugins() {
   const installedCount = plugins.filter((p) => p.enabled).length;
 
   return (
-    <div className="p-4 w-full space-y-4 h-full flex flex-col">
+    <div className="p-4 w-full space-y-4 h-full flex flex-col bg-gray-50 dark:bg-dark-bg-primary transition-colors duration-300">
       <BackButton to="/" className="pt-4 pl-2" />
 
-      <div className="border-b pb-4">
-        <h2 className="text-3xl font-bold text-slate-800 flex items-center gap-2 mb-1">
+      <div className="border-b dark:border-dark-border pb-4">
+        <h2 className="text-3xl font-bold text-slate-800 dark:text-dark-text-primary flex items-center gap-2 mb-1">
           🧩 {t('pluginsTitle')}
         </h2>
-        <p className="text-slate-600 text-sm">
+        <p className="text-slate-600 dark:text-dark-text-secondary text-sm">
           {t('pluginsSubtitle')}
         </p>
       </div>
 
       {/* Developer Mode Toggle */}
-      <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between">
+      <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-700 rounded-lg p-3 flex items-center justify-between transition-colors duration-300">
         <div>
-          <p className="text-sm font-medium text-purple-800">{t('developerMode')}</p>
-          <p className="text-xs text-purple-700">{t('loadLocalPlugins')}</p>
+          <p className="text-sm font-medium text-purple-800 dark:text-purple-300">{t('developerMode')}</p>
+          <p className="text-xs text-purple-700 dark:text-purple-400">{t('loadLocalPlugins')}</p>
         </div>
         <button
           onClick={() => setDevMode(!devMode)}
           className={`px-3 py-1.5 rounded transition text-sm font-medium ${
             devMode
-              ? "bg-purple-600 text-white"
-              : "bg-white border border-purple-300 text-purple-700 hover:bg-purple-50"
+              ? "bg-purple-600 dark:bg-dark-accent-purple text-white"
+              : "bg-white dark:bg-dark-bg-tertiary border border-purple-300 dark:border-dark-border text-purple-700 dark:text-dark-text-primary hover:bg-purple-50 dark:hover:bg-slate-700"
           }`}
         >
           {devMode ? t('on') : t('off')}
@@ -250,7 +250,7 @@ export default function Plugins() {
         <button
           onClick={handleInstallPlugin}
           disabled={loading}
-          className="bg-purple-600 hover:bg-purple-700 disabled:bg-slate-400 text-white px-4 py-2 rounded-lg transition flex items-center gap-2 font-medium"
+          className="bg-purple-600 dark:bg-dark-accent-purple hover:bg-purple-700 dark:hover:bg-purple-600 disabled:bg-slate-400 dark:disabled:bg-slate-600 text-white px-4 py-2 rounded-lg transition flex items-center gap-2 font-medium"
           title="Install plugin from .zip file"
         >
           <Plus size={18} />
@@ -259,7 +259,7 @@ export default function Plugins() {
         {devMode && (
           <button
             onClick={() => doToast.t.info('loadLocalPluginComingSoon')}
-            className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded-lg transition flex items-center gap-2 font-medium"
+            className="bg-slate-200 dark:bg-dark-bg-tertiary hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-dark-text-primary px-4 py-2 rounded-lg transition flex items-center gap-2 font-medium"
             title="Load plugin from local folder"
           >
             <Download size={18} />
@@ -271,27 +271,27 @@ export default function Plugins() {
       {/* Plugins List */}
       <div className="flex-1 overflow-y-auto space-y-3">
         {plugins.length === 0 ? (
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-6 text-center">
-            <Info className="mx-auto mb-3 text-slate-400" size={32} />
-            <p className="text-slate-700 font-medium mb-1">{t('noPluginsInstalled')}</p>
-            <p className="text-slate-600 text-sm">
+          <div className="bg-slate-50 dark:bg-dark-bg-secondary border border-slate-200 dark:border-dark-border rounded-lg p-6 text-center transition-colors duration-300">
+            <Info className="mx-auto mb-3 text-slate-400 dark:text-dark-text-muted" size={32} />
+            <p className="text-slate-700 dark:text-dark-text-primary font-medium mb-1">{t('noPluginsInstalled')}</p>
+            <p className="text-slate-600 dark:text-dark-text-secondary text-sm">
               {t('clickInstallPlugin')}
             </p>
           </div>
         ) : (
           <div>
-            <div className="text-sm font-semibold text-slate-700 mb-3">
+            <div className="text-sm font-semibold text-slate-700 dark:text-dark-text-primary mb-3">
               📦 {t('installedPlugins')} ({installedCount}/{plugins.length} {t('enabled').toLowerCase()})
             </div>
             {plugins.map((plugin) => (
               <div
                 key={plugin.id}
-                className="bg-white border border-slate-200 rounded-lg p-4 hover:shadow-md transition flex items-start justify-between"
+                className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm border border-slate-200 dark:border-dark-border rounded-lg p-4 hover:shadow-md dark:hover:shadow-dark-md transition flex items-start justify-between"
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-semibold text-slate-800">{plugin.name}</h3>
-                    <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
+                    <h3 className="font-semibold text-slate-800 dark:text-dark-text-primary">{plugin.name}</h3>
+                    <span className="text-xs bg-slate-100 dark:bg-dark-bg-tertiary text-slate-600 dark:text-dark-text-secondary px-2 py-0.5 rounded">
                       v{plugin.version || "0.0.0"}
                     </span>
                     {plugin.enabled ? (
@@ -304,10 +304,10 @@ export default function Plugins() {
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-slate-600 mb-2">
+                  <p className="text-sm text-slate-600 dark:text-dark-text-secondary mb-2">
                     {plugin.description || t('noDescriptionAvailable')}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-dark-text-muted">
                     {t('by')} {plugin.author || t('unknown')}
                   </p>
                 </div>
@@ -317,13 +317,13 @@ export default function Plugins() {
                   <button
                     onClick={() => handleTogglePlugin(plugin)}
                     disabled={loading}
-                    className="p-2 hover:bg-slate-100 rounded transition"
+                    className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded transition"
                     title={plugin.enabled ? t('disablePlugin') : t('enablePlugin')}
                   >
                     {plugin.enabled ? (
-                      <ToggleRight className="text-green-600" size={20} />
+                      <ToggleRight className="text-green-600 dark:text-dark-accent-green" size={20} />
                     ) : (
-                      <ToggleLeft className="text-slate-400" size={20} />
+                      <ToggleLeft className="text-slate-400 dark:text-dark-text-muted" size={20} />
                     )}
                   </button>
 
@@ -331,29 +331,29 @@ export default function Plugins() {
                     <button
                       onClick={() => handleOpenConfig(plugin)}
                       disabled={loading}
-                      className="p-2 hover:bg-slate-100 rounded transition"
+                      className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded transition"
                       title={t('configurePlugin')}
                     >
-                      <Settings className="text-slate-600" size={20} />
+                      <Settings className="text-slate-600 dark:text-dark-text-secondary" size={20} />
                     </button>
                   )}
 
                   <button
                     onClick={() => handleOpenDetails(plugin)}
                     disabled={loading}
-                    className="p-2 hover:bg-slate-100 rounded transition"
+                    className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded transition"
                     title={t('viewPluginDetails')}
                   >
-                    <Info className="text-slate-600" size={20} />
+                    <Info className="text-slate-600 dark:text-dark-text-secondary" size={20} />
                   </button>
 
                   <button
                     onClick={() => handleUninstallPlugin(plugin)}
                     disabled={loading}
-                    className="p-2 hover:bg-red-50 rounded transition"
+                    className="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition"
                     title={t('uninstallPlugin')}
                   >
-                    <Trash2 className="text-red-600" size={20} />
+                    <Trash2 className="text-red-600 dark:text-dark-accent-red" size={20} />
                   </button>
                 </div>
               </div>
@@ -364,13 +364,13 @@ export default function Plugins() {
 
       {/* Plugin Details Modal */}
       {showDetailsModal && selectedPlugin && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-96 overflow-y-auto">
-            <div className="p-6 border-b border-slate-200 sticky top-0 bg-white flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-800">{selectedPlugin.name}</h3>
+        <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex items-center justify-center z-50 p-4">
+          <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-lg shadow-xl dark:shadow-dark-xl border border-slate-200 dark:border-dark-border max-w-md w-full max-h-96 overflow-y-auto">
+            <div className="p-6 border-b border-slate-200 dark:border-dark-border sticky top-0 bg-white dark:bg-dark-bg-secondary flex items-center justify-between">
+              <h3 className="text-lg font-bold text-slate-800 dark:text-dark-text-primary">{selectedPlugin.name}</h3>
               <button
                 onClick={() => setShowDetailsModal(false)}
-                className="text-slate-500 hover:text-slate-700 text-xl"
+                className="text-slate-500 dark:text-dark-text-muted hover:text-slate-700 dark:hover:text-dark-text-primary text-xl"
               >
                 ✕
               </button>
@@ -378,8 +378,8 @@ export default function Plugins() {
 
             <div className="p-6 space-y-4">
               <div>
-                <p className="text-sm font-semibold text-slate-700 mb-1">{t('version')}</p>
-                <p className="text-sm text-slate-600">{selectedPlugin.version || "0.0.0"}</p>
+                <p className="text-sm font-semibold text-slate-700 dark:text-dark-text-secondary mb-1">{t('version')}</p>
+                <p className="text-sm text-slate-600 dark:text-dark-text-primary">{selectedPlugin.version || "0.0.0"}</p>
               </div>
 
               <div>

@@ -536,23 +536,23 @@ const Publish = () => {
     );
 
     return (
-        <div className="p-6 overflow-y-auto max-h-screen bg-gradient-to-br from-white to-[#fdf6f9]">
+        <div className="p-6 overflow-y-auto max-h-screen bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-slate-900 transition-colors duration-300">
             {/* Back button (uncomment if you have this component) */}
             {/* {BackButton && <BackButton to="/dashboard" />} */}
             <button
                 onClick={() => navigate("/")}
-                className="px-4 py-2 mb-6 rounded-md bg-purple-600 text-white hover:bg-purple-700 shadow-md transition"
+                className="px-4 py-2 mb-6 rounded-md bg-purple-600 dark:bg-dark-accent-purple text-white hover:bg-purple-700 dark:hover:bg-purple-600 shadow-md transition"
             >
                 {t('backToDashboard')}
             </button>
 
-            <h1 className="text-3xl font-bold text-slate-800 mb-6">{t('publishMessage')}</h1>
+            <h1 className="text-3xl font-bold text-slate-800 dark:text-dark-text-primary mb-6">{t('publishMessage')}</h1>
 
             {/* Connection Selection */}
-            <div className="bg-white p-6 rounded-xl shadow-md mb-6 space-y-4">
-                <h2 className="text-xl font-semibold text-slate-700">{t('connectionSelection')}</h2>
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-6 rounded-xl shadow-md dark:shadow-dark-lg border border-gray-100 dark:border-dark-border mb-6 space-y-4 transition-colors duration-300">
+                <h2 className="text-xl font-semibold text-slate-700 dark:text-dark-text-primary">{t('connectionSelection')}</h2>
                 <div className="flex items-center gap-2">
-                    <label className="block text-sm font-medium text-slate-700">
+                    <label className="block text-sm font-medium text-slate-700 dark:text-dark-text-secondary">
                         {t('selectConnectionProfile')}:
                     </label>
                     <span className={`flex items-center gap-1 text-sm font-medium ${isSelectedProfileConnected ? 'text-green-600' : 'text-red-600'}`}>
@@ -573,15 +573,15 @@ const Publish = () => {
                         }}
                         onFocus={() => setShowConnectionDropdown(true)}
                         onBlur={() => setTimeout(() => setShowConnectionDropdown(false), 100)} // Delay to allow click on options
-                        className="w-full p-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="w-full p-2 border border-slate-300 dark:border-dark-border rounded bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                     />
                     {showConnectionDropdown && (
-                        <div className="absolute z-10 w-full bg-white border border-slate-300 rounded-md shadow-lg mt-1 max-h-60 overflow-y-auto">
+                        <div className="absolute z-10 w-full bg-white dark:bg-dark-bg-tertiary border border-slate-300 dark:border-dark-border rounded-md shadow-lg dark:shadow-dark-lg mt-1 max-h-60 overflow-y-auto">
                             {filteredConnectionOptions.length > 0 ? (
                                 filteredConnectionOptions.map((conn, index) => (
                                     <div
                                         key={conn.name || index}
-                                        className="p-2 hover:bg-purple-100 cursor-pointer"
+                                        className="p-2 hover:bg-purple-100 dark:hover:bg-slate-700 cursor-pointer text-gray-900 dark:text-dark-text-primary"
                                         onMouseDown={() => { // Use onMouseDown to prevent onBlur from firing too soon
                                             setConnectionName(conn.name);
                                             setShowConnectionDropdown(false);
@@ -591,28 +591,28 @@ const Publish = () => {
                                     </div>
                                 ))
                             ) : (
-                                <div className="p-2 text-gray-500">No matching connections</div>
+                                <div className="p-2 text-gray-500 dark:text-dark-text-muted">No matching connections</div>
                             )}
                         </div>
                     )}
                 </div>
                 <button
                     onClick={handleConnect}
-                    className="mt-4 bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 shadow-md transition"
+                    className="mt-4 bg-purple-600 dark:bg-dark-accent-purple text-white px-6 py-2 rounded-lg hover:bg-purple-700 dark:hover:bg-purple-600 shadow-md transition"
                 >
                     {t('connect')}
                 </button>
             </div>
 
             {/* Message Publishing */}
-            <div className="bg-white p-6 rounded-xl shadow-md mb-6 space-y-4">
-                <h2 className="text-xl font-semibold text-slate-700">{t('messagePublishing')}</h2>
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-6 rounded-xl shadow-md dark:shadow-dark-lg border border-gray-100 dark:border-dark-border mb-6 space-y-4 transition-colors duration-300">
+                <h2 className="text-xl font-semibold text-slate-700 dark:text-dark-text-primary">{t('messagePublishing')}</h2>
                 <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
                     {/* Templates */}
                     <div className="flex gap-2 flex-wrap">
                         <select
                             onChange={(e) => handleTemplateSelect(e.target.value)}
-                            className="px-4 py-2 border rounded-md border-slate-300 text-slate-700"
+                            className="px-4 py-2 border rounded-md border-slate-300 dark:border-dark-border text-slate-700 dark:text-dark-text-primary bg-white dark:bg-dark-bg-tertiary"
                         >
                             <option value="">{t('loadTemplate')}</option>
                             {/* Combine predefined and user-saved templates */}
@@ -631,7 +631,7 @@ const Publish = () => {
                         </select>
 
                         <button
-                            className="px-4 py-2 border rounded-md border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+                            className="px-4 py-2 border rounded-md border-slate-300 dark:border-dark-border text-slate-700 dark:text-dark-text-primary hover:bg-slate-100 dark:hover:bg-dark-bg-tertiary bg-white dark:bg-dark-bg-secondary transition"
                             onClick={handleOpenSaveTemplateModal} // Opens custom modal
                         >
                             {t('saveTemplate')}
@@ -647,7 +647,7 @@ const Publish = () => {
                                         e.target.value = ''; // Reset select after action
                                     }
                                 }}
-                                className="px-4 py-2 border rounded-md border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+                                className="px-4 py-2 border rounded-md border-slate-300 dark:border-dark-border text-slate-700 dark:text-dark-text-primary bg-white dark:bg-dark-bg-tertiary hover:bg-slate-100 dark:hover:bg-slate-700 transition"
                             >
                                 <option value="">{t('deleteTemplate')}</option>
                                 {publishTemplates.map((template, idx) => (
@@ -658,7 +658,7 @@ const Publish = () => {
 
                         {/* Import Button with Icon */}
                         <button
-                            className="px-4 py-2 border rounded-md border-slate-300 flex items-center gap-2 text-slate-700 hover:bg-slate-100 transition"
+                            className="px-4 py-2 border rounded-md border-slate-300 dark:border-dark-border flex items-center gap-2 text-slate-700 dark:text-dark-text-primary bg-white dark:bg-dark-bg-secondary hover:bg-slate-100 dark:hover:bg-dark-bg-tertiary transition"
                             onClick={handleImport} // Call new import handler
                         >
                             <FaFolderOpen className="text-slate-600" />
@@ -668,7 +668,7 @@ const Publish = () => {
 
                     {/* Preview Button */}
                     <button
-                        className="px-4 py-2 border rounded-md border-slate-300 text-slate-700 hover:bg-slate-100 transition flex items-center gap-2"
+                        className="px-4 py-2 border rounded-md border-slate-300 dark:border-dark-border text-slate-700 dark:text-dark-text-primary bg-white dark:bg-dark-bg-secondary hover:bg-slate-100 dark:hover:bg-dark-bg-tertiary transition flex items-center gap-2"
                         onClick={handlePreview} // Call new preview handler
                     >
                         <Eye size={18} />
@@ -678,36 +678,36 @@ const Publish = () => {
 
                 {/* Topic Field */}
                 <div className="mb-4">
-                    <label className="block font-medium text-slate-700 mb-1">{t('topicRequired')}</label>
+                    <label className="block font-medium text-slate-700 dark:text-dark-text-secondary mb-1">{t('topicRequired')}</label>
                     <input
                         type="text"
                         placeholder={t('enterTopic')}
                         value={topic}
                         onChange={(e) => setTopic(e.target.value)}
-                        className="w-full p-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="w-full p-2 border border-slate-300 dark:border-dark-border rounded bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                     />
                 </div>
 
                 {/* Payload Field */}
                 <div className="mb-4">
-                    <label className="block font-medium text-slate-700 mb-1">{t('payload')}</label>
+                    <label className="block font-medium text-slate-700 dark:text-dark-text-secondary mb-1">{t('payload')}</label>
                     <textarea
                         rows="5"
                         placeholder={t('enterPayload')}
                         value={payload}
                         onChange={(e) => setPayload(e.target.value)}
-                        className="w-full p-2 border border-slate-300 rounded resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="w-full p-2 border border-slate-300 dark:border-dark-border rounded resize-none bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                     />
                 </div>
 
                 {/* Format, QoS, Retain */}
                 <div className="flex gap-6 flex-wrap items-center">
                     <div className="flex items-center gap-2">
-                        <label className="text-slate-700 font-medium">{t('format')}:</label>
+                        <label className="text-slate-700 dark:text-dark-text-secondary font-medium">{t('format')}:</label>
                         <select
                             value={format}
                             onChange={(e) => setFormat(e.target.value)}
-                            className="p-2 border border-slate-300 rounded text-slate-700"
+                            className="p-2 border border-slate-300 dark:border-dark-border rounded text-slate-700 dark:text-dark-text-primary bg-white dark:bg-dark-bg-tertiary"
                         >
                             <option value="JSON">{t('json')}</option>
                             <option value="Plain Text">{t('plainText')}</option>
@@ -717,11 +717,11 @@ const Publish = () => {
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <label className="text-slate-700 font-medium">{t('qos')}:</label>
+                        <label className="text-slate-700 dark:text-dark-text-secondary font-medium">{t('qos')}:</label>
                         <select
                             value={qos}
                             onChange={(e) => setQos(e.target.value)}
-                            className="p-2 border border-slate-300 rounded text-slate-700"
+                            className="p-2 border border-slate-300 dark:border-dark-border rounded text-slate-700 dark:text-dark-text-primary bg-white dark:bg-dark-bg-tertiary"
                         >
                             <option value="0">0</option>
                             <option value="1">1</option>
@@ -734,16 +734,16 @@ const Publish = () => {
                             type="checkbox"
                             checked={retain}
                             onChange={(e) => setRetain(e.target.checked)}
-                            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                            className="w-4 h-4 text-purple-600 dark:text-dark-accent-purple border-gray-300 dark:border-dark-border rounded focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                         />
-                        <label className="text-slate-700 font-medium">{t('retain')}</label>
+                        <label className="text-slate-700 dark:text-dark-text-secondary font-medium">{t('retain')}</label>
                     </div>
                 </div>
 
                 {/* Number of Messages and Delay */}
                 <div className="flex gap-6 flex-wrap items-center mt-4">
                     <div className="flex items-center gap-2">
-                        <label className="text-slate-700 font-medium">{t('numberOfMessages')}:</label>
+                        <label className="text-slate-700 dark:text-dark-text-secondary font-medium">{t('numberOfMessages')}:</label>
                         <input
                             type="number"
                             min="1"
@@ -759,11 +759,11 @@ const Publish = () => {
                                     setNumMessages(1);
                                 }
                             }}
-                            className="p-2 border border-slate-300 rounded text-slate-700 w-24"
+                            className="p-2 border border-slate-300 dark:border-dark-border rounded text-slate-700 dark:text-dark-text-primary bg-white dark:bg-dark-bg-tertiary w-24"
                         />
                     </div>
                     <div className="flex items-center gap-2">
-                        <label className="text-slate-700 font-medium">{t('delayMs')}:</label>
+                        <label className="text-slate-700 dark:text-dark-text-secondary font-medium">{t('delayMs')}:</label>
                         <input
                             type="number"
                             min="0"
@@ -779,7 +779,7 @@ const Publish = () => {
                                     setDelay(0);
                                 }
                             }}
-                            className="p-2 border border-slate-300 rounded text-slate-700 w-24"
+                            className="p-2 border border-slate-300 dark:border-dark-border rounded text-slate-700 dark:text-dark-text-primary bg-white dark:bg-dark-bg-tertiary w-24"
                         />
                     </div>
                 </div>
@@ -787,17 +787,17 @@ const Publish = () => {
 
             <button
                 onClick={handlePublish}
-                className="bg-purple-700 text-white px-6 py-3 rounded-lg hover:bg-purple-800 shadow-md transition text-lg"
+                className="bg-purple-700 dark:bg-dark-accent-purple text-white px-6 py-3 rounded-lg hover:bg-purple-800 dark:hover:bg-purple-600 shadow-md transition text-lg"
             >
                 {t('publish')}
             </button>
 
             {/* Preview Modal */}
             {showPreview && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center p-4 z-50">
-                    <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-                        <div className="flex justify-between items-center border-b pb-3 mb-4">
-                            <h2 className="text-xl font-bold text-slate-800">Payload Preview</h2>
+                <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
+                    <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl border border-gray-200 dark:border-dark-border p-6 w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+                        <div className="flex justify-between items-center border-b dark:border-dark-border pb-3 mb-4">
+                            <h2 className="text-xl font-bold text-slate-800 dark:text-dark-text-primary">Payload Preview</h2>
                             <button
                                 onClick={() => setShowPreview(false)}
                                 className="text-gray-500 hover:text-gray-700 text-2xl font-bold"
@@ -805,7 +805,7 @@ const Publish = () => {
                                 &times;
                             </button>
                         </div>
-                        <div className="overflow-auto flex-grow p-2 border rounded bg-gray-50">
+                        <div className="overflow-auto flex-grow p-2 border dark:border-dark-border rounded bg-gray-50 dark:bg-dark-bg-tertiary">
                             <pre className={`language-${previewLanguage} line-numbers`}>
                                 <code dangerouslySetInnerHTML={{ __html: Prism.highlight(previewContent, Prism.languages[previewLanguage] || Prism.languages.text, previewLanguage) }} />
                             </pre>
@@ -813,7 +813,7 @@ const Publish = () => {
                         <div className="mt-4 flex justify-end">
                             <button
                                 onClick={() => setShowPreview(false)}
-                                className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition"
+                                className="px-4 py-2 bg-purple-600 dark:bg-dark-accent-purple text-white rounded-md hover:bg-purple-700 dark:hover:bg-purple-600 transition"
                             >
                                 Close
                             </button>
@@ -824,27 +824,27 @@ const Publish = () => {
 
             {/* Custom Save Template Modal */}
             {showSaveTemplateModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center p-4 z-50">
-                    <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm">
-                        <h2 className="text-xl font-bold text-slate-800 mb-4">Save Template</h2>
-                        <p className="text-slate-700 mb-4">Enter a name for this template:</p>
+                <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
+                    <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl border border-gray-200 dark:border-dark-border p-6 w-full max-w-sm">
+                        <h2 className="text-xl font-bold text-slate-800 dark:text-dark-text-primary mb-4">Save Template</h2>
+                        <p className="text-slate-700 dark:text-dark-text-secondary mb-4">Enter a name for this template:</p>
                         <input
                             type="text"
                             value={newTemplateName}
                             onChange={(e) => setNewTemplateName(e.target.value)}
                             placeholder="Template Name"
-                            className="w-full p-2 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-500 mb-6"
+                            className="w-full p-2 border border-slate-300 dark:border-dark-border rounded bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple mb-6"
                         />
                         <div className="flex justify-end gap-3">
                             <button
                                 onClick={() => setShowSaveTemplateModal(false)}
-                                className="px-4 py-2 text-gray-600 hover:text-black rounded-md transition"
+                                className="px-4 py-2 text-gray-600 dark:text-dark-text-secondary hover:text-black dark:hover:text-dark-text-primary rounded-md transition"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmSaveTemplate}
-                                className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition"
+                                className="px-4 py-2 bg-purple-600 dark:bg-dark-accent-purple text-white rounded-md hover:bg-purple-700 dark:hover:bg-purple-600 transition"
                             >
                                 Save
                             </button>
@@ -855,22 +855,22 @@ const Publish = () => {
 
             {/* Custom Delete Confirmation Modal */}
             {showDeleteConfirmModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center p-4 z-50">
-                    <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm">
-                        <h2 className="text-xl font-bold text-slate-800 mb-4">Confirm Deletion</h2>
-                        <p className="text-slate-700 mb-6">
+                <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
+                    <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl border border-gray-200 dark:border-dark-border p-6 w-full max-w-sm">
+                        <h2 className="text-xl font-bold text-slate-800 dark:text-dark-text-primary mb-4">Confirm Deletion</h2>
+                        <p className="text-slate-700 dark:text-dark-text-secondary mb-6">
                             Are you sure you want to delete the template "<strong>{templateToDeleteName}</strong>"?
                         </p>
                         <div className="flex justify-end gap-3">
                             <button
                                 onClick={() => setShowDeleteConfirmModal(false)}
-                                className="px-4 py-2 text-gray-600 hover:text-black rounded-md transition"
+                                className="px-4 py-2 text-gray-600 dark:text-dark-text-secondary hover:text-black dark:hover:text-dark-text-primary rounded-md transition"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmDeleteTemplate}
-                                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
+                                className="px-4 py-2 bg-red-600 dark:bg-dark-accent-red text-white rounded-md hover:bg-red-700 dark:hover:bg-red-600 transition"
                             >
                                 Delete
                             </button>

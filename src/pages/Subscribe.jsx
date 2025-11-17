@@ -745,29 +745,29 @@ const Subscribe = () => {
 
 
     return (
-        <div className="p-6 overflow-hidden h-screen flex flex-col bg-gray-100 text-gray-800 font-sans">
+        <div className="p-6 overflow-hidden h-screen flex flex-col bg-gray-100 dark:bg-dark-bg-primary text-gray-800 dark:text-dark-text-primary font-sans transition-colors duration-300">
             {/* Back button - Styled to match purple theme */}
             <button
                 onClick={() => navigate("/")}
-                className="px-4 py-2 mb-6 rounded-md bg-purple-600 text-white hover:bg-purple-700 shadow-md transition self-start flex items-center gap-2 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="px-4 py-2 mb-6 rounded-md bg-purple-600 dark:bg-dark-accent-purple text-white hover:bg-purple-700 dark:hover:bg-purple-600 shadow-md transition self-start flex items-center gap-2 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
             >
                 <span className="text-lg">&larr;</span> {t('backToDashboard')}
             </button>
 
             <div className="flex-grow flex gap-6 overflow-hidden">
                 {/* Subscriptions Panel */}
-                <div className="w-1/3 min-w-[300px] bg-white p-6 rounded-xl shadow-lg flex flex-col overflow-hidden border border-purple-200">
-                    <h2 className="text-2xl font-bold text-purple-700 mb-4 border-b border-purple-300 pb-3">{t('subscriptions')}</h2>
+                <div className="w-1/3 min-w-[300px] bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-6 rounded-xl shadow-lg dark:shadow-dark-lg flex flex-col overflow-hidden border border-purple-200 dark:border-dark-border transition-colors duration-300">
+                    <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4 border-b border-purple-300 dark:border-dark-border pb-3">{t('subscriptions')}</h2>
                     <button
                         onClick={handleAddSubscriptionClick}
-                        className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 shadow-md transition flex items-center justify-center gap-2 mb-4 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="bg-purple-600 dark:bg-dark-accent-purple text-white px-4 py-2 rounded-lg hover:bg-purple-700 dark:hover:bg-purple-600 shadow-md transition flex items-center justify-center gap-2 mb-4 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                     >
                         <Plus size={20} /> {t('addSubscription')}
                     </button>
 
                     <div className="flex-grow overflow-y-auto space-y-3 pr-2 custom-scrollbar">
                         {savedSubscriptions.length === 0 ? ( // Iterate over savedSubscriptions
-                            <p className="text-gray-500 text-center mt-4">No configured subscriptions. Add one to get started!</p>
+                            <p className="text-gray-500 dark:text-dark-text-muted text-center mt-4">No configured subscriptions. Add one to get started!</p>
                         ) : (
                             savedSubscriptions.map((sub, index) => { // Iterate over savedSubscriptions
                                 const isCurrentlySubscribed = activeSubscriptions.some( // Check against activeSubscriptions
@@ -778,15 +778,15 @@ const Subscribe = () => {
                                         key={`${sub.profileName}-${sub.topic}-${index}`}
                                         className={`p-4 border rounded-lg shadow-sm cursor-pointer transition transform hover:scale-[1.01]
                                             ${selectedSubscription && selectedSubscription.profileName === sub.profileName && selectedSubscription.topic === sub.topic
-                                                ? 'bg-purple-100 border-purple-400 text-gray-900' // Selected state
-                                                : 'bg-gray-50 border-gray-200 text-gray-800 hover:bg-gray-100' // Default state
+                                                ? 'bg-purple-100 dark:bg-purple-900/30 border-purple-400 dark:border-purple-600 text-gray-900 dark:text-dark-text-primary' // Selected state
+                                                : 'bg-gray-50 dark:bg-dark-bg-tertiary/50 border-gray-200 dark:border-dark-border text-gray-800 dark:text-dark-text-primary hover:bg-gray-100 dark:hover:bg-slate-700' // Default state
                                             }`}
                                         onClick={() => setSelectedSubscription(sub)}
                                     >
-                                        <p className="font-semibold break-words text-purple-600">{sub.topic}</p>
-                                        <p className="text-sm text-gray-600">Profile: {sub.profileName}</p>
-                                        <p className="text-sm text-gray-600">QoS: {sub.qos}</p>
-                                        <p className="text-xs text-gray-500">Messages: {messages[`${sub.profileName}_${sub.topic}`]?.length || 0}</p>
+                                        <p className="font-semibold break-words text-purple-600 dark:text-dark-accent-purple">{sub.topic}</p>
+                                        <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Profile: {sub.profileName}</p>
+                                        <p className="text-sm text-gray-600 dark:text-dark-text-secondary">QoS: {sub.qos}</p>
+                                        <p className="text-xs text-gray-500 dark:text-dark-text-muted">Messages: {messages[`${sub.profileName}_${sub.topic}`]?.length || 0}</p>
                                         <div className="flex justify-end gap-2 mt-2">
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); handleEditSubscriptionClick(sub); }}
@@ -823,10 +823,10 @@ const Subscribe = () => {
                 </div>
 
                 {/* Messages Panel */}
-                <div className="w-2/3 bg-white p-6 rounded-xl shadow-lg flex flex-col overflow-hidden border border-purple-200">
-                    <h2 className="text-2xl font-bold text-purple-700 mb-4 border-b border-purple-300 pb-3">{t('messages')}
+                <div className="w-2/3 bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-6 rounded-xl shadow-lg dark:shadow-dark-lg flex flex-col overflow-hidden border border-purple-200 dark:border-dark-border transition-colors duration-300">
+                    <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4 border-b border-purple-300 dark:border-dark-border pb-3">{t('messages')}
                         {selectedSubscription && (
-                            <span className="text-lg text-gray-600 ml-2">({selectedSubscription.topic})</span>
+                            <span className="text-lg text-gray-600 dark:text-dark-text-secondary ml-2">({selectedSubscription.topic})</span>
                         )}
                     </h2>
 
@@ -837,12 +837,12 @@ const Subscribe = () => {
                             placeholder={t('searchMessages')}
                             value={messageSearchTerm}
                             onChange={(e) => setMessageSearchTerm(e.target.value)}
-                            className="flex-grow p-2 border border-gray-300 rounded bg-gray-100 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 min-w-[150px]"
+                            className="flex-grow p-2 border border-gray-300 dark:border-dark-border rounded bg-gray-100 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary placeholder-gray-500 dark:placeholder-dark-text-muted focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple min-w-[150px]"
                         />
                         <select
                             value={messageFilterFormat}
                             onChange={(e) => setMessageFilterFormat(e.target.value)}
-                            className="p-2 border border-gray-300 rounded bg-gray-100 text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            className="p-2 border border-gray-300 dark:border-dark-border rounded bg-gray-100 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                         >
                             <option value="All Messages">{t('allFormats')}</option>
                             <option value="JSON">JSON</option>
@@ -852,12 +852,12 @@ const Subscribe = () => {
                             <option value="XML">XML</option>
                             <option value="Markdown">Markdown</option>
                         </select>
-                        <label className="flex items-center gap-1 text-gray-700">
+                        <label className="flex items-center gap-1 text-gray-700 dark:text-dark-text-secondary">
                             <input
                                 type="checkbox"
                                 checked={autoScroll}
                                 onChange={(e) => setAutoScroll(e.target.checked)}
-                                className="w-4 h-4 text-purple-600 bg-gray-200 border-gray-300 rounded focus:ring-purple-500"
+                                className="w-4 h-4 text-purple-600 dark:text-dark-accent-purple bg-gray-200 dark:bg-dark-bg-tertiary border-gray-300 dark:border-dark-border rounded focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                             />
                             {t('autoScroll')}
                         </label>
@@ -878,17 +878,17 @@ const Subscribe = () => {
                     </div>
 
                     {/* Message Display Area */}
-                    <div className="flex-grow overflow-y-auto border border-purple-200 rounded-lg p-4 bg-gray-50 space-y-4 custom-scrollbar">
+                    <div className="flex-grow overflow-y-auto border border-purple-200 dark:border-dark-border rounded-lg p-4 bg-gray-50 dark:bg-dark-bg-tertiary/30 space-y-4 custom-scrollbar">
                         {filteredMessages().length === 0 ? (
-                            <p className="text-gray-500 text-center mt-4">No messages yet to display. Subscribe to a topic and watch them appear!</p>
+                            <p className="text-gray-500 dark:text-dark-text-muted text-center mt-4">No messages yet to display. Subscribe to a topic and watch them appear!</p>
                         ) : (
                             filteredMessages().map((msg, index) => (
-                                <div key={index} className="bg-white p-3 rounded-lg shadow-md border border-gray-200">
-                                    <div className="flex justify-between items-center text-sm text-gray-500 mb-1">
-                                        <span className="font-medium text-purple-600">{msg.topic}</span>
+                                <div key={index} className="bg-white dark:bg-dark-bg-secondary p-3 rounded-lg shadow-md border border-gray-200 dark:border-dark-border">
+                                    <div className="flex justify-between items-center text-sm text-gray-500 dark:text-dark-text-muted mb-1">
+                                        <span className="font-medium text-purple-600 dark:text-dark-accent-purple">{msg.topic}</span>
                                         <span>QoS: {msg.qos} | Retain: {msg.retain ? 'Yes' : 'No'} | {formatTimestamp(msg.timestamp)}</span>
                                     </div>
-                                    <div className="bg-gray-100 text-gray-800 p-2 rounded text-sm overflow-x-auto whitespace-pre-wrap font-mono">
+                                    <div className="bg-gray-100 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary p-2 rounded text-sm overflow-x-auto whitespace-pre-wrap font-mono">
                                         {renderPayload(msg.payload, msg.format)}
                                     </div>
                                 </div>
@@ -901,15 +901,15 @@ const Subscribe = () => {
 
             {/* Add/Edit Subscription Modal */}
             {showAddEditModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4 z-50">
-                    <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md border border-purple-200">
-                        <h2 className="text-2xl font-bold text-purple-700 mb-4">{isEditMode ? 'Edit Subscription' : 'Add New Subscription'}</h2>
+                <div className="fixed inset-0 bg-black bg-opacity-60 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
+                    <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl p-6 w-full max-w-md border border-purple-200 dark:border-dark-border">
+                        <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4">{isEditMode ? 'Edit Subscription' : 'Add New Subscription'}</h2>
                         <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Connection Profile:</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">Connection Profile:</label>
                             <select
                                 value={subProfileName}
                                 onChange={(e) => setSubProfileName(e.target.value)}
-                                className="w-full p-2 border border-gray-300 rounded bg-gray-100 text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                className="w-full p-2 border border-gray-300 dark:border-dark-border rounded bg-gray-100 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                                 // The disabled prop was removed here to allow selecting disconnected profiles
                             >
                                 <option value="">Select a profile</option>
@@ -921,21 +921,21 @@ const Subscribe = () => {
                             </select>
                         </div>
                         <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Topic *</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">Topic *</label>
                             <input
                                 type="text"
                                 value={subTopic}
                                 onChange={(e) => setSubTopic(e.target.value)}
                                 placeholder="e.g., sensor/data"
-                                className="w-full p-2 border border-gray-300 rounded bg-gray-100 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                className="w-full p-2 border border-gray-300 dark:border-dark-border rounded bg-gray-100 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary placeholder-gray-500 dark:placeholder-dark-text-muted focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                             />
                         </div>
                         <div className="mb-6">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">QoS:</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">QoS:</label>
                             <select
                                 value={subQos}
                                 onChange={(e) => setSubQos(e.target.value)}
-                                className="w-full p-2 border border-gray-300 rounded bg-gray-100 text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                className="w-full p-2 border border-gray-300 dark:border-dark-border rounded bg-gray-100 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                             >
                                 <option value="0">0</option>
                                 <option value="1">1</option>
@@ -945,13 +945,13 @@ const Subscribe = () => {
                         <div className="flex justify-end gap-3">
                             <button
                                 onClick={() => setShowAddEditModal(false)}
-                                className="px-4 py-2 text-gray-600 hover:text-gray-800 rounded-md transition focus:outline-none focus:ring-2 focus:ring-gray-400"
+                                className="px-4 py-2 text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text-primary rounded-md transition focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-dark-border"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSubmitSubscription}
-                                className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                className="px-4 py-2 bg-purple-600 dark:bg-dark-accent-purple text-white rounded-md hover:bg-purple-700 dark:hover:bg-purple-600 transition focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                                 disabled={isSubscribing}
                             >
                                 {isSubscribing ? 'Processing...' : (isEditMode ? 'Update Subscription' : 'Add Subscription')}
@@ -963,10 +963,10 @@ const Subscribe = () => {
 
             {/* Clear Messages Confirmation Modal */}
             {showClearMessagesConfirmModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4 z-50">
-                    <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm border border-purple-200">
-                        <h2 className="text-2xl font-bold text-purple-700 mb-4">Confirm Clear Messages</h2>
-                        <p className="text-gray-800 mb-6">
+                <div className="fixed inset-0 bg-black bg-opacity-60 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
+                    <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl p-6 w-full max-w-sm border border-purple-200 dark:border-dark-border">
+                        <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4">Confirm Clear Messages</h2>
+                        <p className="text-gray-800 dark:text-dark-text-primary mb-6">
                             Are you sure you want to clear {clearScope === 'current' && selectedSubscription
                                 ? `messages for topic "<strong>${selectedSubscription.topic}</strong>" on profile "<strong>${selectedSubscription.profileName}</strong>"`
                                 : "all messages"
@@ -975,13 +975,13 @@ const Subscribe = () => {
                         <div className="flex justify-end gap-3">
                             <button
                                 onClick={() => setShowClearMessagesConfirmModal(false)}
-                                className="px-4 py-2 text-gray-600 hover:text-gray-800 rounded-md transition focus:outline-none focus:ring-2 focus:ring-gray-400"
+                                className="px-4 py-2 text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text-primary rounded-md transition focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-dark-border"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmClearMessages}
-                                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition focus:outline-none focus:ring-2 focus:ring-red-500"
+                                className="px-4 py-2 bg-red-600 dark:bg-dark-accent-red text-white rounded-md hover:bg-red-700 dark:hover:bg-red-600 transition focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-dark-accent-red"
                             >
                                 Clear
                             </button>
@@ -992,23 +992,23 @@ const Subscribe = () => {
 
             {/* Delete Subscription Confirmation Modal */}
             {showDeleteConfirmModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4 z-50">
-                    <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm border border-purple-200">
-                        <h2 className="text-2xl font-bold text-purple-700 mb-4">Confirm Delete Subscription</h2>
-                        <p className="text-gray-800 mb-6">
+                <div className="fixed inset-0 bg-black bg-opacity-60 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
+                    <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl p-6 w-full max-w-sm border border-purple-200 dark:border-dark-border">
+                        <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4">Confirm Delete Subscription</h2>
+                        <p className="text-gray-800 dark:text-dark-text-primary mb-6">
                             Are you sure you want to delete the subscription for topic "<strong>{subscriptionToDelete?.topic}</strong>" on profile "<strong>{subscriptionToDelete?.profileName}</strong>"?
                             This will also unsubscribe from the broker if currently active and clear all associated messages. This action cannot be undone.
                         </p>
                         <div className="flex justify-end gap-3">
                             <button
                                 onClick={() => setShowDeleteConfirmModal(false)}
-                                className="px-4 py-2 text-gray-600 hover:text-gray-800 rounded-md transition focus:outline-none focus:ring-2 focus:ring-gray-400"
+                                className="px-4 py-2 text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text-primary rounded-md transition focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-dark-border"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmDeleteSubscription}
-                                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition focus:outline-none focus:ring-2 focus:ring-red-500"
+                                className="px-4 py-2 bg-red-600 dark:bg-dark-accent-red text-white rounded-md hover:bg-red-700 dark:hover:bg-red-600 transition focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-dark-accent-red"
                             >
                                 Delete
                             </button>

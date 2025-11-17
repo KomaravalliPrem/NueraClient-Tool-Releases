@@ -30,11 +30,11 @@ export default function Sidebar() {
   ];
 
   return (
-    <div className="w-60 min-h-screen fixed top-0 left-0 bg-gradient-to-b from-[#4A154B] to-[#2E0A30] text-white flex flex-col justify-between">
+    <div className="w-60 min-h-screen fixed top-0 left-0 bg-gradient-to-b from-[#4A154B] to-[#2E0A30] dark:from-slate-900 dark:to-slate-950 text-white flex flex-col justify-between transition-colors duration-300">
       <div>
-        <div className="p-4 border-b border-slack-hover">
+        <div className="p-4 border-b border-slack-hover dark:border-dark-border">
           <h1 className="text-lg font-bold">MQTT View</h1>
-          <p className="text-xs text-slack-accent">MQTT Desktop Client</p>
+          <p className="text-xs text-slack-accent dark:text-dark-accent-purple">MQTT Desktop Client</p>
         </div>
         <nav className="flex flex-col p-4 gap-2">
           {navItems.map(({ path, icon, label }) => {
@@ -45,8 +45,8 @@ export default function Sidebar() {
                 to={path}
                 className={`flex items-center gap-3 px-3 py-2 rounded transition-all duration-150 ease-in-out ${
                   isActive
-                    ? "bg-purple-800/40 border-l-4 border-yellow-400"
-                    : "hover:bg-slack-hover"
+                    ? "bg-purple-800/40 dark:bg-purple-900/60 border-l-4 border-yellow-400 dark:border-purple-400"
+                    : "hover:bg-slack-hover dark:hover:bg-slate-800"
                 }`}
               >
                 {icon}
@@ -57,13 +57,13 @@ export default function Sidebar() {
         </nav>
       </div>
 
-      <div className="p-4 border-t border-slack-hover">
+      <div className="p-4 border-t border-slack-hover dark:border-dark-border">
         <Link
           to="/about"
           className={`flex items-center gap-3 px-3 py-2 rounded transition-all duration-150 ease-in-out ${
             pathname === "/about"
-              ? "bg-purple-800/40 border-l-4 border-yellow-400"
-              : "hover:bg-slack-hover"
+              ? "bg-purple-800/40 dark:bg-purple-900/60 border-l-4 border-yellow-400 dark:border-purple-400"
+              : "hover:bg-slack-hover dark:hover:bg-slate-800"
           }`}
         >
           <Info size={20} />
