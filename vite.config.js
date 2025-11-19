@@ -22,6 +22,14 @@ export default defineConfig({
   },
   define: {
     'process.env': {},
+    'process.platform': JSON.stringify(process.platform),
+    'process.version': JSON.stringify(process.version),
+    'process': JSON.stringify({ 
+        env: {}, 
+        platform: process.platform, 
+        version: process.version,
+        type: 'renderer'
+    }),
     global: 'globalThis',
   },
 });
