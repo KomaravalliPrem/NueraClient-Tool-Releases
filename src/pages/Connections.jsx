@@ -42,7 +42,7 @@ const NumberInput = ({ name, value, onChange, label, min = "0", placeholder = ""
         name={name}
         value={displayValue}
         onChange={onChange}
-        className="input w-full"
+        className="input w-full dark:bg-slate-700 dark:text-white"
         min={min}
         placeholder={placeholder}
       />
@@ -61,7 +61,7 @@ const TextInput = ({ name, value, onChange, label, type = "text", placeholder = 
       name={name}
       value={value}
       onChange={onChange}
-      className="input w-full"
+      className="input w-full dark:bg-slate-700 dark:text-white"
       placeholder={placeholder}
     />
   </div>
@@ -436,7 +436,7 @@ const Connections = () => {
 
 
   return (
-    <div className="space-y-8 p-4 bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-slate-900 min-h-screen transition-colors duration-300">
+    <div className="connections-page space-y-8 p-4 bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-100 dark:from-dark-bg-primary dark:via-slate-900 dark:to-slate-800 min-h-screen transition-all duration-300">
       <div className="flex justify-between items-center">
         {/* Fallback if BackButton is not used */}
         {!window.api || !window.api.getConnections ? (
@@ -476,7 +476,7 @@ const Connections = () => {
 
       {/* The form tag needs to wrap the entire content for handleSubmit to work as expected */}
       <form id="connection-form" onSubmit={handleSubmit} className="space-y-8">
-        <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-xl dark:shadow-dark-xl border border-gray-100 dark:border-dark-border p-6 space-y-8 transition-colors duration-300">
+        <div className="bg-white/80 dark:bg-dark-bg-secondary/80 backdrop-blur-md rounded-xl shadow-xl dark:shadow-dark-xl border border-gray-200/50 dark:border-dark-border/50 p-6 space-y-8 transition-all duration-300 hover:shadow-2xl dark:hover:shadow-dark-2xl">
           <h1 className="text-2xl font-bold text-slate-800 dark:text-dark-text-primary">
             {t('mqttConfiguration')}
           </h1>
@@ -502,7 +502,7 @@ const Connections = () => {
                     name="clientId"
                     value={form.clientId}
                     onChange={handleChange}
-                    className="input flex-1"
+                    className="input flex-1 dark:bg-slate-700 dark:text-white"
                     placeholder="Auto-generated if empty"
                   />
                   <button
@@ -557,7 +557,7 @@ const Connections = () => {
                     name="certificateType"
                     value={form.certificateType}
                     onChange={handleChange}
-                    className="input"
+                    className="input dark:bg-slate-700 dark:text-white"
                   >
                     <option value="None">None</option>
                     <option value="CA">CA signed</option>
@@ -674,7 +674,7 @@ const Connections = () => {
                   name="mqttVersion"
                   value={form.mqttVersion}
                   onChange={handleChange}
-                  className="input w-full"
+                  className="input w-full dark:bg-slate-700 dark:text-white"
                 >
                   <option value="5.0">{t('mqtt50')}</option>
                   <option value="3.1.1">{t('mqtt311')}</option>
@@ -767,7 +767,7 @@ const Connections = () => {
                     value={prop.key}
                     onChange={(e) => handleUserPropertyChange(e, i)}
                     placeholder={t('key')}
-                    className="input"
+                    className="input dark:bg-slate-700 dark:text-white"
                   />
                   <input
                     type="text"
@@ -775,7 +775,7 @@ const Connections = () => {
                     value={prop.value}
                     onChange={(e) => handleUserPropertyChange(e, i)}
                     placeholder={t('value')}
-                    className="input"
+                    className="input dark:bg-slate-700 dark:text-white"
                   />
                   {form.userProperties.length > 1 && (
                     <button
@@ -821,7 +821,7 @@ const Connections = () => {
                   name="willQoS"
                   value={form.willQoS}
                   onChange={handleChange}
-                  className="input"
+                  className="input dark:bg-slate-700 dark:text-white"
                 >
                   <option value={0}>{t('qos0')}</option>
                   <option value={1}>{t('qos1')}</option>

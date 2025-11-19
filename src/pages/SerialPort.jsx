@@ -585,7 +585,7 @@ const Iot_devices = () => {
           <FormGroup style={{ flex: '1.5', minWidth: '200px' }}>
             <Label htmlFor="port-select">{t('port')}:</Label>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <IconButton onClick={fetchPorts} disabled={isPortOpen || !isApiReady} title="Refresh Ports">
+              <IconButton onClick={fetchPorts} disabled={isPortOpen || !isApiReady} title={t('refreshPorts')}>
                 <RefreshCcw size={20} />
               </IconButton>
               <Select
@@ -647,7 +647,9 @@ const Iot_devices = () => {
               onChange={(e) => setParity(e.target.value)}
               disabled={isPortOpen || !isApiReady}
             >
-              {['none', 'even', 'odd', 'mark', 'space'].map(p => <option key={p} value={p}>{p}</option>)}
+              {['none', 'even', 'odd', 'mark', 'space'].map(p => (
+                <option key={p} value={p}>{t(`parity_${p}`) || p}</option>
+              ))}
             </Select>
           </FormGroup>
         </FormRow>
@@ -723,7 +725,7 @@ const Iot_devices = () => {
                   {savedSubscriptions.length > 0 ? (
                     savedSubscriptions.map((sub, index) => (
                       <option key={`${sub.profileName}-${sub.topic}-${index}`} value={sub.topic}>
-                        {sub.topic} (Profile: {sub.profileName})
+                        {sub.topic} ({t('profile')}: {sub.profileName})
                       </option>
                     ))
                   ) : (

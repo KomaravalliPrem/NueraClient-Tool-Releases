@@ -767,7 +767,7 @@ const Subscribe = () => {
 
                     <div className="flex-grow overflow-y-auto space-y-3 pr-2 custom-scrollbar">
                         {savedSubscriptions.length === 0 ? ( // Iterate over savedSubscriptions
-                            <p className="text-gray-500 dark:text-dark-text-muted text-center mt-4">No configured subscriptions. Add one to get started!</p>
+                            <p className="text-gray-500 dark:text-dark-text-muted text-center mt-4">{t('noConfiguredSubscriptions')}</p>
                         ) : (
                             savedSubscriptions.map((sub, index) => { // Iterate over savedSubscriptions
                                 const isCurrentlySubscribed = activeSubscriptions.some( // Check against activeSubscriptions
@@ -791,7 +791,7 @@ const Subscribe = () => {
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); handleEditSubscriptionClick(sub); }}
                                                 className="p-1 rounded-full text-purple-500 hover:bg-purple-100 transition focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                                title="Edit Subscription"
+                                                title={t('editSubscription')}
                                             >
                                                 <Pencil size={16} />
                                             </button>
@@ -802,15 +802,15 @@ const Subscribe = () => {
                                                     handleToggleSubscribe(sub.profileName, sub.topic, sub.qos, sub.options);
                                                 }}
                                                 className={`px-3 py-1 rounded-full text-sm font-medium ${isCurrentlySubscribed ? 'bg-red-600 text-white' : 'bg-green-600 text-white'} hover:opacity-80 transition focus:outline-none focus:ring-2 ${isCurrentlySubscribed ? 'focus:ring-red-500' : 'focus:ring-green-500'}`}
-                                                title={isCurrentlySubscribed ? "Unsubscribe from Broker" : "Subscribe to Broker"}
+                                                title={isCurrentlySubscribed ? t('unsubscribeFromBroker') : t('subscribeToBroker')}
                                             >
-                                                {isCurrentlySubscribed ? 'Unsubscribe' : 'Subscribe'}
+                                                {isCurrentlySubscribed ? t('unsubscribe') : t('subscribe')}
                                             </button>
                                             {/* Dedicated Delete Configuration Button */}
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); handleDeleteSubscriptionConfigurationClick(sub); }}
                                                 className="p-1 rounded-full text-gray-500 hover:bg-gray-200 transition focus:outline-none focus:ring-2 focus:ring-gray-400"
-                                                title="Delete Subscription Configuration (and unsubscribe if active)"
+                                                title={t('delete')}
                                             >
                                                 <Trash size={16} />
                                             </button>
@@ -864,14 +864,14 @@ const Subscribe = () => {
                         <button
                             onClick={handleDownloadMessages}
                             className="p-2 rounded-full text-purple-600 hover:bg-purple-100 transition focus:outline-none focus:ring-2 focus:ring-purple-500"
-                            title="Download Messages"
+                            title={t('downloadMessages')}
                         >
                             <Download size={20} />
                         </button>
                         <button
                             onClick={() => handleClearMessages(selectedSubscription ? 'current' : 'all')}
                             className="p-2 rounded-full text-red-600 hover:bg-red-100 transition focus:outline-none focus:ring-2 focus:ring-red-500"
-                            title={selectedSubscription ? `Clear Messages for ${selectedSubscription.topic}` : "Clear All Messages"}
+                            title={t('clearMessages')}
                         >
                             <Trash size={20} />
                         </button>
@@ -880,7 +880,7 @@ const Subscribe = () => {
                     {/* Message Display Area */}
                     <div className="flex-grow overflow-y-auto border border-purple-200 dark:border-dark-border rounded-lg p-4 bg-gray-50 dark:bg-dark-bg-tertiary/30 space-y-4 custom-scrollbar">
                         {filteredMessages().length === 0 ? (
-                            <p className="text-gray-500 dark:text-dark-text-muted text-center mt-4">No messages yet to display. Subscribe to a topic and watch them appear!</p>
+                            <p className="text-gray-500 dark:text-dark-text-muted text-center mt-4">{t('noMessagesYet')}</p>
                         ) : (
                             filteredMessages().map((msg, index) => (
                                 <div key={index} className="bg-white dark:bg-dark-bg-secondary p-3 rounded-lg shadow-md border border-gray-200 dark:border-dark-border">
@@ -903,35 +903,35 @@ const Subscribe = () => {
             {showAddEditModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-60 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
                     <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl p-6 w-full max-w-md border border-purple-200 dark:border-dark-border">
-                        <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4">{isEditMode ? 'Edit Subscription' : 'Add New Subscription'}</h2>
+                        <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4">{isEditMode ? t('editSubscription') : t('addNewSubscription')}</h2>
                         <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">Connection Profile:</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('connectionProfileLabel')}</label>
                             <select
                                 value={subProfileName}
                                 onChange={(e) => setSubProfileName(e.target.value)}
                                 className="w-full p-2 border border-gray-300 dark:border-dark-border rounded bg-gray-100 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                                 // The disabled prop was removed here to allow selecting disconnected profiles
                             >
-                                <option value="">Select a profile</option>
+                                <option value="">{t('selectProfile')}</option>
                                 {connections.map((conn) => (
                                     <option key={conn.name} value={conn.name}>
-                                        {conn.name} {connectedClients.has(conn.name) ? '(Connected)' : '(Disconnected)'}
+                                        {conn.name} {connectedClients.has(conn.name) ? `(${t('connected')})` : `(${t('disconnected')})`}
                                     </option>
                                 ))}
                             </select>
                         </div>
                         <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">Topic *</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('topicLabel')}</label>
                             <input
                                 type="text"
                                 value={subTopic}
                                 onChange={(e) => setSubTopic(e.target.value)}
-                                placeholder="e.g., sensor/data"
+                                placeholder={t('topicPlaceholder')}
                                 className="w-full p-2 border border-gray-300 dark:border-dark-border rounded bg-gray-100 dark:bg-dark-bg-tertiary text-gray-800 dark:text-dark-text-primary placeholder-gray-500 dark:placeholder-dark-text-muted focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                             />
                         </div>
                         <div className="mb-6">
-                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">QoS:</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-1">{t('qosLabel')}</label>
                             <select
                                 value={subQos}
                                 onChange={(e) => setSubQos(e.target.value)}
@@ -947,14 +947,14 @@ const Subscribe = () => {
                                 onClick={() => setShowAddEditModal(false)}
                                 className="px-4 py-2 text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text-primary rounded-md transition focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-dark-border"
                             >
-                                Cancel
+                                {t('cancel')}
                             </button>
                             <button
                                 onClick={handleSubmitSubscription}
                                 className="px-4 py-2 bg-purple-600 dark:bg-dark-accent-purple text-white rounded-md hover:bg-purple-700 dark:hover:bg-purple-600 transition focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                                 disabled={isSubscribing}
                             >
-                                {isSubscribing ? 'Processing...' : (isEditMode ? 'Update Subscription' : 'Add Subscription')}
+                                {isSubscribing ? t('processing') : (isEditMode ? t('updateSubscription') : t('addSubscription'))}
                             </button>
                         </div>
                     </div>
@@ -965,25 +965,25 @@ const Subscribe = () => {
             {showClearMessagesConfirmModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-60 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
                     <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl p-6 w-full max-w-sm border border-purple-200 dark:border-dark-border">
-                        <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4">Confirm Clear Messages</h2>
+                        <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4">{t('confirmClearMessages')}</h2>
                         <p className="text-gray-800 dark:text-dark-text-primary mb-6">
-                            Are you sure you want to clear {clearScope === 'current' && selectedSubscription
-                                ? `messages for topic "<strong>${selectedSubscription.topic}</strong>" on profile "<strong>${selectedSubscription.profileName}</strong>"`
-                                : "all messages"
-                            }? This action cannot be undone.
+                            {clearScope === 'current' && selectedSubscription
+                                ? t('confirmClearMessagesBodyCurrent', { topic: selectedSubscription.topic, profile: selectedSubscription.profileName })
+                                : t('confirmClearMessagesBodyAll')
+                            }
                         </p>
                         <div className="flex justify-end gap-3">
                             <button
                                 onClick={() => setShowClearMessagesConfirmModal(false)}
                                 className="px-4 py-2 text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text-primary rounded-md transition focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-dark-border"
                             >
-                                Cancel
+                                {t('cancel')}
                             </button>
                             <button
                                 onClick={handleConfirmClearMessages}
                                 className="px-4 py-2 bg-red-600 dark:bg-dark-accent-red text-white rounded-md hover:bg-red-700 dark:hover:bg-red-600 transition focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-dark-accent-red"
                             >
-                                Clear
+                                {t('clear')}
                             </button>
                         </div>
                     </div>
@@ -994,23 +994,22 @@ const Subscribe = () => {
             {showDeleteConfirmModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-60 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
                     <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl p-6 w-full max-w-sm border border-purple-200 dark:border-dark-border">
-                        <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4">Confirm Delete Subscription</h2>
+                        <h2 className="text-2xl font-bold text-purple-700 dark:text-dark-accent-purple mb-4">{t('confirmDeleteSubscription')}</h2>
                         <p className="text-gray-800 dark:text-dark-text-primary mb-6">
-                            Are you sure you want to delete the subscription for topic "<strong>{subscriptionToDelete?.topic}</strong>" on profile "<strong>{subscriptionToDelete?.profileName}</strong>"?
-                            This will also unsubscribe from the broker if currently active and clear all associated messages. This action cannot be undone.
+                            {t('confirmDeleteSubscriptionBody', { topic: subscriptionToDelete?.topic, profile: subscriptionToDelete?.profileName })}
                         </p>
                         <div className="flex justify-end gap-3">
                             <button
                                 onClick={() => setShowDeleteConfirmModal(false)}
                                 className="px-4 py-2 text-gray-600 dark:text-dark-text-secondary hover:text-gray-800 dark:hover:text-dark-text-primary rounded-md transition focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-dark-border"
                             >
-                                Cancel
+                                {t('cancel')}
                             </button>
                             <button
                                 onClick={handleConfirmDeleteSubscription}
                                 className="px-4 py-2 bg-red-600 dark:bg-dark-accent-red text-white rounded-md hover:bg-red-700 dark:hover:bg-red-600 transition focus:outline-none focus:ring-2 focus:ring-red-500 dark:focus:ring-dark-accent-red"
                             >
-                                Delete
+                                {t('delete')}
                             </button>
                         </div>
                     </div>

@@ -277,6 +277,8 @@ try {
         },
         getUserSettings: () => ipcRenderer.invoke('get-user-settings'),
         saveUserSettings: (settings) => ipcRenderer.invoke('save-user-settings', settings),
+        // Unified user-settings save (adapter to the shared handler)
+        saveSettingsUser: (settings) => ipcRenderer.invoke('save-settings-user', settings),
         getAppVersion: () => ipcRenderer.invoke('get-app-version'),
         getSettings: () => ipcRenderer.invoke('settings:get'),
         saveSettings: (settings) => ipcRenderer.invoke('settings:save', settings),

@@ -16,12 +16,14 @@
 
 /* Select options */
 .dark select option {
-  @apply bg-dark-bg-tertiary text-dark-text-primary;
+  background-color: #334155;
+  color: #f1f5f9;
 }
 
 /* Datalist options */
 .dark datalist option {
-  @apply bg-dark-bg-tertiary text-dark-text-primary;
+  background-color: #334155;
+  color: #f1f5f9;
 }
 
 /* Force select styling with higher specificity */
@@ -53,7 +55,7 @@
 /* Placeholder text */
 .dark input::placeholder,
 .dark textarea::placeholder {
-  @apply text-slate-500;
+  color: #64748b;
 }
 
 /* Disabled/readonly inputs */
@@ -61,29 +63,23 @@
 .dark input[readonly],
 .dark textarea:disabled,
 .dark textarea[readonly] {
-  @apply bg-slate-700 text-slate-400 cursor-not-allowed;
+  background-color: #334155;
+  color: #94a3b8;
+  cursor: not-allowed;
 }
 
 /* Override any inline bg-white classes on inputs */
 .dark input.bg-white,
 .dark textarea.bg-white,
-.dark select.bg-white {
-  @apply bg-dark-bg-tertiary !important;
-  @apply text-dark-text-primary !important;
-}
-
+.dark select.bg-white,
 .dark input.bg-gray-50,
 .dark textarea.bg-gray-50,
-.dark select.bg-gray-50 {
-  @apply bg-dark-bg-tertiary !important;
-  @apply text-dark-text-primary !important;
-}
-
+.dark select.bg-gray-50,
 .dark input.bg-gray-100,
 .dark textarea.bg-gray-100,
 .dark select.bg-gray-100 {
-  @apply bg-dark-bg-tertiary !important;
-  @apply text-dark-text-primary !important;
+  background-color: #334155 !important;
+  color: #f1f5f9 !important;
 }
 
 /* Force dark theme on all input types with higher specificity */
@@ -102,23 +98,27 @@
 
 /* Checkboxes */
 .dark input[type="checkbox"] {
-  @apply bg-dark-bg-tertiary border-dark-border;
+  background-color: #334155;
+  border-color: #334155;
 }
 
 .dark input[type="checkbox"]:checked {
-  @apply bg-dark-accent-purple border-dark-accent-purple;
+  background-color: #8b5cf6;
+  border-color: #8b5cf6;
 }
 
 /* Cards and Sections */
 .dark section,
 .dark .card {
-  @apply bg-dark-bg-secondary border-dark-border shadow-dark-md;
+  background-color: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
 }
 
 /* Labels */
 .dark label,
 .dark .text-gray-700 {
-  @apply text-dark-text-secondary;
+  color: #cbd5e1;
 }
 
 /* Headings */
@@ -128,72 +128,159 @@
 .dark h4,
 .dark h5,
 .dark h6 {
-  @apply text-dark-text-primary;
+  color: #f1f5f9;
 }
 
 /* Paragraphs */
 .dark p {
-  @apply text-dark-text-secondary;
+  color: #cbd5e1;
 }
 
 /* Buttons - Primary */
 .dark button.btn-primary,
 .dark .btn-primary {
-  @apply bg-dark-accent-purple hover:bg-purple-600;
+  background-color: #8b5cf6;
+}
+
+.dark button.btn-primary:hover,
+.dark .btn-primary:hover {
+  background-color: #7c3aed;
 }
 
 /* Buttons - Danger */
 .dark button.btn-danger,
 .dark .btn-danger {
-  @apply bg-dark-accent-red hover:bg-red-600;
+  background-color: #ef4444;
+}
+
+.dark button.btn-danger:hover,
+.dark .btn-danger:hover {
+  background-color: #dc2626;
 }
 
 /* Tables */
 .dark table {
-  @apply bg-dark-bg-secondary;
+  background-color: #1e293b;
 }
 
 .dark thead {
-  @apply bg-dark-bg-tertiary text-dark-text-secondary;
+  background-color: #334155;
+  color: #cbd5e1;
 }
 
 .dark tbody tr {
-  @apply border-dark-border;
+  border-color: #334155;
 }
 
 .dark tbody tr:hover {
-  @apply bg-slate-700;
+  background-color: #334155;
 }
 
 /* Modals */
 .dark .modal {
-  @apply bg-dark-bg-secondary border-dark-border;
+  background-color: #1e293b;
+  border-color: #334155;
 }
 
 /* Tooltips */
 .dark .tooltip {
-  @apply bg-dark-bg-tertiary text-dark-text-primary border-dark-border;
+  background-color: #334155;
+  color: #f1f5f9;
+  border-color: #334155;
 }
 
 /* Code blocks */
 .dark pre,
 .dark code {
-  @apply bg-dark-bg-tertiary text-dark-text-primary;
+  background-color: #334155;
+  color: #f1f5f9;
 }
 
 /* Alerts */
 .dark .alert-info {
-  @apply bg-blue-900/30 border-blue-700 text-blue-300;
+  background-color: rgba(30, 58, 138, 0.3);
+  border-color: #1d4ed8;
+  color: #93c5fd;
 }
 
 .dark .alert-success {
-  @apply bg-green-900/30 border-green-700 text-green-300;
+  background-color: rgba(20, 83, 45, 0.3);
+  border-color: #15803d;
+  color: #86efac;
 }
 
 .dark .alert-warning {
-  @apply bg-yellow-900/30 border-yellow-700 text-yellow-300;
+  background-color: rgba(146, 64, 14, 0.3);
+  border-color: #d97706;
+  color: #fcd34d;
 }
 
 .dark .alert-error {
-  @apply bg-red-900/30 border-red-700 text-red-300;
+  background-color: rgba(153, 27, 27, 0.3);
+  border-color: #dc2626;
+  color: #fca5a5;
+}
+
+/* Toast Notifications with Glassmorphism */
+.Toastify__toast {
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+}
+
+.dark .Toastify__toast {
+  background: rgba(30, 41, 59, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3) !important;
+}
+
+.Toastify__toast--success {
+  background: rgba(34, 197, 94, 0.9) !important;
+}
+
+.dark .Toastify__toast--success {
+  background: rgba(21, 128, 61, 0.9) !important;
+  border-color: rgba(34, 197, 94, 0.3) !important;
+}
+
+.Toastify__toast--error {
+  background: rgba(239, 68, 68, 0.9) !important;
+}
+
+.dark .Toastify__toast--error {
+  background: rgba(153, 27, 27, 0.9) !important;
+  border-color: rgba(239, 68, 68, 0.3) !important;
+}
+
+.Toastify__toast--warning {
+  background: rgba(245, 158, 11, 0.9) !important;
+}
+
+.dark .Toastify__toast--warning {
+  background: rgba(146, 64, 14, 0.9) !important;
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+.Toastify__toast--info {
+  background: rgba(59, 130, 246, 0.9) !important;
+}
+
+.dark .Toastify__toast--info {
+  background: rgba(30, 64, 175, 0.9) !important;
+  border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+.Toastify__progress-bar {
+  background: linear-gradient(90deg, #6366f1, #8b5cf6) !important;
+}
+
+.Toastify__close-button {
+  color: inherit !important;
+  opacity: 0.7 !important;
+}
+
+.Toastify__close-button:hover {
+  opacity: 1 !important;
 }

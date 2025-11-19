@@ -378,8 +378,8 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="p-6 space-y-6 bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-dark-bg-secondary min-h-screen transition-colors duration-300">
-      <div className="bg-white dark:bg-dark-bg-secondary p-6 rounded-xl shadow-md dark:shadow-dark-md border border-transparent dark:border-dark-border flex justify-between items-center flex-wrap gap-4 transition-colors duration-300">
+    <div className="p-6 space-y-6 bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-100 dark:from-dark-bg-primary dark:via-slate-900 dark:to-slate-800 min-h-screen transition-all duration-300">
+      <div className="bg-white/80 dark:bg-dark-bg-secondary/80 p-6 rounded-xl shadow-xl dark:shadow-dark-xl border border-gray-200/50 dark:border-dark-border/50 flex justify-between items-center flex-wrap gap-4 backdrop-blur-md transition-all duration-300 hover:shadow-2xl dark:hover:shadow-dark-2xl">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-dark-text-primary mb-1">{t('savedProfiles')}</h1>
           <p className="text-sm text-slate-500 dark:text-dark-text-muted">
@@ -388,7 +388,7 @@ const Dashboard = () => {
         </div>
         <button
           onClick={() => navigate("/connections")}
-          className="flex items-center gap-2 bg-slack-primary dark:bg-dark-accent-purple text-white px-5 py-2 rounded-lg hover:bg-slack-hover dark:hover:bg-purple-600 shadow-md dark:shadow-dark-md hover:shadow-lg dark:hover:shadow-dark-lg transition-all duration-200"
+          className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-dark-accent-purple dark:to-purple-700 text-white px-5 py-2 rounded-lg hover:from-indigo-700 hover:to-purple-700 dark:hover:from-purple-600 dark:hover:to-purple-800 shadow-lg dark:shadow-dark-lg hover:shadow-xl dark:hover:shadow-dark-xl transition-all duration-300 backdrop-blur-sm"
         >
           <Plus size={18} /> {t('addNewProfile')}
         </button>
@@ -400,12 +400,12 @@ const Dashboard = () => {
           placeholder={t('searchProfiles')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="input w-full sm:w-1/2 border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary px-3 py-1.5 rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 dark:focus:ring-dark-accent-purple focus:border-transparent transition-colors duration-200"
+          className="input w-full sm:w-1/2 border border-gray-300/50 dark:border-dark-border/50 bg-white/80 dark:bg-dark-bg-tertiary/80 text-gray-900 dark:text-dark-text-primary px-3 py-1.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-400/50 dark:focus:ring-dark-accent-purple/50 focus:border-transparent transition-all duration-300 backdrop-blur-sm shadow-sm hover:shadow-md"
         />
         <select
           value={sortOrder}
           onChange={(e) => setSortOrder(e.target.value)}
-          className="px-3 py-1.5 border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 dark:focus:ring-dark-accent-purple transition-colors duration-200"
+          className="px-3 py-1.5 border border-gray-300/50 dark:border-dark-border/50 bg-white/80 dark:bg-dark-bg-tertiary/80 text-gray-900 dark:text-dark-text-primary rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-400/50 dark:focus:ring-dark-accent-purple/50 transition-all duration-300 backdrop-blur-sm shadow-sm hover:shadow-md"
         >
           <option value="created-desc">{t('sortByCreationNewest')}</option>
           <option value="created-asc">{t('sortByCreationOldest')}</option>
@@ -417,10 +417,10 @@ const Dashboard = () => {
       {sortedAndFilteredConnections.length === 0 ? (
         <p className="text-center text-gray-500 dark:text-dark-text-muted mt-8">{t('noMatchingConnections')}</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg shadow-md dark:shadow-dark-md border border-gray-200 dark:border-dark-border transition-colors duration-300">
-          <table className="min-w-full bg-white dark:bg-dark-bg-secondary">
+        <div className="overflow-x-auto rounded-lg shadow-xl dark:shadow-dark-xl border border-gray-200/50 dark:border-dark-border/50 backdrop-blur-md transition-all duration-300">
+          <table className="min-w-full bg-white/80 dark:bg-dark-bg-secondary/80 backdrop-blur-sm">
             <thead>
-              <tr className="bg-gray-100 dark:bg-dark-bg-tertiary text-left text-gray-600 dark:text-dark-text-secondary text-sm uppercase transition-colors duration-300">
+              <tr className="bg-gray-100/80 dark:bg-dark-bg-tertiary/80 text-left text-gray-600 dark:text-dark-text-secondary text-sm uppercase backdrop-blur-sm transition-all duration-300">
                 <th className="px-6 py-3 rounded-tl-lg">{t('name')}</th>
                 <th className="px-6 py-3">{t('host')}</th>
                 <th className="px-6 py-3">{t('port')}</th>
@@ -437,7 +437,7 @@ const Dashboard = () => {
                 return (
                   <tr
                     key={conn.id}
-                    className="border-t border-gray-200 dark:border-dark-border odd:bg-white dark:odd:bg-dark-bg-secondary even:bg-gray-50 dark:even:bg-dark-bg-tertiary hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-200"
+                    className="border-t border-gray-200/50 dark:border-dark-border/50 odd:bg-white/60 dark:odd:bg-dark-bg-secondary/60 even:bg-gray-50/60 dark:even:bg-dark-bg-tertiary/60 hover:bg-slate-50/80 dark:hover:bg-slate-700/60 backdrop-blur-sm transition-all duration-300"
                   >
                     <td className="px-6 py-4 font-medium text-slate-800 dark:text-dark-text-primary">
                       {conn.name || "Unnamed"}

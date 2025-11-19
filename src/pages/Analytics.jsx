@@ -50,7 +50,6 @@ const Analytics = () => {
                                     scriptToUse
                                 );
                                 
-                                // ⭐ FIX 1/3: Apply MAX_DATA_POINTS limit to initial data fetch
                                 if (!Array.isArray(fetchedData)) {
                                     console.error(`Analytics: API for plot ${plot.id} did not return an array.`, fetchedData);
                                     doToast.t.error('invalidPlotData', { plot: plot.name || plot.id });
@@ -93,74 +92,138 @@ const Analytics = () => {
             };
             fetchInitialData();
 
-            // Listen for real-time analytics data updates from main process
-            // Payload may be either: { key, data } (full dataset) OR { key, dataPoint } (single new point)
-            const cleanup = window.api.onMqttAnalyticsDataUpdated((payload) => {
-                const { key } = payload || {};
-                if (!key) return;
-
-                // If full dataset provided, replace (limited)
-                if (payload.data && Array.isArray(payload.data)) {
-                    const data = payload.data;
-                    console.log("Analytics: Received real-time full dataset update for key:", key, "data length:", data.length);
-                    setPlots(prevPlots => prevPlots.map(plot => {
-                        const plotKey = `${plot.profileName}_${plot.topic}`;
-                        if (plotKey === key) {
-                            const limitedData = data.slice(-MAX_DATA_POINTS);
-                            const updatedPlot = { ...plot, data: limitedData };
-                            if (limitedData.length > 0 && (!updatedPlot.dataKeys || updatedPlot.dataKeys.length === 0)) {
-                                if (typeof limitedData[0].data === 'object' && limitedData[0].data !== null) {
-                                    updatedPlot.dataKeys = Object.keys(limitedData[0].data);
-                                } else {
-                                    updatedPlot.dataKeys = ['value'];
-                                }
-                            } else if (limitedData.length === 0) {
-                                updatedPlot.dataKeys = [];
-                            }
-                            return updatedPlot;
-                        }
-                        return plot;
-                    }));
-                } else if (payload.dataPoint) {
-                    // Single-point update: append to existing plot data
-                    const point = payload.dataPoint;
-                    console.log("Analytics: Received real-time data point for key:", key, point);
-                    setPlots(prevPlots => prevPlots.map(plot => {
-                        const plotKey = `${plot.profileName}_${plot.topic}`;
-                        if (plotKey === key) {
-                            const existing = Array.isArray(plot.data) ? plot.data : [];
-                            const appended = [...existing, point].slice(-MAX_DATA_POINTS);
-                            const updatedPlot = { ...plot, data: appended };
-                            // If dataKeys missing, infer from point
-                            if ((!updatedPlot.dataKeys || updatedPlot.dataKeys.length === 0) && point && point.data) {
-                                if (typeof point.data === 'object' && point.data !== null) {
-                                    updatedPlot.dataKeys = Object.keys(point.data);
-                                } else {
-                                    updatedPlot.dataKeys = ['value'];
-                                }
-                            }
-                            return updatedPlot;
-                        }
-                        return plot;
-                    }));
-                }
-            });
-
-            return () => cleanup(); // Clean up listener on component unmount
+            return () => {}; // No cleanup needed here - listener is global
         } else {
             console.warn("Analytics: window.api NOT ready. Retrying...");
         }
     }, []);
 
+    // Separate effect for real-time data listener (persistent across tab switches)
+    useEffect(() => {
+        if (!window.api || !isApiReady) return;
+
+        // Listen for real-time analytics data updates from main process
+        const cleanup = window.api.onMqttAnalyticsDataUpdated((payload) => {
+            const { key } = payload || {};
+            if (!key) return;
+
+            console.log("Analytics: Received real-time update for key:", key, payload);
+            console.log("Analytics: Current plots:", plots.map(p => ({ id: p.id, name: p.name, profile: p.profileName, topic: p.topic, script: p.scriptName })));
+
+            // If full dataset provided, replace (limited)
+            if (payload.data && Array.isArray(payload.data)) {
+                const data = payload.data;
+                console.log("Analytics: Full dataset update for key:", key, "data length:", data.length);
+                setPlots(prevPlots => prevPlots.map(plot => {
+                    const plotKey = `${plot.profileName}_${plot.topic}_${plot.scriptName || 'raw'}`;
+                    const oldKey = `${plot.profileName}_${plot.topic}`;
+                    console.log("Analytics: Checking plot:", plot.name, "plotKey:", plotKey, "oldKey:", oldKey, "received:", key);
+                    if (plotKey === key || oldKey === key) {
+                        const limitedData = data.slice(-MAX_DATA_POINTS);
+                        const updatedPlot = { ...plot, data: limitedData };
+                        if (limitedData.length > 0 && (!updatedPlot.dataKeys || updatedPlot.dataKeys.length === 0)) {
+                            if (typeof limitedData[0].data === 'object' && limitedData[0].data !== null) {
+                                updatedPlot.dataKeys = Object.keys(limitedData[0].data);
+                            } else {
+                                updatedPlot.dataKeys = ['value'];
+                            }
+                        } else if (limitedData.length === 0) {
+                            updatedPlot.dataKeys = [];
+                        }
+                        return updatedPlot;
+                    }
+                    return plot;
+                }));
+            } else if (payload.dataPoint) {
+                // Single-point update: process with each plot's script
+                const rawPoint = payload.dataPoint;
+                console.log("Analytics: Raw data point for key:", key, rawPoint);
+                
+                setPlots(prevPlots => prevPlots.map(plot => {
+                    const oldKey = `${plot.profileName}_${plot.topic}`;
+                    
+                    // Only process if this plot matches the topic (ignore script in key matching for raw data)
+                    if (oldKey === key) {
+                        console.log("Analytics: Processing for plot:", plot.name, "with script:", plot.scriptName);
+                        
+                        // Process raw data with this plot's specific script
+                        const processDataWithScript = async () => {
+                            try {
+                                let processedData;
+                                if (plot.scriptName && window.api.runScriptInSandbox) {
+                                    // Find the script content
+                                    const scriptObj = availableScripts.find(s => s.name === plot.scriptName);
+                                    const scriptContent = scriptObj?.scriptContent;
+                                    
+                                    if (scriptContent && scriptContent.trim()) {
+                                        // Run the plot's specific script on the raw data
+                                        const result = await window.api.runScriptInSandbox(
+                                            scriptContent,
+                                            rawPoint.data,
+                                            'received',
+                                            0
+                                        );
+                                        processedData = result.success ? result.result : rawPoint.data;
+                                    } else {
+                                        console.warn("Analytics: Script content not found for", plot.scriptName);
+                                        processedData = rawPoint.data;
+                                    }
+                                } else {
+                                    // No script, use raw data
+                                    processedData = rawPoint.data;
+                                }
+                                
+                                const processedPoint = {
+                                    ...rawPoint,
+                                    data: processedData
+                                };
+                                
+                                // Update this specific plot
+                                setPlots(currentPlots => currentPlots.map(p => {
+                                    if (p.id === plot.id) {
+                                        const existing = Array.isArray(p.data) ? p.data : [];
+                                        const appended = [...existing, processedPoint].slice(-MAX_DATA_POINTS);
+                                        const updatedPlot = { ...p, data: appended };
+                                        
+                                        // Update dataKeys based on processed data
+                                        if (processedData && typeof processedData === 'object' && processedData !== null) {
+                                            updatedPlot.dataKeys = Object.keys(processedData);
+                                        } else {
+                                            updatedPlot.dataKeys = ['value'];
+                                        }
+                                        
+                                        console.log("Analytics: Updated plot", plot.name, "with keys:", updatedPlot.dataKeys);
+                                        return updatedPlot;
+                                    }
+                                    return p;
+                                }));
+                            } catch (error) {
+                                console.error("Analytics: Script processing failed for plot", plot.name, error);
+                            }
+                        };
+                        
+                        processDataWithScript();
+                    }
+                    return plot;
+                }));
+            }
+        });
+
+        return () => {
+            console.log("Analytics: Cleaning up real-time listener");
+            cleanup();
+        };
+    }, [isApiReady]);
+
     // Effect to persist plots whenever the 'plots' state changes
     useEffect(() => {
-        if (isApiReady && window.api) {
+        if (isApiReady && window.api && plots.length > 0) {
             const savePlots = async () => {
                 try {
                     // Only save essential plot configuration, not the large 'data' array
                     const plotsToSave = plots.map(({ data, dataKeys, ...rest }) => rest);
                     await window.api.saveAnalyticsPlots(plotsToSave);
-                    console.log("Analytics: Plot configurations saved.");
+                    console.log("Analytics: Plot configurations saved:", plotsToSave.length, "plots");
                 } catch (error) {
                     console.error("Analytics: Failed to save analytics plot configurations:", error);
                 }
@@ -168,7 +231,7 @@ const Analytics = () => {
             // Debounce saving to avoid too many writes on rapid changes
             const handler = setTimeout(() => {
                 savePlots();
-            }, 500); // Save after 500ms of no changes
+            }, 1000); // Save after 1 second of no changes
             return () => clearTimeout(handler);
         }
     }, [plots, isApiReady]); 
@@ -230,8 +293,7 @@ const Analytics = () => {
                                     scriptToUse
                                 );
                                 
-                                // ⭐ FIX 3/3: Apply MAX_DATA_POINTS limit to config change data fetch
-                                const limitedData = fetchedData.slice(-MAX_DATA_POINTS); 
+                                const limitedData = Array.isArray(fetchedData) ? fetchedData.slice(-MAX_DATA_POINTS) : []; 
 
                                 // Update the state with the new data and keys
                                 setPlots(currentPlots => currentPlots.map(p => {

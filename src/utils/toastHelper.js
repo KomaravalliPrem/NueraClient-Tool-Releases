@@ -14,6 +14,20 @@
 
 import { toast } from 'react-toastify';
 
+// Keep a small in-memory map of recent toasts to avoid repetition.
+// Keyed by a stable key (type + '::' + message). Entries expire after `DEDUP_WINDOW_MS`.
+const recentToasts = new Map();
+const DEDUP_WINDOW_MS = 5000; // 5 seconds
+
+function cleanupRecentToasts() {
+  const now = Date.now();
+  for (const [k, ts] of recentToasts.entries()) {
+    if (now - ts > DEDUP_WINDOW_MS) recentToasts.delete(k);
+  }
+}
+
+setInterval(() => cleanupRecentToasts(), 3000);
+
 /**
  * Gets the current showNotifications setting from window.appSettings.
  * Defaults to true if not available (safe fallback for app startup).
@@ -67,22 +81,34 @@ const getTranslation = (key, params = {}) => {
 export const doToast = {
   success: (message) => {
     if (isNotificationsEnabled()) {
-      toast.success(message);
+      const key = `success::${String(message)}`;
+      if (toast.isActive(key) || recentToasts.has(key)) return;
+      recentToasts.set(key, Date.now());
+      toast.success(message, { toastId: key, pauseOnHover: true, pauseOnFocusLoss: true });
     }
   },
   error: (message) => {
     if (isNotificationsEnabled()) {
-      toast.error(message);
+      const key = `error::${String(message)}`;
+      if (toast.isActive(key) || recentToasts.has(key)) return;
+      recentToasts.set(key, Date.now());
+      toast.error(message, { toastId: key, pauseOnHover: true, pauseOnFocusLoss: true });
     }
   },
   info: (message) => {
     if (isNotificationsEnabled()) {
-      toast.info(message);
+      const key = `info::${String(message)}`;
+      if (toast.isActive(key) || recentToasts.has(key)) return;
+      recentToasts.set(key, Date.now());
+      toast.info(message, { toastId: key, pauseOnHover: true, pauseOnFocusLoss: true });
     }
   },
   warning: (message) => {
     if (isNotificationsEnabled()) {
-      toast.warning(message);
+      const key = `warning::${String(message)}`;
+      if (toast.isActive(key) || recentToasts.has(key)) return;
+      recentToasts.set(key, Date.now());
+      toast.warning(message, { toastId: key, pauseOnHover: true, pauseOnFocusLoss: true });
     }
   },
   
@@ -93,22 +119,38 @@ export const doToast = {
   t: {
     success: (key, params) => {
       if (isNotificationsEnabled()) {
-        toast.success(getTranslation(key, params));
+        const message = getTranslation(key, params);
+        const id = `success::${String(message)}`;
+        if (toast.isActive(id) || recentToasts.has(id)) return;
+        recentToasts.set(id, Date.now());
+        toast.success(message, { toastId: id, pauseOnHover: true, pauseOnFocusLoss: true });
       }
     },
     error: (key, params) => {
       if (isNotificationsEnabled()) {
-        toast.error(getTranslation(key, params));
+        const message = getTranslation(key, params);
+        const id = `error::${String(message)}`;
+        if (toast.isActive(id) || recentToasts.has(id)) return;
+        recentToasts.set(id, Date.now());
+        toast.error(message, { toastId: id, pauseOnHover: true, pauseOnFocusLoss: true });
       }
     },
     info: (key, params) => {
       if (isNotificationsEnabled()) {
-        toast.info(getTranslation(key, params));
+        const message = getTranslation(key, params);
+        const id = `info::${String(message)}`;
+        if (toast.isActive(id) || recentToasts.has(id)) return;
+        recentToasts.set(id, Date.now());
+        toast.info(message, { toastId: id, pauseOnHover: true, pauseOnFocusLoss: true });
       }
     },
     warning: (key, params) => {
       if (isNotificationsEnabled()) {
-        toast.warning(getTranslation(key, params));
+        const message = getTranslation(key, params);
+        const id = `warning::${String(message)}`;
+        if (toast.isActive(id) || recentToasts.has(id)) return;
+        recentToasts.set(id, Date.now());
+        toast.warning(message, { toastId: id, pauseOnHover: true, pauseOnFocusLoss: true });
       }
     }
   }

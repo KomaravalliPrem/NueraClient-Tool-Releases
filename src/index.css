@@ -1,12 +1,16 @@
 /* Import Inter font from Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* Import PrismJS theme */
+@import 'prismjs/themes/prism.css'; /* Use 'prism-tomorrow.css' for dark theme */
+/* Import Dark Theme Utilities */
+@import './darkTheme.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Import Dark Theme Utilities */
-@import './darkTheme.css';
+/* Dark theme utilities will be imported after base input rules so the
+  dark-theme selectors can override utility bg-* classes when needed. */
 
 /* Dark mode root styles */
 .dark {
@@ -35,9 +39,6 @@
 .dark ::-webkit-scrollbar-thumb:hover {
   @apply bg-gray-500;
 }
-
-/* Import PrismJS theme */
-@import 'prismjs/themes/prism.css'; /* Use 'prism-tomorrow.css' for dark theme */
 
 /* Custom Input Styling */
 .input {
@@ -121,4 +122,114 @@ button, a {
 
 .animate-fadeIn {
   animation: fadeIn 0.2s ease-out;
+}
+
+/* Connections page: ensure inputs use dark styles when dark mode is active */
+.dark .connections-page input,
+.dark .connections-page textarea,
+.dark .connections-page select,
+.dark .connections-page .input {
+  background-color: #334155 !important;
+  color: #f1f5f9 !important;
+  border-color: #475569 !important;
+}
+
+/* Note: Avoid selectors that include Tailwind utility class names (e.g. `.bg-white`) because
+   Tailwind's `@apply` expansion can create circular dependencies. The generic
+   `.connections-page input, .connections-page .input` rule above provides the
+   necessary dark overrides, so we do not target `.bg-*` utility selectors here. */
+
+/* Placeholder color for dark theme on Connections page */
+.dark .connections-page input::placeholder,
+.dark .connections-page textarea::placeholder {
+  color: #94a3b8 !important; /* slate-400-ish */
+  opacity: 1 !important;
+}
+
+/* Readonly inputs (file fields) keep cursor-not-allowed but dark background */
+.dark .connections-page input[readonly],
+.dark .connections-page input[disabled] {
+  background-color: #263244 !important;
+  color: #cbd5e1 !important;
+}
+
+/* Toast Glassmorphism Styling */
+.Toastify__toast {
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+}
+
+.dark .Toastify__toast {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Toast Success Colors */
+.Toastify__toast--success {
+  background: rgba(34, 197, 94, 0.1) !important;
+  border: 1px solid rgba(34, 197, 94, 0.2) !important;
+  color: #15803d !important;
+}
+
+.dark .Toastify__toast--success {
+  background: rgba(34, 197, 94, 0.15) !important;
+  border: 1px solid rgba(34, 197, 94, 0.3) !important;
+  color: #4ade80 !important;
+}
+
+/* Toast Error Colors */
+.Toastify__toast--error {
+  background: rgba(239, 68, 68, 0.1) !important;
+  border: 1px solid rgba(239, 68, 68, 0.2) !important;
+  color: #dc2626 !important;
+}
+
+.dark .Toastify__toast--error {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+  color: #f87171 !important;
+}
+
+/* Toast Warning Colors */
+.Toastify__toast--warning {
+  background: rgba(245, 158, 11, 0.1) !important;
+  border: 1px solid rgba(245, 158, 11, 0.2) !important;
+  color: #d97706 !important;
+}
+
+.dark .Toastify__toast--warning {
+  background: rgba(245, 158, 11, 0.15) !important;
+  border: 1px solid rgba(245, 158, 11, 0.3) !important;
+  color: #fbbf24 !important;
+}
+
+/* Toast Info Colors */
+.Toastify__toast--info {
+  /* Use the app's indigo → purple brand for informational toasts */
+  background: rgba(99, 102, 241, 0.08) !important; /* indigo-500, very light */
+  border: 1px solid rgba(99, 102, 241, 0.18) !important;
+  color: #5b21b6 !important; /* purple-700 for good contrast */
+}
+
+.dark .Toastify__toast--info {
+  background: rgba(124, 58, 237, 0.12) !important; /* purple-600 light */
+  border: 1px solid rgba(124, 58, 237, 0.22) !important;
+  color: #c4b5fd !important; /* light purple text in dark mode */
+}
+
+/* Toast Progress Bar */
+.Toastify__progress-bar {
+  /* Keep a smooth indigo → purple gradient consistent with the UI */
+  background: linear-gradient(90deg, #6366f1, #8b5cf6) !important;
+}
+
+/* Toast Close Button */
+.Toastify__close-button {
+  color: inherit !important;
+  opacity: 0.7 !important;
+}
+
+.Toastify__close-button:hover {
+  opacity: 1 !important;
 }

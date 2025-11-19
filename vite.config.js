@@ -11,9 +11,17 @@ export default defineConfig({
   build: {
     outDir: 'dist',
   },
+  server: {
+    port: 5173,
+    strictPort: true
+  },
   resolve: {
     alias: {
       '~electron': path.resolve(__dirname, './electron'),
     },
+  },
+  define: {
+    'process.env': {},
+    global: 'globalThis',
   },
 });

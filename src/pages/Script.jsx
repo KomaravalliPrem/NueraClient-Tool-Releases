@@ -82,49 +82,11 @@ const Script = () => {
     const [isApiReady, setIsApiReady] = useState(false);
 
     // States for the script editor
-    const [script, setScript] = useState(() => {
-        // Try to load last script data synchronously on initial render
-        if (window.api) {
-            try {
-                const lastData = window.api.getLastScriptData();
-                if (lastData && lastData.script) {
-                    return lastData.script;
-                }
-            } catch (e) {
-                console.warn('Failed to load last script:', e);
-            }
-        }
-        return DEFAULT_SCRIPT_CONTENT;
-    });
-    const [input, setInput] = useState(() => {
-        // Try to load last input data synchronously on initial render
-        if (window.api) {
-            try {
-                const lastData = window.api.getLastScriptData();
-                if (lastData && lastData.input) {
-                    return lastData.input;
-                }
-            } catch (e) {
-                console.warn('Failed to load last input:', e);
-            }
-        }
-        return DEFAULT_INPUT;
-    });
+    const [script, setScript] = useState(DEFAULT_SCRIPT_CONTENT);
+    const [input, setInput] = useState(DEFAULT_INPUT);
     const [output, setOutput] = useState("");
-    const [inputFormat, setInputFormat] = useState(() => {
-        // Try to load last format data synchronously on initial render
-        if (window.api) {
-            try {
-                const lastData = window.api.getLastScriptData();
-                if (lastData && lastData.inputFormat) {
-                    return lastData.inputFormat;
-                }
-            } catch (e) {
-                console.warn('Failed to load last format:', e);
-            }
-        }
-        return "JSON";
-    });
+    const [inputFormat, setInputFormat] = useState("JSON");
+    const [dataLoaded, setDataLoaded] = useState(false);
 
     // States for analytics scripts
     const [scriptName, setScriptName] = useState("");
@@ -152,11 +114,11 @@ const Script = () => {
 
     // Use effect to save when script, input, or format changes
     useEffect(() => {
-        if (isApiReady) {  // Only save if API is ready
+        if (isApiReady && dataLoaded) {  // Only save if API is ready and data is loaded
             console.log('Saving script data:', { script, input, inputFormat });
             saveScriptData();
         }
-    }, [script, input, inputFormat, saveScriptData, isApiReady]);
+    }, [script, input, inputFormat, saveScriptData, isApiReady, dataLoaded]);
 
     // Fetch initial data (connections, subscriptions, saved scripts)
     useEffect(() => {
@@ -172,21 +134,21 @@ const Script = () => {
                     const scripts = await window.api.getMqttScripts();
                     setSavedScripts(scripts);
 
-                    // Load last script data if not already loaded
+                    // Load last script data
                     const lastScriptData = await window.api.getLastScriptData();
                     console.log('Loaded last script data:', lastScriptData);
                     if (lastScriptData) {
-                        // Only update if the current values are the defaults
-                        if (script === DEFAULT_SCRIPT_CONTENT) {
-                            setScript(lastScriptData.script || DEFAULT_SCRIPT_CONTENT);
+                        if (lastScriptData.script) {
+                            setScript(lastScriptData.script);
                         }
-                        if (input === DEFAULT_INPUT) {
-                            setInput(lastScriptData.input || DEFAULT_INPUT);
+                        if (lastScriptData.input) {
+                            setInput(lastScriptData.input);
                         }
-                        if (inputFormat === "JSON") {
-                            setInputFormat(lastScriptData.inputFormat || "JSON");
+                        if (lastScriptData.inputFormat) {
+                            setInputFormat(lastScriptData.inputFormat);
                         }
                     }
+                    setDataLoaded(true);
                 } catch (error) {
                     console.error("Failed to fetch initial data for Script tab:", error);
                         doToast.t.error('failedToLoadConnectionsOrScripts');
@@ -334,7 +296,7 @@ const Script = () => {
             }
 
             // Show execution state immediately
-            setOutput("Executing script... Awaiting result from sandbox.");
+            setOutput(t('executingScriptAwaiting'));
             console.log('Running script with payload:', payloadToSend);
 
             // Send script and input to main process for sandboxed execution
@@ -419,9 +381,8 @@ const Script = () => {
         // Replace window.confirm with a custom modal for better UX in Electron
         const confirmed = await new Promise(resolve => {
             // Implement a custom confirmation modal here.
-            // For now, simulating with a direct resolve true/false.
-            // In a real app, you'd show a modal and resolve based on user's button click.
-            if (window.confirm(`Are you sure you want to delete the script "${scriptNameToDelete}"?`)) {
+            // For now, simulating with a direct resolve using a localized confirm prompt.
+            if (window.confirm(t('confirmDeleteScript', { name: scriptNameToDelete }))) {
                 resolve(true);
             } else {
                 resolve(false);
@@ -475,7 +436,7 @@ const Script = () => {
                 setSelectedProfile("");
                 setSelectedTopic("");
                 setEditingScriptId(null);
-                doToast.success(`Successfully imported: ${filePath.split(/[\\/]/).pop()}`);
+                doToast.t.success('fileImported', { file: filePath.split(/[\\/]/).pop() });
             } else {
                 doToast.info("File import cancelled.");
             }
@@ -678,14 +639,14 @@ const Script = () => {
                                             <button
                                                 onClick={() => handleLoadScript(scriptItem)}
                                                 className="text-indigo-600 dark:text-dark-accent-purple hover:text-indigo-900 dark:hover:text-purple-400 mr-3"
-                                                title="Load Script"
+                                                title={t('loadScript')}
                                             >
                                                 <FiEdit size={18} />
                                             </button>
                                             <button
                                                 onClick={() => handleDeleteScript(scriptItem.name)}
                                                 className="text-red-600 dark:text-dark-accent-red hover:text-red-900 dark:hover:text-red-400"
-                                                title="Delete Script"
+                                                title={t('deleteScript')}
                                             >
                                                 <FiTrash size={18} />
                                             </button>

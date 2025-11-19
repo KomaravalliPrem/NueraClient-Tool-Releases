@@ -21,21 +21,21 @@ const ConfirmModal = ({ show, title, message, onConfirm, onCancel }) => {
     if (!show) return null;
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex items-center justify-center z-50">
-            <div className="bg-white dark:bg-dark-bg-secondary p-6 rounded-xl shadow-2xl dark:shadow-dark-xl border dark:border-dark-border max-w-sm w-full">
+        <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
+            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 p-6 rounded-xl shadow-2xl dark:shadow-dark-xl border border-gray-200/50 dark:border-dark-border/50 max-w-sm w-full backdrop-blur-md">
                 <AlertTriangle className="w-8 h-8 text-red-500 dark:text-dark-accent-red mx-auto mb-4" />
                 <h3 className="text-xl font-bold mb-2 text-gray-800 dark:text-dark-text-primary text-center">{title}</h3>
                 <p className="text-gray-600 dark:text-dark-text-secondary mb-6 text-center">{message}</p>
                 <div className="flex justify-end space-x-3">
                     <button
                         onClick={onCancel}
-                        className="px-4 py-2 text-sm font-medium border border-gray-300 dark:border-dark-border text-gray-700 dark:text-dark-text-primary rounded-lg hover:bg-gray-100 dark:hover:bg-dark-bg-tertiary transition"
+                        className="px-4 py-2 text-sm font-medium border border-gray-300/50 dark:border-dark-border/50 text-gray-700 dark:text-dark-text-primary rounded-lg hover:bg-gray-100/80 dark:hover:bg-dark-bg-tertiary/80 backdrop-blur-sm transition-all duration-300 shadow-sm hover:shadow-md"
                     >
                         {window.__translate?.('cancel') || 'Cancel'}
                     </button>
                     <button
                         onClick={onConfirm}
-                        className="px-4 py-2 text-sm font-medium bg-red-600 dark:bg-dark-accent-red text-white rounded-lg hover:bg-red-700 dark:hover:bg-red-600 transition"
+                        className="px-4 py-2 text-sm font-medium bg-gradient-to-r from-red-600 to-red-700 dark:from-dark-accent-red dark:to-red-700 text-white rounded-lg hover:from-red-700 hover:to-red-800 dark:hover:from-red-600 dark:hover:to-red-700 backdrop-blur-sm transition-all duration-300 shadow-lg hover:shadow-xl"
                     >
                         {window.__translate?.('clearLogs') || 'Yes, Clear Data'}
                     </button>
@@ -47,29 +47,30 @@ const ConfirmModal = ({ show, title, message, onConfirm, onCancel }) => {
 // --- End Custom Confirmation Modal Component ---
 
 
+const defaultSettings = {
+    mqtt: {
+        autoReconnect: true,
+        saveCredentials: true,
+        confirmDisconnect: true,
+        defaultTimeout: 30,
+        keepAlive: 60,
+        maxReconnectAttempts: 5,
+        reconnectInterval: 4
+    },
+    app: {
+        showNotifications: true,
+        jsonHighlighting: true,
+        logLevel: 'info'
+    },
+    ai: {
+        enabled: false,
+        apiKey: '',
+        model: 'gemini-2.5-flash'
+    }
+};
+
 export default function Settings() {
     const { t } = useLanguage();
-    const defaultSettings = {
-        mqtt: {
-            autoReconnect: true,
-            saveCredentials: true,
-            confirmDisconnect: true,
-            defaultTimeout: 30,
-            keepAlive: 60,
-            maxReconnectAttempts: 5,
-            reconnectInterval: 4
-        },
-        app: {
-            showNotifications: true,
-            jsonHighlighting: true,
-            logLevel: 'info'
-        },
-        ai: {
-            enabled: false,
-            apiKey: '',
-            model: 'gemini-2.5-flash'
-        }
-    };
 
     const [settings, setSettings] = useState(defaultSettings);
     const [isDirty, setIsDirty] = useState(false);
@@ -185,7 +186,7 @@ export default function Settings() {
     }
 
     return (
-        <div className="p-8 w-full bg-gray-50 dark:bg-dark-bg-primary overflow-y-auto max-h-screen space-y-8 transition-colors duration-300">
+        <div className="p-8 w-full bg-gradient-to-br from-gray-50 to-gray-100 dark:from-dark-bg-primary dark:to-slate-900 overflow-y-auto max-h-screen space-y-8 transition-all duration-300">
             <ConfirmModal 
                 show={showConfirmModal}
                 title={t('confirmClearLogs')}
@@ -200,7 +201,7 @@ export default function Settings() {
                 {isDirty && (
                     <button
                         onClick={saveSettings}
-                        className="px-6 py-2 bg-indigo-600 dark:bg-dark-accent-purple text-white rounded-lg font-semibold hover:bg-indigo-700 dark:hover:bg-purple-600 transition shadow-md dark:shadow-dark-md"
+                        className="px-6 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-dark-accent-purple dark:to-purple-700 text-white rounded-lg font-semibold hover:from-indigo-700 hover:to-purple-700 dark:hover:from-purple-600 dark:hover:to-purple-800 transition-all duration-300 shadow-lg dark:shadow-dark-lg backdrop-blur-sm"
                     >
                         {t('saveChanges')}
                     </button>
@@ -213,13 +214,13 @@ export default function Settings() {
             </h1>
 
             {/* MQTT Connection Settings */}
-            <section className="bg-white dark:bg-dark-bg-secondary p-6 rounded-xl shadow-lg dark:shadow-dark-lg border border-gray-100 dark:border-dark-border space-y-4 transition-colors duration-300">
+            <section className="bg-white/80 dark:bg-dark-bg-secondary/80 p-6 rounded-xl shadow-xl dark:shadow-dark-xl border border-gray-200/50 dark:border-dark-border/50 space-y-4 backdrop-blur-md transition-all duration-300 hover:shadow-2xl dark:hover:shadow-dark-2xl">
                 <h2 className="font-bold text-xl text-gray-800 dark:text-dark-text-primary flex items-center">
                     <Server className="w-5 h-5 mr-2 text-indigo-500 dark:text-dark-accent-purple" /> {t('mqttConnectionDefaults')}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Checkboxes */}
-                    <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
+                    <label className="flex items-center gap-3 p-3 bg-gray-50/80 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100/80 dark:hover:bg-slate-700/60 transition-all duration-300 backdrop-blur-sm border border-gray-200/30 dark:border-gray-600/30 hover:border-indigo-300/50 dark:hover:border-purple-500/50">
                         <input
                             type="checkbox"
                             checked={settings.mqtt.autoReconnect}
@@ -228,7 +229,7 @@ export default function Settings() {
                         />
                         <span className="text-gray-700 dark:text-dark-text-secondary">{t('autoReconnect')}</span>
                     </label>
-                    <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
+                    <label className="flex items-center gap-3 p-3 bg-gray-50/80 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100/80 dark:hover:bg-slate-700/60 transition-all duration-300 backdrop-blur-sm border border-gray-200/30 dark:border-gray-600/30 hover:border-indigo-300/50 dark:hover:border-purple-500/50">
                         <input
                             type="checkbox"
                             checked={settings.mqtt.saveCredentials}
@@ -237,7 +238,7 @@ export default function Settings() {
                         />
                         <span className="text-gray-700 dark:text-dark-text-secondary">{t('saveCredentials')}</span>
                     </label>
-                    <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
+                    <label className="flex items-center gap-3 p-3 bg-gray-50/80 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100/80 dark:hover:bg-slate-700/60 transition-all duration-300 backdrop-blur-sm border border-gray-200/30 dark:border-gray-600/30 hover:border-indigo-300/50 dark:hover:border-purple-500/50">
                         <input
                             type="checkbox"
                             checked={settings.mqtt.confirmDisconnect}
@@ -266,7 +267,7 @@ export default function Settings() {
                                         // Allow empty string for clearing, otherwise parse as integer
                                         handleChange('mqtt', key, val === '' ? '' : parseInt(val, 10) || 0);
                                     }}
-                                    className="w-full border border-gray-300 dark:border-dark-border rounded-lg px-3 py-2 bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-indigo-500 dark:focus:ring-dark-accent-purple focus:border-indigo-500 dark:focus:border-dark-accent-purple transition duration-150"
+                                    className="w-full border border-gray-300/50 dark:border-dark-border/50 rounded-lg px-3 py-2 bg-white/80 dark:bg-dark-bg-tertiary/80 text-gray-900 dark:text-dark-text-primary focus:ring-2 focus:ring-indigo-500/50 dark:focus:ring-dark-accent-purple/50 focus:border-indigo-500 dark:focus:border-dark-accent-purple transition-all duration-300 backdrop-blur-sm shadow-sm hover:shadow-md"
                                 />
                             </div>
                         ))}
@@ -275,12 +276,12 @@ export default function Settings() {
             </section>
 
             {/* Application Settings */}
-            <section className="bg-white dark:bg-dark-bg-secondary p-6 rounded-xl shadow-lg dark:shadow-dark-lg border border-gray-100 dark:border-dark-border space-y-4 transition-colors duration-300">
+            <section className="bg-white/80 dark:bg-dark-bg-secondary/80 p-6 rounded-xl shadow-xl dark:shadow-dark-xl border border-gray-200/50 dark:border-dark-border/50 space-y-4 backdrop-blur-md transition-all duration-300 hover:shadow-2xl dark:hover:shadow-dark-2xl">
                 <h2 className="font-bold text-xl text-gray-800 dark:text-dark-text-primary flex items-center">
                     <SettingsIcon className="w-5 h-5 mr-2 text-indigo-500 dark:text-dark-accent-purple" /> {t('applicationPreferences')}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
+                    <label className="flex items-center gap-3 p-3 bg-gray-50/80 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100/80 dark:hover:bg-slate-700/60 transition-all duration-300 backdrop-blur-sm border border-gray-200/30 dark:border-gray-600/30 hover:border-indigo-300/50 dark:hover:border-purple-500/50">
                         <input
                             type="checkbox"
                             checked={settings.app.showNotifications}
@@ -289,7 +290,7 @@ export default function Settings() {
                         />
                         <span className="text-gray-700 dark:text-dark-text-secondary">{t('showNotifications')}</span>
                     </label>
-                    <label className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition">
+                    <label className="flex items-center gap-3 p-3 bg-gray-50/80 dark:bg-dark-bg-tertiary/50 rounded-lg cursor-pointer hover:bg-gray-100/80 dark:hover:bg-slate-700/60 transition-all duration-300 backdrop-blur-sm border border-gray-200/30 dark:border-gray-600/30 hover:border-indigo-300/50 dark:hover:border-purple-500/50">
                         <input
                             type="checkbox"
                             checked={settings.app.jsonHighlighting}
@@ -323,7 +324,7 @@ export default function Settings() {
             </section>
 
             {/* AI Copilot Settings */}
-            <section className="bg-white dark:bg-dark-bg-secondary p-6 rounded-xl shadow-lg dark:shadow-dark-lg border border-gray-100 dark:border-dark-border space-y-4 mb-10 transition-colors duration-300">
+            <section className="bg-white/80 dark:bg-dark-bg-secondary/80 p-6 rounded-xl shadow-xl dark:shadow-dark-xl border border-gray-200/50 dark:border-dark-border/50 space-y-4 mb-10 backdrop-blur-md transition-all duration-300 hover:shadow-2xl dark:hover:shadow-dark-2xl">
                 <h2 className="font-bold text-xl text-gray-800 dark:text-dark-text-primary flex items-center">
                     <Zap className="w-5 h-5 mr-2 text-indigo-500 dark:text-dark-accent-purple" /> {t('aiCopilotSettings')}
                 </h2>

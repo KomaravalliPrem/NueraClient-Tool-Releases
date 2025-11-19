@@ -10,6 +10,7 @@ import fs from 'fs/promises';
 import { fileURLToPath } from 'url'; // Corrected syntax
 import { dirname } from 'path'; // Explicitly import dirname
 import { addSystemLog, getSystemLogs, clearAllSystemLogs } from './SystemLogManager.js';
+import { createSaveUserSettingsHandler } from './saveHandler.js';
 import { runMigrations, getMigrationStatus, validateStoreIntegrity } from './StoreMigrations.js';
 import LicenseManager from './LicenseManager.js';
 
@@ -20,11 +21,11 @@ let autoUpdaterReady = false;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const isDev = !app.isPackaged; // Define isDev
-// ⭐ DEBUG: Set to true to test auto-updater in dev mode
-const DEBUG_AUTO_UPDATER = process.env.DEBUG_AUTO_UPDATER === 'true' || false;
-// ⭐ NEW: DevTools flag to control DevTools visibility
-let devToolsEnabled = isDev; // Enabled by default in dev mode
+const isDev = !app.isPackaged;
+const DEBUG_AUTO_UPDATER = process.env.DEBUG_AUTO_UPDATER === 'true';
+const ENABLE_DEVTOOLS = process.env.ENABLE_DEVTOOLS === 'true';
+const LOG_LEVEL = process.env.LOG_LEVEL || (isDev ? 'debug' : 'error');
+let devToolsEnabled = isDev && ENABLE_DEVTOOLS;
 
 // ⭐ FIXED: Load auto-updater properly
 let autoUpdaterLoadPromise = null;
@@ -69,6 +70,8 @@ let aiService; // AI service instance - now module-level so it's accessible in I
 let pluginManager; // Plugin manager instance
 let systemLogger;
 let licenseManager; // License manager instance
+let productionLogger; // Production logger instance
+let secureScriptRunner; // Secure script runner instance
 
 // Initialize Electron Store
 const store = new Store({
@@ -150,7 +153,7 @@ function createWindow() {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
             nodeIntegration: false,
-            devTools: true, // ⭐ CHANGED: Always true to allow DevTools (can be toggled)
+            devTools: isDev || ENABLE_DEVTOOLS,
             webSecurity: true,
             // Suppress Autofill warnings by configuring Chrome settings
             additionalArguments: ['--disable-autofill-keyboard-accessory-view']
@@ -159,13 +162,11 @@ function createWindow() {
 
     if (isDev) {
         mainWindow.loadURL('http://localhost:5173');
-        mainWindow.webContents.openDevTools();
-    } else {
-        mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
-        // ⭐ NEW: Open DevTools in production if enabled
-        if (devToolsEnabled) {
+        if (ENABLE_DEVTOOLS) {
             mainWindow.webContents.openDevTools();
         }
+    } else {
+        mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
     }
 
     // Re-establish serial port and MQTT connection on app start if they were open
@@ -328,41 +329,46 @@ const createScriptSandboxWindow = () => {
  * @returns {Promise<any>} A promise that resolves with the script's result or rejects with an error.
  */
 const executeScriptInSandbox = async (scriptContent, payload, msgType, index) => {
-    if (!scriptSandboxWindow || scriptSandboxWindow.isDestroyed()) {
-        console.warn('main.js: Script sandbox window not available or destroyed. Recreating...');
-        scriptSandboxWindow = createScriptSandboxWindow();
-        // Wait for the window to finish loading before sending the script
-        await new Promise(resolve => scriptSandboxWindow.webContents.on('did-finish-load', resolve));
-        console.log('main.js: Recreated and loaded script sandbox window.');
-    }
-
     return new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => {
-            reject(new Error('Script execution in sandbox timed out.'));
-            // Remove listeners if occurs
-            ipcMain.removeListener('sandbox-script-result', handleResult);
-            ipcMain.removeListener('sandbox-script-error', handleError);
-        }, 5000); // 5 seconds timeout
+        const timeout = 5000; // 5-second timeout
+        let timeoutId = null;
 
-        const handleResult = (event, result) => {
-            clearTimeout(timeout);
-            ipcMain.removeListener('sandbox-script-result', handleResult);
-            ipcMain.removeListener('sandbox-script-error', handleError);
+        if (!scriptSandboxWindow || scriptSandboxWindow.isDestroyed()) {
+            return reject(new Error('Script sandbox window not available'));
+        }
+
+        console.log('Executing script in sandbox window', { msgType, index });
+
+        const cleanup = () => {
+            if (timeoutId) clearTimeout(timeoutId);
+            ipcMain.removeListener('sandbox-script-result', resultHandler);
+            ipcMain.removeListener('sandbox-script-error', errorHandler);
+        };
+
+        const resultHandler = (event, result) => {
+            cleanup();
             resolve(result);
         };
 
-        const handleError = (event, errorMsg) => {
-            clearTimeout(timeout);
-            ipcMain.removeListener('sandbox-script-error', handleError);
-            ipcMain.removeListener('sandbox-script-result', handleResult);
-            reject(new Error(`Script sandbox error: ${errorMsg}`));
+        const errorHandler = (event, errorMsg) => {
+            cleanup();
+            reject(new Error(errorMsg));
         };
 
-        // Use unique channels or ensure listeners are removed after each call
-        ipcMain.once('sandbox-script-result', handleResult);
-        ipcMain.once('sandbox-script-error', handleError);
+        timeoutId = setTimeout(() => {
+            cleanup();
+            reject(new Error(`Script execution timed out after ${timeout / 1000}s`));
+        }, timeout);
 
-        scriptSandboxWindow.webContents.send('execute-user-script-for-analytics', { scriptContent, payload, msgType, index });
+        ipcMain.once('sandbox-script-result', resultHandler);
+        ipcMain.once('sandbox-script-error', errorHandler);
+
+        scriptSandboxWindow.webContents.send('execute-script', {
+            scriptContent,
+            payload,
+            msgType,
+            index,
+        });
     });
 };
 
@@ -619,6 +625,16 @@ app.whenReady().then(async () => {
     systemLogger = (profileName, level, message, details) => {
         addSystemLog(mainWindow.webContents, profileName, level, message, details);
     };
+    
+    // Initialize production logger
+    productionLogger = {
+        debug: (message, data) => console.log('[DEBUG]', message, data || ''),
+        info: (message, data) => console.log('[INFO]', message, data || ''),
+        warn: (message, data) => console.warn('[WARN]', message, data || ''),
+        error: (message, data) => console.error('[ERROR]', message, data || '')
+    };
+    
+    // Note: executeScriptInSandbox now uses the existing scriptSandboxWindow
 
     mqttService = new MQTTService(mainWindow.webContents, handleIncomingMqttMessage, store, systemLogger);
     serialService = new SerialService(mainWindow.webContents, mqttService, store, systemLogger);
@@ -692,9 +708,26 @@ app.whenReady().then(async () => {
     ipcMain.handle('ai:chat', async (event, conversationHistory) => {
         if (!aiService) throw new Error('AI service not available');
         aiService.refreshConfig();
-        // Get user's language preference from settings
+        // Get user's language preference from settings and normalize to known keys
         const userSettings = store.get('userSettings', {});
-        const userLanguage = userSettings.language || 'English';
+        let userLanguage = userSettings.language || 'English';
+        try {
+            const lower = String(userLanguage).toLowerCase();
+            const mapping = {
+                'en': 'English', 'english': 'English',
+                'hi': 'Hindi', 'hindi': 'Hindi', 'हिन्दी': 'Hindi',
+                'zh': 'Chinese', 'chinese': 'Chinese', '中文': 'Chinese', '简体中文': 'Chinese'
+            };
+            if (mapping[lower]) userLanguage = mapping[lower];
+            else {
+                // try to match case-insensitive against store keys (if locales were saved as names)
+                const candidate = Object.keys(store.store || {}).find(k => k.toLowerCase() === lower);
+                if (candidate) userLanguage = candidate;
+            }
+        } catch (e) {
+            userLanguage = 'English';
+        }
+
         return aiService.getChatResponse(conversationHistory || [], userLanguage);
     });
 
@@ -1221,9 +1254,23 @@ app.whenReady().then(async () => {
         return store.get('lastScriptData');
     });
 
+    // Error reporting IPC handler
+    ipcMain.handle('report-error', (event, errorData) => {
+        if (productionLogger) {
+            productionLogger.error('Renderer process error', errorData);
+        } else {
+            console.error('Renderer process error', errorData);
+        }
+        return { success: true };
+    });
+
     // IPC Handler for getting current serial port status (Delegated to SerialService)
     ipcMain.handle('serial-get-status', () => {
-        console.log('main.js: Received serial-get-status request.');
+        if (productionLogger) {
+            productionLogger.debug('Serial status requested');
+        } else {
+            console.log('Serial status requested');
+        }
         return serialService.getCurrentPortStatus();
     });
 
@@ -1338,39 +1385,25 @@ ipcMain.handle('get-user-settings', () => {
 });
 
 /**
- * Saves updated user profile information and general preferences.
+ * Shared handler to save user settings (normalizes, persists, and notifies services).
+ * Extracted so multiple IPC channels can reuse consistent behavior.
  * @param {object} settings - The complete user settings object to save.
  */
-ipcMain.handle('save-user-settings', (event, settings) => {
-    try {
-        if (!settings || typeof settings !== 'object') {
-            throw new Error('Invalid settings object provided.');
+// Create a handler using the saveHandler factory. We pass a getter for mqttService
+// because mqttService will be initialized later in app.whenReady().
+const saveUserSettingsHandler = createSaveUserSettingsHandler(
+    store,
+    () => mqttService,
+    (settings) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('settings-updated', settings);
         }
-
-        console.log('[main.js] Received save-user-settings request with:', settings); // ⭐ DEBUG LOG
-        console.log('[main.js] autoResubscribe value:', settings.autoResubscribe); // ⭐ DEBUG LOG
-        
-        // ⭐ Set the new settings object
-        store.set('userSettings', settings); 
-        console.log('[main.js] Settings saved to store'); // ⭐ DEBUG LOG
-        
-        // ⭐ NEW: Pass user settings to MQTT service (for autoResubscribe check)
-        if (typeof mqttService !== 'undefined' && mqttService && typeof mqttService.setUserSettings === 'function') {
-            console.log('[main.js] Calling mqttService.setUserSettings with:', settings); // ⭐ DEBUG LOG
-            mqttService.setUserSettings(settings);
-            console.log('[main.js] MQTT service settings updated'); // ⭐ DEBUG LOG
-        } else {
-            console.warn('[main.js] mqttService not available or setUserSettings not a function'); // ⭐ DEBUG LOG
-        }
-        
-        console.log('main.js: User settings saved successfully.');
-        return { success: true, message: 'User profile updated successfully.' };
-
-    } catch (error) {
-        console.error('main.js: Error saving user settings:', error);
-        return { success: false, message: `Failed to save profile: ${error.message}` };
     }
-});
+);
+
+// Register IPCs to use the same underlying handler
+ipcMain.handle('save-user-settings', (event, settings) => saveUserSettingsHandler(settings));
+ipcMain.handle('save-settings-user', (event, settings) => saveUserSettingsHandler(settings));
 
 ipcMain.handle('settings:get', () => {
         return store.get('settings');
@@ -1830,14 +1863,20 @@ app.on('activate', () => {
 
 // Ensure the application exits cleanly, closing serial ports and MQTT clients
 app.on('before-quit', async (event) => {
-    console.log('Main: Application is quitting. Attempting to close connections...');
-    // The window-all-closed handler should cover most cases, but this is a final safeguard
-    if (serialService) {
-        console.log('Main: Closing serial port before quit (before-quit event).');
-        await serialService.closePort(); // Ensure port is closed asynchronously
-    }
-    if (mqttService) {
-        console.log('Main: Disconnecting MQTT clients before quit (before-quit event).');
-        mqttService.disconnectAllClients(); // Disconnect MQTT
+    console.log('Application shutting down');
+    
+    try {
+        if (serialService) {
+            console.log('Closing serial port');
+            await serialService.closePort();
+        }
+        if (mqttService) {
+            console.log('Disconnecting MQTT clients');
+            mqttService.disconnectAllClients();
+        }
+        
+        console.log('Application shutdown complete');
+    } catch (error) {
+        console.error('Error during shutdown', error.message);
     }
 });

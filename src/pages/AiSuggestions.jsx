@@ -23,7 +23,7 @@ export default function AiSuggestions() {
 
   const getDefaultInitialMessage = () => ({
     role: "assistant",
-    content: t('aiWelcomeMessage'),
+    content: `${t('aiWelcomeMessage')}\n\n**${t('suggestedPrompts')}:**\n${SUGGESTIONS.map((prompt, idx) => `${idx + 1}. ${prompt}`).join('\n')}\n\n${t('clickOrTypeToStart')}`,
     timestamp: getTimestamp(),
   });
 
@@ -101,14 +101,12 @@ export default function AiSuggestions() {
     };
   }, [t]);
 
-  // Update welcome message when language changes
+  // Update welcome message when language changes (only if no conversation history exists)
   useEffect(() => {
     setMessages(prevMessages => {
-      // Only update if the first message is the default welcome message (no user interaction yet)
-      if (prevMessages.length === 1 && prevMessages[0].role === 'assistant') {
+      // Only update if the current content equals the default welcome message (no saved history)
+      if (prevMessages.length === 1 && prevMessages[0].role === 'assistant' && prevMessages[0].content === getDefaultInitialMessage().content) {
         const newWelcomeMsg = getDefaultInitialMessage();
-        // Save the updated welcome message
-        window.api?.saveAiConversationHistory?.([newWelcomeMsg]);
         return [newWelcomeMsg];
       }
       return prevMessages;
@@ -122,7 +120,7 @@ export default function AiSuggestions() {
       doToast.t.error('aiNotEnabledOrMissingKey');
       const errorMsg = {
         role: "assistant",
-        content: "⚠️ AI is not configured. Please enable AI and provide an API key in Settings.",
+        content: t('aiNotConfiguredLong'),
         timestamp: getTimestamp(),
       };
       setMessages([...messages, errorMsg]);
@@ -164,7 +162,7 @@ export default function AiSuggestions() {
 
       const errorMsg = {
         role: "assistant",
-        content: `⚠️ Error: ${err.message || "Failed to get response. Please try again."}`,
+        content: t('aiErrorInline', { error: err.message || t('aiTryAgain') }),
         timestamp: getTimestamp(),
       };
       setMessages([...newMessages, errorMsg]);
@@ -202,7 +200,7 @@ export default function AiSuggestions() {
   };
 
   return (
-    <div className="p-4 w-full space-y-4 h-full flex flex-col bg-gradient-to-br from-white to-[#fdf6f9] dark:from-dark-bg-primary dark:to-slate-900 transition-colors duration-300">
+    <div className="p-4 w-full space-y-4 h-full flex flex-col bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-100 dark:from-dark-bg-primary dark:via-slate-900 dark:to-slate-800 transition-all duration-300">
       <BackButton to="/" className="pt-4 pl-2" />
 
       <div className="border-b border-gray-200 dark:border-dark-border pb-4">
@@ -238,32 +236,13 @@ export default function AiSuggestions() {
         </div>
       )}
 
-      <div className="grid md:grid-cols-3 gap-6 flex-1 min-h-0">
-        <div className="space-y-2">
-          <h4 className="text-lg font-semibold text-slate-700 dark:text-dark-text-primary flex items-center gap-2">
-            <Sparkles size={18} className="text-purple-500 dark:text-dark-accent-purple" />
-            {t('suggestedPrompts')}
-          </h4>
-          <div className="space-y-2">
-            {SUGGESTIONS.map((prompt, idx) => (
-              <button
-                key={idx}
-                onClick={() => setInput(prompt)}
-                disabled={!aiEnabled || !apiKeyPresent || loading}
-                className="w-full text-left text-sm px-3 py-2.5 rounded-lg bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 hover:from-purple-100 hover:to-purple-200 dark:hover:from-purple-800/40 dark:hover:to-purple-700/40 border border-purple-200 dark:border-purple-700 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md text-gray-800 dark:text-dark-text-primary"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="md:col-span-2 flex flex-col bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm border border-slate-200 dark:border-dark-border rounded-xl shadow-sm overflow-hidden">
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gradient-to-b from-slate-50 to-white dark:from-slate-800 dark:to-slate-900">
+      <div className="flex-1 min-h-0">
+        <div className="flex flex-col bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-md border border-gray-200/50 dark:border-dark-border/50 rounded-xl shadow-xl dark:shadow-dark-xl overflow-hidden h-full">
+          <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gradient-to-b from-white/95 to-gray-50/95 dark:from-slate-800/95 dark:to-slate-900/95 backdrop-blur-sm">
             {messages.map((msg, idx) => (
               <div key={idx} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div
-                  className={`max-w-xs px-4 py-3 rounded-lg text-sm whitespace-pre-wrap break-words group relative ${
+                  className={`max-w-4xl px-5 py-4 rounded-lg text-sm whitespace-pre-wrap break-words group relative ${
                     msg.role === "user"
                       ? "bg-gradient-to-r from-purple-600 to-purple-700 dark:from-purple-700 dark:to-purple-800 text-white rounded-br-none shadow-md"
                       : "bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-dark-text-primary rounded-bl-none shadow-sm"
@@ -274,7 +253,7 @@ export default function AiSuggestions() {
                     {msg.timestamp}
                   </div>
 
-                  <div className="absolute -right-20 top-2 group-hover:flex hidden gap-1">
+                  <div className="absolute -right-16 top-2 group-hover:flex hidden gap-1">
                     <button
                       onClick={() => handleCopyMessage(msg.content)}
                       className="p-1 bg-slate-200 dark:bg-slate-600 hover:bg-slate-300 dark:hover:bg-slate-500 rounded text-slate-700 dark:text-slate-200 transition"
@@ -314,7 +293,7 @@ export default function AiSuggestions() {
             <div ref={messagesEndRef} />
           </div>
 
-          <div className="border-t border-slate-200 dark:border-dark-border bg-white dark:bg-dark-bg-secondary p-4 space-y-2">
+          <div className="border-t border-gray-200/50 dark:border-dark-border/50 bg-white/95 dark:bg-dark-bg-secondary/95 p-6 space-y-3 backdrop-blur-sm">
             <div className="flex gap-2">
               <input
                 type="text"
@@ -327,7 +306,7 @@ export default function AiSuggestions() {
                     handleSend();
                   }
                 }}
-                className="flex-1 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-dark-border bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-transparent text-sm transition"
+                className="flex-1 px-5 py-3 rounded-lg border border-gray-300/50 dark:border-dark-border/50 bg-white/90 dark:bg-dark-bg-tertiary/90 text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500/50 dark:focus:ring-dark-accent-purple/50 focus:border-transparent text-base transition-all duration-300 backdrop-blur-sm shadow-sm hover:shadow-md"
                 disabled={!aiEnabled || !apiKeyPresent || loading}
                 placeholder={aiEnabled && apiKeyPresent ? t('askMeAnything') : t('configureAiFirst')}
               />

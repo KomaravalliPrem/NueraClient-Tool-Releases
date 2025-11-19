@@ -57,13 +57,13 @@ export default function Sidebar() {
         </nav>
       </div>
 
-      <div className="p-4 border-t border-slack-hover dark:border-dark-border">
+      <div className="p-4 border-t border-white/20 dark:border-gray-700/30 backdrop-blur-sm">
         <Link
           to="/about"
-          className={`flex items-center gap-3 px-3 py-2 rounded transition-all duration-150 ease-in-out ${
+          className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 ease-in-out backdrop-blur-sm ${
             pathname === "/about"
-              ? "bg-purple-800/40 dark:bg-purple-900/60 border-l-4 border-yellow-400 dark:border-purple-400"
-              : "hover:bg-slack-hover dark:hover:bg-slate-800"
+              ? "bg-white/20 dark:bg-purple-900/60 border-l-4 border-yellow-400 dark:border-purple-400 shadow-lg"
+              : "hover:bg-white/10 dark:hover:bg-slate-800/60 hover:shadow-md"
           }`}
         >
           <Info size={20} />

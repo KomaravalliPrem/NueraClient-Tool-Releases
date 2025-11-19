@@ -363,7 +363,28 @@ class MQTTService {
     console.log("MQTT Client Options for new connection:", clientOpts);
 
         try {
+            console.log(`Creating MQTT client with URL: ${url}`);
+            console.log(`TLS Configuration - UseTLS: ${profileOptions.useTLS}, SSLSecure: ${profileOptions.sslSecure}`);
+            console.log(`Certificate Type: ${profileOptions.certificateType}`);
+            console.log(`CA File: ${profileOptions.caFile ? 'Present' : 'Not provided'}`);
+            console.log(`Client Cert: ${profileOptions.clientCertFile ? 'Present' : 'Not provided'}`);
+            console.log(`Client Key: ${profileOptions.clientKeyFile ? 'Present' : 'Not provided'}`);
+            console.log(`AWS IoT Troubleshooting - Check: 1) IoT Policy allows iot:Connect 2) Certificate is active 3) Client ID is unique`);
+            
             const newClient = mqtt.connect(url, clientOpts);
+            
+            console.log(`MQTT client created successfully for ${profileName}`);
+            console.log(`Client state - Connected: ${newClient.connected}, Connecting: ${newClient.connecting}`);
+            console.log(`Monitoring for immediate disconnection (common AWS IoT auth issue)...`);
+            
+            // Immediate state check
+            setTimeout(() => {
+                console.log(`[DEBUG] Client state after 100ms - Connected: ${newClient.connected}, Connecting: ${newClient.connecting}`);
+            }, 100);
+            
+            setTimeout(() => {
+                console.log(`[DEBUG] Client state after 1000ms - Connected: ${newClient.connected}, Connecting: ${newClient.connecting}`);
+            }, 1000);
 
             // Store the new client instance and its metadata keyed by profileName
             this.clients.set(profileName, newClient);
@@ -375,12 +396,21 @@ class MQTTService {
             this.subscriptionsByProfile.set(profileName, new Map()); // Initialize subscriptions for this profile
 
             // Set up event listeners for this specific MQTT client
-            newClient.on('connect', () => {
-                console.log(`MQTT Client ${uniqueClientId} Connected to ${url}`);
+            console.log(`[DEBUG] Setting up event listeners for ${uniqueClientId}...`);
+            newClient.on('connect', (connack) => {
+                console.log(`[EVENT] MQTT Client ${uniqueClientId} Connected to ${url}`);
+                console.log(`[EVENT] Connection acknowledgment:`, connack);
+                console.log(`[EVENT] Client state after connect - Connected: ${newClient.connected}, Options:`, {
+                    clientId: newClient.options.clientId,
+                    keepalive: newClient.options.keepalive,
+                    protocolVersion: newClient.options.protocolVersion
+                });
+                console.log(`[EVENT] AWS IoT Connection Success - Session Present: ${connack?.sessionPresent}, Return Code: ${connack?.returnCode}`);
+                
                 this.sendStatusToRenderer('success', `Successfully connected to ${profileOptions.host}:${profileOptions.port}`, uniqueClientId, profileName);
                 this.systemLogger(profileName, 'success', 
                 `Client connected successfully to ${url}`, 
-                `Client ID: ${uniqueClientId}`);
+                `Client ID: ${uniqueClientId}, Session Present: ${connack?.sessionPresent}`);
                 
                 // ⭐ NEW: Re-subscribe to persisted subscriptions only if autoResubscribe is enabled
                 console.log('[MQTTService] On Connect Handler - Current userSettings:', this.userSettings); // ⭐ DEBUG
@@ -412,17 +442,22 @@ class MQTTService {
                     `Broker: ${url}`);
             });
 
-            newClient.on('close', () => {
-                console.log(`MQTT Client ${uniqueClientId} Disconnected (close event).`);
+            newClient.on('close', (hadError) => {
+                console.log(`[EVENT] MQTT Client ${uniqueClientId} Disconnected (close event). Had Error: ${hadError}`);
+                console.log(`[EVENT] Connection state - Connected: ${newClient.connected}, Reconnecting: ${newClient.reconnecting}`);
+                console.log(`[EVENT] Connection options - AutoReconnect: ${clientOpts.reconnectPeriod > 0}, ReconnectPeriod: ${clientOpts.reconnectPeriod}ms`);
+                console.log(`[EVENT] Close reason analysis - Immediate close after connect suggests: Authentication failure, Policy restriction, or Certificate mismatch`);
+                
                 this.systemLogger(profileName, 'warning', 
-                `Connection closed for profile ${profileName}`, 
-                `Client ID: ${uniqueClientId}. May auto-reconnect.`);
+                `Connection closed for profile ${profileName}. Had Error: ${hadError}`, 
+                `Client ID: ${uniqueClientId}. Possible causes: AWS IoT policy restrictions, certificate issues, or client ID conflicts`);
+                
                 const metadata = this.connectedClientInfoMap.get(profileName);
                 const autoReconnect = metadata?.connectionOptions?.autoReconnect;
 
                 // Only clean up if autoReconnect is false or metadata is already gone (meaning explicit disconnect)
                 if (!autoReconnect || !metadata) {
-                    this.sendStatusToRenderer('closed', `MQTT connection for profile '${profileName}' closed.`, uniqueClientId, profileName);
+                    this.sendStatusToRenderer('closed', `MQTT connection for profile '${profileName}' closed. Check AWS IoT policies and certificates.`, uniqueClientId, profileName);
                     this.clients.delete(profileName); // Remove client
                     this.connectedClientInfoMap.delete(profileName); // Remove metadata
                     this.subscriptionsByProfile.delete(profileName); // Remove subscriptions
@@ -439,17 +474,55 @@ class MQTTService {
             });
 
             newClient.on('error', (error) => {
-                console.error(`MQTT Client ${uniqueClientId} Error:`, error);
+                console.error(`[EVENT] MQTT Client ${uniqueClientId} Error:`, error);
+                console.error(`[EVENT] Error Code: ${error.code}, Error Name: ${error.name}`);
+                console.error(`[EVENT] Full Error Object:`, JSON.stringify(error, Object.getOwnPropertyNames(error)));
+                
+                // AWS IoT Core specific error analysis
+                let errorAnalysis = '';
+                let suggestedFix = '';
+                
+                if (error.code === 'ENOTFOUND') {
+                    errorAnalysis = 'DNS resolution failed - check AWS IoT endpoint URL';
+                    suggestedFix = 'Verify the AWS IoT endpoint format: xxxxxx-ats.iot.region.amazonaws.com';
+                } else if (error.code === 'ECONNREFUSED') {
+                    errorAnalysis = 'Connection refused - check port and firewall';
+                    suggestedFix = 'Ensure port 8883 is open and accessible';
+                } else if (error.code === 'CERT_UNTRUSTED' || error.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE') {
+                    errorAnalysis = 'Certificate validation failed - check CA certificate';
+                    suggestedFix = 'Verify CA certificate is the correct Amazon Root CA 1';
+                } else if (error.code === 'EPROTO' || error.message.includes('ssl') || error.message.includes('tls')) {
+                    errorAnalysis = 'SSL/TLS protocol error - check certificate files and TLS settings';
+                    suggestedFix = 'Verify certificate and private key match, and are in PEM format';
+                } else if (error.message.includes('not authorized') || error.message.includes('forbidden')) {
+                    errorAnalysis = 'AWS IoT authorization failed - check thing policy and certificates';
+                    suggestedFix = 'Verify IoT policy allows iot:Connect, iot:Publish, iot:Subscribe actions';
+                } else if (error.message.includes('identifier rejected')) {
+                    errorAnalysis = 'Client ID rejected - may already be in use or invalid format';
+                    suggestedFix = 'Use a unique client ID or check if another client is using the same ID';
+                } else if (error.code === 'ETIMEDOUT') {
+                    errorAnalysis = 'Connection timeout - network or firewall issue';
+                    suggestedFix = 'Check internet connectivity and firewall rules for port 8883';
+                } else if (error.code === 'EPIPE' || error.code === 'ECONNRESET') {
+                    errorAnalysis = 'Connection reset by server - possible authentication issue';
+                    suggestedFix = 'Verify certificates are valid and not expired';
+                }
+                
+                console.log(`Error Analysis: ${errorAnalysis}`);
+                console.log(`Suggested Fix: ${suggestedFix}`);
+                
                 this.systemLogger(profileName, 'error', 
                 `Connection Error: ${error.message}`, 
-                `Broker: ${url}`);
+                `Broker: ${url}. Code: ${error.code}. Analysis: ${errorAnalysis}. Fix: ${suggestedFix}`);
+                
                 const metadata = this.connectedClientInfoMap.get(profileName);
                 const autoReconnect = metadata?.connectionOptions?.autoReconnect;
 
                 // Handle error based on autoReconnect setting
                 if (!autoReconnect) {
                     // If not auto-reconnecting, this is a terminal error.
-                    this.sendStatusToRenderer('error', `MQTT connection error for profile '${profileName}': ${error.message}`, uniqueClientId, profileName);
+                    const errorMsg = `MQTT connection error for profile '${profileName}': ${error.message} (${error.code || 'Unknown'})${errorAnalysis ? '. ' + errorAnalysis : ''}${suggestedFix ? '. ' + suggestedFix : ''}`;
+                    this.sendStatusToRenderer('error', errorMsg, uniqueClientId, profileName);
                     if (newClient) {
                         newClient.end(true); // Force end to prevent any further attempts
                     }

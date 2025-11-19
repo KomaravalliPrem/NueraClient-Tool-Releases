@@ -110,38 +110,64 @@ export default function App() {
     return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
   }
 
-  if (!isLicensed) {
-    return <LicenseActivation onLicenseActivated={checkLicense} />;
-  }
-
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <Router>
-          <ErrorBoundary>
-            <Layout>
-            <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/connections" element={<Connections />} />
-            <Route path="/subscribe" element={<Subscribe />} />
-            <Route path="/publish" element={<Publish />} />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/script" element={<Script />} />
-            <Route path="/log" element={<Log />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/ai-suggestions" element={<AiSuggestions />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/serial-port" element={<SerialPort />} />
-            <Route path="/plugins" element={<Plugins />} />
-            <Route path="/license" element={<License onLicenseChanged={checkLicense} />} />
-            </Routes>
-            </Layout>
-          </ErrorBoundary>
-        </Router>
-
-        <ToastContainer position="top-right" autoClose={3000} />
-        <UpdateNotification />
+        {!isLicensed ? (
+          <>
+            <LicenseActivation onLicenseActivated={checkLicense} />
+            <ToastContainer 
+              position="top-right" 
+              autoClose={3000}
+              newestOnTop={true}
+              limit={4}
+              pauseOnHover={true}
+              theme="light"
+              toastClassName="!bg-white/80 dark:!bg-slate-800/80 !backdrop-blur-md !border !border-gray-200/50 dark:!border-gray-600/50 !shadow-xl dark:!shadow-dark-xl !rounded-lg"
+              bodyClassName="!text-gray-800 dark:!text-gray-100 !font-medium"
+              progressClassName="!bg-gradient-to-r !from-indigo-500 !to-purple-500"
+              style={{ top: '72px' }}
+            />
+          </>
+        ) : (
+          <>
+            <Router>
+              <ErrorBoundary>
+                <Layout>
+                  <Routes>
+                    <Route path="/" element={<Dashboard />} />
+                    <Route path="/connections" element={<Connections />} />
+                    <Route path="/subscribe" element={<Subscribe />} />
+                    <Route path="/publish" element={<Publish />} />
+                    <Route path="/analytics" element={<Analytics />} />
+                    <Route path="/script" element={<Script />} />
+                    <Route path="/log" element={<Log />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/ai-suggestions" element={<AiSuggestions />} />
+                    <Route path="/profile" element={<Profile />} />
+                    <Route path="/settings" element={<Settings />} />
+                    <Route path="/serial-port" element={<SerialPort />} />
+                    <Route path="/plugins" element={<Plugins />} />
+                    <Route path="/license" element={<License onLicenseChanged={checkLicense} />} />
+                  </Routes>
+                </Layout>
+              </ErrorBoundary>
+            </Router>
+            <ToastContainer 
+              position="top-right" 
+              autoClose={3000}
+              newestOnTop={true}
+              limit={4}
+              pauseOnHover={true}
+              theme="light"
+              toastClassName="!bg-white/80 dark:!bg-slate-800/80 !backdrop-blur-md !border !border-gray-200/50 dark:!border-gray-600/50 !shadow-xl dark:!shadow-dark-xl !rounded-lg"
+              bodyClassName="!text-gray-800 dark:!text-gray-100 !font-medium"
+              progressClassName="!bg-gradient-to-r !from-indigo-500 !to-purple-500"
+              style={{ top: '72px' }}
+            />
+            <UpdateNotification />
+          </>
+        )}
       </LanguageProvider>
     </ThemeProvider>
   );

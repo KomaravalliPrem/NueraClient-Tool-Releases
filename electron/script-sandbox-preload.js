@@ -35,6 +35,12 @@ ipcRenderer.on('execute-analytics-script', async (event, { scriptContent, payloa
     await executeScriptAndSendResult(scriptContent, payload, msgType, index, 'analytics-script-result', 'analytics-script-error');
 });
 
+// ⭐ NEW: Listen for generic script execution (used by executeScriptInSandbox in main.js)
+ipcRenderer.on('execute-script', async (event, { scriptContent, payload, msgType, index }) => {
+    console.log('script-sandbox-preload.js: Received generic script to execute.');
+    await executeScriptAndSendResult(scriptContent, payload, msgType, index, 'sandbox-script-result', 'sandbox-script-error');
+});
+
 
 // ⭐ NEW: Helper function to encapsulate script execution logic
 async function executeScriptAndSendResult(scriptContent, payload, msgType, index, successChannel, errorChannel) {

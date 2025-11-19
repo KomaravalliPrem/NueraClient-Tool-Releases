@@ -549,7 +549,7 @@ const Publish = () => {
             <h1 className="text-3xl font-bold text-slate-800 dark:text-dark-text-primary mb-6">{t('publishMessage')}</h1>
 
             {/* Connection Selection */}
-            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-6 rounded-xl shadow-md dark:shadow-dark-lg border border-gray-100 dark:border-dark-border mb-6 space-y-4 transition-colors duration-300">
+            <div className="relative z-20 bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-6 rounded-xl shadow-md dark:shadow-dark-lg border border-gray-100 dark:border-dark-border mb-6 space-y-4 transition-colors duration-300">
                 <h2 className="text-xl font-semibold text-slate-700 dark:text-dark-text-primary">{t('connectionSelection')}</h2>
                 <div className="flex items-center gap-2">
                     <label className="block text-sm font-medium text-slate-700 dark:text-dark-text-secondary">
@@ -576,7 +576,7 @@ const Publish = () => {
                         className="w-full p-2 border border-slate-300 dark:border-dark-border rounded bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple"
                     />
                     {showConnectionDropdown && (
-                        <div className="absolute z-10 w-full bg-white dark:bg-dark-bg-tertiary border border-slate-300 dark:border-dark-border rounded-md shadow-lg dark:shadow-dark-lg mt-1 max-h-60 overflow-y-auto">
+                        <div className="absolute z-50 w-full bg-white dark:bg-dark-bg-tertiary border border-slate-300 dark:border-dark-border rounded-md shadow-lg dark:shadow-dark-lg mt-1 max-h-60 overflow-y-auto">
                             {filteredConnectionOptions.length > 0 ? (
                                 filteredConnectionOptions.map((conn, index) => (
                                     <div
@@ -591,7 +591,7 @@ const Publish = () => {
                                     </div>
                                 ))
                             ) : (
-                                <div className="p-2 text-gray-500 dark:text-dark-text-muted">No matching connections</div>
+                                <div className="p-2 text-gray-500 dark:text-dark-text-muted">{t('noMatchingConnections')}</div>
                             )}
                         </div>
                     )}
@@ -605,7 +605,7 @@ const Publish = () => {
             </div>
 
             {/* Message Publishing */}
-            <div className="bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-6 rounded-xl shadow-md dark:shadow-dark-lg border border-gray-100 dark:border-dark-border mb-6 space-y-4 transition-colors duration-300">
+            <div className="relative z-10 bg-white/90 dark:bg-dark-bg-secondary/90 backdrop-blur-sm p-6 rounded-xl shadow-md dark:shadow-dark-lg border border-gray-100 dark:border-dark-border mb-6 space-y-4 transition-colors duration-300">
                 <h2 className="text-xl font-semibold text-slate-700 dark:text-dark-text-primary">{t('messagePublishing')}</h2>
                 <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
                     {/* Templates */}
@@ -616,13 +616,13 @@ const Publish = () => {
                         >
                             <option value="">{t('loadTemplate')}</option>
                             {/* Combine predefined and user-saved templates */}
-                            <optgroup label="Predefined">
+                            <optgroup label={t('predefined')}>
                                 {predefinedTemplates.map((template, idx) => (
                                     <option key={`predefined-${idx}`} value={template.name}>{template.name}</option>
                                 ))}
                             </optgroup>
                             {publishTemplates.length > 0 && (
-                                <optgroup label="My Templates">
+                                <optgroup label={t('myTemplates')}>
                                     {publishTemplates.map((template, idx) => (
                                         <option key={`custom-${idx}`} value={template.name}>{template.name}</option>
                                     ))}
@@ -797,7 +797,7 @@ const Publish = () => {
                 <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
                     <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl border border-gray-200 dark:border-dark-border p-6 w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
                         <div className="flex justify-between items-center border-b dark:border-dark-border pb-3 mb-4">
-                            <h2 className="text-xl font-bold text-slate-800 dark:text-dark-text-primary">Payload Preview</h2>
+                            <h2 className="text-xl font-bold text-slate-800 dark:text-dark-text-primary">{t('payloadPreview')}</h2>
                             <button
                                 onClick={() => setShowPreview(false)}
                                 className="text-gray-500 hover:text-gray-700 text-2xl font-bold"
@@ -815,7 +815,7 @@ const Publish = () => {
                                 onClick={() => setShowPreview(false)}
                                 className="px-4 py-2 bg-purple-600 dark:bg-dark-accent-purple text-white rounded-md hover:bg-purple-700 dark:hover:bg-purple-600 transition"
                             >
-                                Close
+                                {t('close')}
                             </button>
                         </div>
                     </div>
@@ -826,13 +826,13 @@ const Publish = () => {
             {showSaveTemplateModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
                     <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl border border-gray-200 dark:border-dark-border p-6 w-full max-w-sm">
-                        <h2 className="text-xl font-bold text-slate-800 dark:text-dark-text-primary mb-4">Save Template</h2>
-                        <p className="text-slate-700 dark:text-dark-text-secondary mb-4">Enter a name for this template:</p>
+                        <h2 className="text-xl font-bold text-slate-800 dark:text-dark-text-primary mb-4">{t('saveTemplate')}</h2>
+                        <p className="text-slate-700 dark:text-dark-text-secondary mb-4">{t('enterTemplateName')}</p>
                         <input
                             type="text"
                             value={newTemplateName}
                             onChange={(e) => setNewTemplateName(e.target.value)}
-                            placeholder="Template Name"
+                            placeholder={t('templateNamePlaceholder')}
                             className="w-full p-2 border border-slate-300 dark:border-dark-border rounded bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-purple-500 dark:focus:ring-dark-accent-purple mb-6"
                         />
                         <div className="flex justify-end gap-3">
@@ -857,9 +857,9 @@ const Publish = () => {
             {showDeleteConfirmModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex justify-center items-center p-4 z-50">
                     <div className="bg-white/95 dark:bg-dark-bg-secondary/95 backdrop-blur-md rounded-xl shadow-2xl dark:shadow-dark-xl border border-gray-200 dark:border-dark-border p-6 w-full max-w-sm">
-                        <h2 className="text-xl font-bold text-slate-800 dark:text-dark-text-primary mb-4">Confirm Deletion</h2>
+                        <h2 className="text-xl font-bold text-slate-800 dark:text-dark-text-primary mb-4">{t('confirmDeletion')}</h2>
                         <p className="text-slate-700 dark:text-dark-text-secondary mb-6">
-                            Are you sure you want to delete the template "<strong>{templateToDeleteName}</strong>"?
+                            {t('confirmDeleteTemplate', { name: templateToDeleteName })}
                         </p>
                         <div className="flex justify-end gap-3">
                             <button

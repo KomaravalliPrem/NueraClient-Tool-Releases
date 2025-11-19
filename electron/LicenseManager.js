@@ -4,7 +4,8 @@ import pkg from 'node-machine-id';
 const { machineIdSync } = pkg;
 import Store from 'electron-store';
 
-const LICENSE_SECRET = '123456789'; // Must match server SECRET_KEY!
+// Secure license secret management
+let LICENSE_SECRET = process.env.LICENSE_SECRET || 'default-fallback-secret';
 const LICENSE_SERVER_URL = process.env.LICENSE_SERVER_URL || 'https://license-server-c29m.onrender.com';
 const store = new Store({ name: 'license-data', encryptionKey: 'your-encryption-key' });
 
@@ -275,10 +276,12 @@ class LicenseManager {
 
         const validation = await this.validateLicense(currentLicense.key);
         
+        const daysRemaining = await this.getDaysRemaining(currentLicense.data.expiryDate);
+        
         return {
-            email: currentLicense.data.email,
-            expiryDate: currentLicense.data.expiryDate,
-            daysRemaining: this.getDaysRemaining(currentLicense.data.expiryDate),
+            email: currentLicense.data.email || '',
+            expiryDate: currentLicense.data.expiryDate || null,
+            daysRemaining: daysRemaining,
             valid: validation.valid,
             machineId: this.machineId.substring(0, 8) + '...' // Partial for display
         };

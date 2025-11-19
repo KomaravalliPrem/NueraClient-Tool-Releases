@@ -278,9 +278,35 @@ class AIService {
         };
         const targetLanguage = languageMap[userLanguage] || 'English';
         
-        const systemPrompt = `You are the MQTT View Copilot. Your role is to assist the user with MQTT configuration, troubleshooting, best practices, and general knowledge. Be concise, helpful, and maintain a friendly, professional tone. If they ask for code, provide only the code block.
+        const systemPrompt = `You are the MQTT View Copilot. Help with MQTT configuration, troubleshooting, and best practices.
 
-IMPORTANT: Respond in ${targetLanguage} language. All your responses must be in ${targetLanguage}.`;
+IMPORTANT: If the user asks for JavaScript code for "script tab", "analytics", "processing data", or mentions generating code for their application, you MUST respond with ONLY this exact pattern:
+
+\`\`\`javascript
+function handlePayload(payload, msgType, index) {
+    // Parse the payload parameter (it contains the raw message)
+    const match = payload.match(/your-regex-here/);
+    if (match) {
+        return {
+            // Return extracted data as object properties
+        };
+    }
+    return { error: "Parse failed" };
+}
+
+execute(handlePayload);
+\`\`\`
+
+CRITICAL: 
+- Function MUST be named "handlePayload" (never extractData, extractSensorData, processData, etc.)
+- MUST end with "execute(handlePayload);"
+- Return object directly (NEVER JSON.stringify)
+- NO example usage code
+- NO console.log
+- NO variable declarations outside the function
+- ONLY the function definition and execute call
+
+Respond in ${targetLanguage}.`;
 
         const payload = {
             contents: contents,

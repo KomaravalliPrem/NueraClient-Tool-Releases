@@ -30,26 +30,63 @@ const Log = () => {
   const [logTypeFilter, setLogTypeFilter] = useState("All"); 
 
   const mapMqttMessageToLogEntry = (messageData) => {
-    let payloadContent = messageData.payload;
-    let description = `${t('topic')}: ${messageData.topic}`;
-    
-    if (messageData.format === 'JSON') {
-        try {
-            const parsedPayload = JSON.parse(messageData.payload);
-            payloadContent = JSON.stringify(parsedPayload, null, 2);
-        } catch (e) {
-        }
+    // Defensive mapping: live events may arrive with slightly different shapes
+    if (!messageData) {
+      const now = Date.now();
+      return {
+        id: crypto.randomUUID(),
+        level: "INFO",
+        title: t('mqttMessageReceived'),
+        description: `${t('topic')}: (unknown)`,
+        broker: t('unknown') || '(unknown)',
+        timestamp: now,
+        formattedTimestamp: new Date(now).toLocaleString(),
+        rawPayload: '(N/A)',
+        isMqtt: true,
+      };
     }
+
+    // Topic fallbacks
+    const topicVal = messageData.topic ?? messageData.topicName ?? messageData.topic_id ?? '(unknown)';
+
+    // Payload fallbacks and normalization
+    let payloadContent = messageData.payload ?? messageData.message ?? '';
+    if (payloadContent && typeof payloadContent !== 'string') {
+      try {
+        if (typeof Buffer !== 'undefined' && Buffer.isBuffer(payloadContent)) {
+          payloadContent = payloadContent.toString();
+        } else if (payloadContent instanceof Uint8Array) {
+          payloadContent = new TextDecoder().decode(payloadContent);
+        } else {
+          payloadContent = JSON.stringify(payloadContent);
+        }
+      } catch (e) {
+        payloadContent = String(payloadContent);
+      }
+    }
+
+    // If indicated as JSON format, try to pretty-print
+    if (messageData.format === 'JSON' && payloadContent) {
+      try {
+        const parsedPayload = JSON.parse(payloadContent);
+        payloadContent = JSON.stringify(parsedPayload, null, 2);
+      } catch (e) {
+        // leave as-is if parsing fails
+      }
+    }
+
+    const ts = messageData.timestamp ? new Date(messageData.timestamp).getTime() : Date.now();
+    const formattedTs = messageData.timestamp ? new Date(messageData.timestamp).toLocaleString() : new Date().toLocaleString();
 
     return {
       id: crypto.randomUUID(),
       level: "INFO",
       title: t('mqttMessageReceived'),
-      description: description,
-      broker: messageData.profileName, 
-      timestamp: new Date(messageData.timestamp).getTime(),
-      formattedTimestamp: new Date(messageData.timestamp).toLocaleString(),
-      rawPayload: payloadContent, 
+      description: `${t('topic')}: ${topicVal}`,
+      broker: messageData.profileName ?? messageData.profile ?? t('unknown') ?? '(unknown)',
+      timestamp: ts,
+      formattedTimestamp: formattedTs,
+      rawPayload: payloadContent ?? '(N/A)',
       isMqtt: true,
     };
   };
@@ -163,24 +200,31 @@ const Log = () => {
   }, [fetchInitialLogs]);
 
   useEffect(() => {
+    const cleanupFunctions = [];
+    
     if (window.api && window.api.onNewMqttMessage) {
       const cleanup = window.api.onNewMqttMessage((messageData) => {
-        console.log("Log.jsx: Received new real-time MQTT message.");
+        console.log("Log.jsx: Received new real-time MQTT message:", messageData);
         const newLog = mapMqttMessageToLogEntry(messageData);
         setMqttLogs((prevLogs) => [newLog, ...prevLogs]);
       });
-      return cleanup;
+      cleanupFunctions.push(cleanup);
     }
     
     if (window.api && window.api.onNewSystemLog) {
       const cleanupSystem = window.api.onNewSystemLog((logData) => {
-        console.log("Log.jsx: Received new real-time System log.");
+        console.log("Log.jsx: Received new real-time System log:", logData);
         const newLog = mapSystemMessageToLogEntry(logData);
         setSystemLogs((prevLogs) => [newLog, ...prevLogs]);
       });
-      return cleanupSystem;
+      cleanupFunctions.push(cleanupSystem);
     }
 
+    return () => {
+      cleanupFunctions.forEach(cleanup => {
+        if (typeof cleanup === 'function') cleanup();
+      });
+    };
   }, []);
 
   const allLogs = [...mqttLogs, ...systemLogs].sort(
@@ -363,7 +407,7 @@ const Log = () => {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-4 mb-6">
+      <div className="flex flex-wrap gap-4 mb-6 overflow-visible">
         <input
           type="text"
           placeholder={t('searchLogs')}
@@ -373,7 +417,7 @@ const Log = () => {
         />
 
         <select
-          className="p-3 border border-purple-300 dark:border-dark-border rounded-lg shadow-sm bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-purple-500 dark:focus:border-dark-accent-purple"
+          className="p-3 border border-purple-300 dark:border-dark-border rounded-lg shadow-sm bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-purple-500 dark:focus:border-dark-accent-purple min-w-[120px] max-w-[220px]"
           value={logTypeFilter}
           onChange={(e) => setLogTypeFilter(e.target.value)}
         >
@@ -383,7 +427,7 @@ const Log = () => {
         </select>
 
         <select
-          className="p-3 border border-purple-300 dark:border-dark-border rounded-lg shadow-sm bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-purple-500 dark:focus:border-dark-accent-purple"
+          className="p-3 border border-purple-300 dark:border-dark-border rounded-lg shadow-sm bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-purple-500 dark:focus:border-dark-accent-purple min-w-[140px] max-w-[240px]"
           value={levelFilter}
           onChange={(e) => setLevelFilter(e.target.value)}
         >
@@ -394,7 +438,7 @@ const Log = () => {
           <option>{t('error')}</option>
         </select>
         <select
-          className="p-3 border border-purple-300 dark:border-dark-border rounded-lg shadow-sm bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-purple-500 dark:focus:border-dark-accent-purple"
+          className="p-3 border border-purple-300 dark:border-dark-border rounded-lg shadow-sm bg-white dark:bg-dark-bg-tertiary text-gray-900 dark:text-dark-text-primary focus:ring-purple-500 dark:focus:ring-dark-accent-purple focus:border-purple-500 dark:focus:border-dark-accent-purple min-w-[160px] max-w-[300px]"
           value={brokerFilter}
           onChange={(e) => setBrokerFilter(e.target.value)}
         >

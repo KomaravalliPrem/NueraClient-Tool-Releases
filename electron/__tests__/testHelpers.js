@@ -29,6 +29,9 @@ export function mockStore() {
   };
 }
 
+// Alias for backward compatibility
+export const createMockStore = mockStore;
+
 export function mockSystemLogger() {
   return jest.fn((level, message, detail) => {
     console.log(`[${level.toUpperCase()}] ${message}`, detail);

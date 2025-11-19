@@ -82,7 +82,7 @@ export default function Plugins() {
       }
 
       const result = await window.api.openFile({
-        title: "Select plugin folder or .zip file",
+      title: t('selectPluginFileOrFolder'),
         properties: ["openFile", "openDirectory"],
         filters: [
           { name: "All Supported", extensions: ["zip"] },
@@ -146,7 +146,7 @@ export default function Plugins() {
   };
 
   const handleUninstallPlugin = async (plugin) => {
-    if (!window.confirm(`Uninstall "${plugin.name}"? This cannot be undone.`)) {
+    if (!window.confirm(t('confirmUninstallPlugin', { name: plugin.name }))) {
       return;
     }
 
