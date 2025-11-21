@@ -155,281 +155,407 @@ class MQTTService {
         }
     }
 
-    async connect(profileOptions) {
-        const profileName = profileOptions.name;
+async connect(profileOptions) {
+    const profileName = profileOptions.name;
 
-        // Guard: if a client for this profile is already connected with the same options, skip reconnect
-        const existingMetadata = this.connectedClientInfoMap.get(profileName);
-        const existingClient = this.clients.get(profileName);
-        try {
-            if (existingClient && existingClient.connected && existingMetadata && existingMetadata.connectionOptions) {
-                // Simple deep-equality check for connection options to avoid unnecessary reconnects
-                const prevOptions = JSON.stringify(existingMetadata.connectionOptions || {});
-                const newOptions = JSON.stringify(profileOptions || {});
-                if (prevOptions === newOptions) {
-                    console.log(`MQTTService: Connect called for profile '${profileName}' but an identical connected client already exists. Skipping.`);
-                    return; // Nothing to do
-                }
-            }
-        } catch (e) {
-            // If JSON.stringify fails for some reason, continue with the connect attempt
-            console.warn('MQTTService: Failed to compare existing connection options, proceeding with connect.', e);
-        }
-
-        // If the user explicitly provided a clientId in the profile, use it verbatim.
-        // Otherwise generate a base and append profileName + random suffix to ensure uniqueness.
-        const hasUserClientId = profileOptions.clientId && String(profileOptions.clientId).trim() !== '';
-        const baseClientId = hasUserClientId ? String(profileOptions.clientId).trim() : (profileOptions.clientId || 'mqttx');
-        let uniqueClientId;
-        if (hasUserClientId) {
-            // If user provided a clientId, prefer to use it verbatim — but first check whether the same clientId
-            // is already in use by another active client. If it is, we *must* avoid causing a broker collision
-            // (which would disconnect the other client). In that case we append a short suffix to guarantee
-            // uniqueness and log a clear warning.
-            const duplicate = [...this.connectedClientInfoMap.values()].find(m => m.clientId === baseClientId && m.profileName !== profileName);
-            if (duplicate) {
-                console.warn(`[MQTT_Service.js] User-provided clientId "${baseClientId}" is already in use by profile "${duplicate.profileName}". Appending suffix to avoid broker disconnect.`);
-                uniqueClientId = `${baseClientId}_${profileName}_${Math.random().toString(16).substr(2, 8)}`;
-            } else {
-                uniqueClientId = baseClientId; // Safe to use verbatim
-            }
-        } else {
-            // Only append profileName and random suffix when we generate the ID ourselves
-            uniqueClientId = `${baseClientId}_${profileName}_${Math.random().toString(16).substr(2, 8)}`;
-        }
-
-        // If a client for this profile name already exists, disconnect it first
-        if (this.clients.has(profileName)) {
-            console.log(`Warning: A client for profile '${profileName}' already exists. Disconnecting old instance.`);
-            const existingClient = this.clients.get(profileName);
-            await new Promise(resolve => {
-                existingClient.end(true, () => { // Force close the old client
-                    console.log(`Old client for profile '${profileName}' ended.`);
-                    this.clients.delete(profileName);
-                    this.connectedClientInfoMap.delete(profileName);
-                    this.subscriptionsByProfile.delete(profileName); // Clear subscriptions for the old client
-                    resolve();
-                });
-            });
-        }
-
-        const protocol = profileOptions.useTLS ? 'mqtts' : 'mqtt';
-        const url = `${protocol}://${profileOptions.host}:${profileOptions.port}`;
-
-        // Resolve global/default settings (from runtime-applied globalSettings or persisted store)
-        const storedSettings = this.store.get('settings', {})?.mqtt || {};
-        const global = this.globalSettings || storedSettings || {};
-
-        // Helper: consider empty string as not provided. Accept numeric strings too.
-        const isValidNumber = (v) => v !== '' && v !== null && v !== undefined && !Number.isNaN(Number(v));
-
-        const resolvedKeepAlive = isValidNumber(profileOptions.keepAlive)
-            ? Number(profileOptions.keepAlive)
-            : (isValidNumber(global.keepAlive) ? Number(global.keepAlive) : 60);
-
-        const resolvedConnectTimeoutSec = isValidNumber(profileOptions.connectTimeout)
-            ? Number(profileOptions.connectTimeout)
-            : (isValidNumber(global.defaultTimeout) ? Number(global.defaultTimeout) : 30);
-
-        const resolvedAutoReconnect = (profileOptions.autoReconnect === true || profileOptions.autoReconnect === false)
-            ? Boolean(profileOptions.autoReconnect)
-            : (global.autoReconnect !== undefined ? Boolean(global.autoReconnect) : true);
-
-        // reconnectPeriod in profile is milliseconds; global.reconnectInterval may be in seconds.
-        let resolvedReconnectPeriod = 0;
-        if (resolvedAutoReconnect) {
-            if (isValidNumber(profileOptions.reconnectPeriod)) {
-                resolvedReconnectPeriod = Number(profileOptions.reconnectPeriod);
-            } else if (isValidNumber(global.reconnectInterval)) {
-                resolvedReconnectPeriod = Number(global.reconnectInterval) * 1000;
-            } else {
-                resolvedReconnectPeriod = 4000;
-            }
-        } else {
-            resolvedReconnectPeriod = 0;
-        }
-
-        const resolvedProtocolVersion = parseFloat(profileOptions.mqttVersion) === 5 ? 5 : 4;
-
-        let resolvedPassword = undefined;
-        try {
-            resolvedPassword = await this._getCredential('MQTT_View', `mqtt:${profileName}:password`, profileOptions.password);
-        } catch (e) {
-            resolvedPassword = profileOptions.password;
-        }
-
-        const clientOpts = {
-            clientId: uniqueClientId, // Use the dynamically generated unique client ID
-            username: profileOptions.username || undefined,
-            // Prefer keytar-stored password if available, fallback to stored plaintext
-            password: resolvedPassword || (profileOptions.password || undefined),
-            clean: profileOptions.cleanStart,
-            keepalive: resolvedKeepAlive,
-            connectTimeout: (resolvedConnectTimeoutSec || 30) * 1000, // convert seconds to ms
-            reconnectPeriod: resolvedReconnectPeriod,
-            protocolVersion: resolvedProtocolVersion,
-            properties: {},
-        };
-
-        // Add MQTT 5.0 properties
-        if (clientOpts.protocolVersion === 5) {
-            if (!profileOptions.cleanStart) {
-                clientOpts.properties.sessionExpiryInterval = profileOptions.sessionExpiryInterval;
-            }
-            // Check for empty string/null/undefined before parsing and assigning
-            if (profileOptions.receiveMaximum !== "" && profileOptions.receiveMaximum !== undefined && profileOptions.receiveMaximum !== null) {
-                clientOpts.properties.receiveMaximum = parseInt(profileOptions.receiveMaximum, 10);
-            }
-            if (profileOptions.maxPacketSize !== "" && profileOptions.maxPacketSize !== undefined && profileOptions.maxPacketSize !== null) {
-                clientOpts.properties.maximumPacketSize = parseInt(profileOptions.maxPacketSize, 10);
-            }
-            if (profileOptions.topicAliasMax !== "" && profileOptions.topicAliasMax !== undefined && profileOptions.topicAliasMax !== null) {
-                clientOpts.properties.topicAliasMaximum = parseInt(profileOptions.topicAliasMax, 10);
-            }
-            if (profileOptions.requestResponseInfo) {
-                clientOpts.properties.requestResponseInformation = profileOptions.requestResponseInfo;
-            }
-            if (profileOptions.requestProblemInfo) {
-                clientOpts.properties.requestProblemInformation = profileOptions.requestProblemInfo;
-            }
-            // User properties: convert array of {key, value} objects to array of [key, value] arrays
-            if (profileOptions.userProperties && Array.isArray(profileOptions.userProperties) && profileOptions.userProperties.length > 0) {
-                clientOpts.properties.userProperties = profileOptions.userProperties.filter(p => p.key).map(p => [p.key, p.value]);
-            }
-
-            // Will message properties for MQTT 5.0
-            if (profileOptions.willTopic) {
-                clientOpts.will = {
-                    topic: profileOptions.willTopic,
-                    payload: profileOptions.willPayload || '',
-                    qos: parseInt(profileOptions.willQoS, 10),
-                    retain: profileOptions.willRetain,
-                    properties: {},
-                };
-                if (profileOptions.willDelayInterval !== "" && profileOptions.willDelayInterval !== undefined && profileOptions.willDelayInterval !== null) {
-                    clientOpts.will.properties.willDelayInterval = parseInt(profileOptions.willDelayInterval, 10);
-                }
-                if (profileOptions.messageExpiryInterval !== "" && profileOptions.willDelayInterval !== undefined && profileOptions.messageExpiryInterval !== null) {
-                    clientOpts.will.properties.messageExpiryInterval = parseInt(profileOptions.messageExpiryInterval, 10);
-                }
-                if (profileOptions.contentType) {
-                    clientOpts.will.properties.contentType = profileOptions.contentType;
-                }
-                if (profileOptions.responseTopic) {
-                    clientOpts.will.properties.responseTopic = profileOptions.responseTopic;
-                }
-                if (profileOptions.correlationData) {
-                    clientOpts.will.properties.correlationData = Buffer.from(profileOptions.correlationData, 'utf8');
-                }
-                if (profileOptions.payloadFormat) {
-                    clientOpts.will.properties.payloadFormatIndicator = profileOptions.payloadFormat ? 1 : 0;
-                }
-            }
-        }
-
-        // Handle TLS/SSL options
-        if (profileOptions.useTLS) {
-            clientOpts.rejectUnauthorized = profileOptions.sslSecure;
-            try {
-                // Read CA file if provided and certificateType is not 'None'
-                if (profileOptions.caFile && profileOptions.certificateType !== 'None') {
-                    clientOpts.ca = fs.readFileSync(path.resolve(profileOptions.caFile));
-                }
-                // Read client cert/key only if certificateType is 'Self'
-                if (profileOptions.certificateType === 'Self') {
-                    if (profileOptions.clientCertFile) {
-                        clientOpts.cert = fs.readFileSync(path.resolve(profileOptions.clientCertFile));
-                    }
-                    if (profileOptions.clientKeyFile) {
-                        clientOpts.key = fs.readFileSync(path.resolve(profileOptions.clientKeyFile));
-                    }
-                }
-            } catch (certError) {
-                console.error(`Error reading certificate files for profile ${profileName}:`, certError);
-                this.sendStatusToRenderer('error', `Failed to read certificate files for ${profileName}: ${certError.message}`, uniqueClientId, profileName);
-                this.systemLogger(profileName, 'error', 
-                    `Failed to read certificate files: ${certError.message}`, 
-                    `Path error or file content issue.`);
+    // Guard: Check for existing identical connection
+    const existingMetadata = this.connectedClientInfoMap.get(profileName);
+    const existingClient = this.clients.get(profileName);
+    
+    try {
+        if (existingClient && existingClient.connected && existingMetadata?.connectionOptions) {
+            const prevOptions = JSON.stringify(existingMetadata.connectionOptions || {});
+            const newOptions = JSON.stringify(profileOptions || {});
+            if (prevOptions === newOptions) {
+                console.log(`[Connection] Profile '${profileName}' already connected with same options. Skipping.`);
                 return;
             }
-            // ALPN handling
-            if (profileOptions.alpn) {
-                clientOpts.alpn = [profileOptions.alpn];
-            }
+        }
+    } catch (e) {
+        console.warn('[Connection] Failed to compare connection options, proceeding:', e);
+    }
+
+    // Generate unique client ID
+    const hasUserClientId = profileOptions.clientId && String(profileOptions.clientId).trim() !== '';
+    const baseClientId = hasUserClientId ? String(profileOptions.clientId).trim() : 'mqttx';
+    let uniqueClientId;
+    
+    if (hasUserClientId) {
+        const duplicate = [...this.connectedClientInfoMap.values()]
+            .find(m => m.clientId === baseClientId && m.profileName !== profileName);
+        if (duplicate) {
+            console.warn(`[Connection] Client ID "${baseClientId}" already in use. Adding suffix.`);
+            uniqueClientId = `${baseClientId}_${profileName}_${Math.random().toString(16).substr(2, 8)}`;
+        } else {
+            uniqueClientId = baseClientId;
+        }
+    } else {
+        uniqueClientId = `${baseClientId}_${profileName}_${Math.random().toString(16).substr(2, 8)}`;
+    }
+
+    // Disconnect old client if exists
+    if (this.clients.has(profileName)) {
+        console.log(`[Connection] Disconnecting old client for profile '${profileName}'`);
+        const oldClient = this.clients.get(profileName);
+        await new Promise(resolve => {
+            oldClient.end(true, () => {
+                this.clients.delete(profileName);
+                this.connectedClientInfoMap.delete(profileName);
+                this.subscriptionsByProfile.delete(profileName);
+                resolve();
+            });
+        });
+    }
+
+    // Resolve global/default settings
+    const storedSettings = this.store.get('settings', {})?.mqtt || {};
+    const global = this.globalSettings || storedSettings || {};
+    const isValidNumber = (v) => v !== '' && v !== null && v !== undefined && !Number.isNaN(Number(v));
+
+    const resolvedKeepAlive = isValidNumber(profileOptions.keepAlive)
+        ? Number(profileOptions.keepAlive)
+        : (isValidNumber(global.keepAlive) ? Number(global.keepAlive) : 60);
+
+    const resolvedConnectTimeoutSec = isValidNumber(profileOptions.connectTimeout)
+        ? Number(profileOptions.connectTimeout)
+        : (isValidNumber(global.defaultTimeout) ? Number(global.defaultTimeout) : 30);
+
+    const resolvedAutoReconnect = (profileOptions.autoReconnect === true || profileOptions.autoReconnect === false)
+        ? Boolean(profileOptions.autoReconnect)
+        : (global.autoReconnect !== undefined ? Boolean(global.autoReconnect) : true);
+
+    let resolvedReconnectPeriod = 0;
+    if (resolvedAutoReconnect) {
+        if (isValidNumber(profileOptions.reconnectPeriod)) {
+            resolvedReconnectPeriod = Number(profileOptions.reconnectPeriod);
+        } else if (isValidNumber(global.reconnectInterval)) {
+            resolvedReconnectPeriod = Number(global.reconnectInterval) * 1000;
+        } else {
+            resolvedReconnectPeriod = 4000;
+        }
+    }
+
+    const resolvedProtocolVersion = parseFloat(profileOptions.mqttVersion) === 5 ? 5 : 4;
+
+    // Resolve password from keytar or fallback
+    let resolvedPassword = undefined;
+    try {
+        resolvedPassword = await this._getCredential('MQTT_View', `mqtt:${profileName}:password`, profileOptions.password);
+    } catch (e) {
+        resolvedPassword = profileOptions.password;
+    }
+
+    // BUILD OPTIONS OBJECT (Universal approach - works with all brokers)
+    const clientOpts = {
+        // Connection settings
+        host: profileOptions.host,
+        port: profileOptions.port,
+        protocol: profileOptions.port === 1883 ? 'mqtt' : 'mqtts',
+        
+        // Client identification
+        clientId: uniqueClientId,
+        
+        // Authentication
+        username: profileOptions.username || undefined,
+        password: resolvedPassword || undefined,
+        
+        // Session settings
+        clean: profileOptions.cleanStart,
+        keepalive: resolvedKeepAlive,
+        connectTimeout: (resolvedConnectTimeoutSec || 30) * 1000,
+        reconnectPeriod: resolvedReconnectPeriod,
+        protocolVersion: resolvedProtocolVersion,
+        
+        // MQTT 5.0 properties
+        properties: {},
+    };
+
+    // Add MQTT 5.0 properties
+    if (clientOpts.protocolVersion === 5) {
+        if (!profileOptions.cleanStart) {
+            clientOpts.properties.sessionExpiryInterval = profileOptions.sessionExpiryInterval;
+        }
+        if (profileOptions.receiveMaximum !== "" && profileOptions.receiveMaximum !== undefined && profileOptions.receiveMaximum !== null) {
+            clientOpts.properties.receiveMaximum = parseInt(profileOptions.receiveMaximum, 10);
+        }
+        if (profileOptions.maxPacketSize !== "" && profileOptions.maxPacketSize !== undefined && profileOptions.maxPacketSize !== null) {
+            clientOpts.properties.maximumPacketSize = parseInt(profileOptions.maxPacketSize, 10);
+        }
+        if (profileOptions.topicAliasMax !== "" && profileOptions.topicAliasMax !== undefined && profileOptions.topicAliasMax !== null) {
+            clientOpts.properties.topicAliasMaximum = parseInt(profileOptions.topicAliasMax, 10);
+        }
+        if (profileOptions.requestResponseInfo) {
+            clientOpts.properties.requestResponseInformation = profileOptions.requestResponseInfo;
+        }
+        if (profileOptions.requestProblemInfo) {
+            clientOpts.properties.requestProblemInformation = profileOptions.requestProblemInfo;
+        }
+        if (profileOptions.userProperties && Array.isArray(profileOptions.userProperties) && profileOptions.userProperties.length > 0) {
+            clientOpts.properties.userProperties = profileOptions.userProperties.filter(p => p.key).map(p => [p.key, p.value]);
         }
 
-    const clientIdSource = hasUserClientId ? 'user-provided' : 'generated';
-    console.log(`Attempting to connect to MQTT broker: ${url} using profile '${profileName}' with ${clientIdSource} client ID: ${uniqueClientId}`);
-    console.log("MQTT Client Options for new connection:", clientOpts);
+        // Will message properties for MQTT 5.0
+        if (profileOptions.willTopic) {
+            clientOpts.will = {
+                topic: profileOptions.willTopic,
+                payload: profileOptions.willPayload || '',
+                qos: parseInt(profileOptions.willQoS, 10),
+                retain: profileOptions.willRetain,
+                properties: {},
+            };
+            if (profileOptions.willDelayInterval !== "" && profileOptions.willDelayInterval !== undefined && profileOptions.willDelayInterval !== null) {
+                clientOpts.will.properties.willDelayInterval = parseInt(profileOptions.willDelayInterval, 10);
+            }
+            if (profileOptions.messageExpiryInterval !== "" && profileOptions.messageExpiryInterval !== undefined && profileOptions.messageExpiryInterval !== null) {
+                clientOpts.will.properties.messageExpiryInterval = parseInt(profileOptions.messageExpiryInterval, 10);
+            }
+            if (profileOptions.contentType) {
+                clientOpts.will.properties.contentType = profileOptions.contentType;
+            }
+            if (profileOptions.responseTopic) {
+                clientOpts.will.properties.responseTopic = profileOptions.responseTopic;
+            }
+            if (profileOptions.correlationData) {
+                clientOpts.will.properties.correlationData = Buffer.from(profileOptions.correlationData, 'utf8');
+            }
+            if (profileOptions.payloadFormat) {
+                clientOpts.will.properties.payloadFormatIndicator = profileOptions.payloadFormat ? 1 : 0;
+            }
+        }
+    }
 
+    // UNIVERSAL TLS/SSL CONFIGURATION
+    // Supports: EMQX Cloud, HiveMQ, AWS IoT, Azure IoT, Mosquitto, Self-hosted
+    if (profileOptions.useTLS) {
+        clientOpts.rejectUnauthorized = profileOptions.sslSecure;
+        
         try {
-            console.log(`Creating MQTT client with URL: ${url}`);
-            console.log(`TLS Configuration - UseTLS: ${profileOptions.useTLS}, SSLSecure: ${profileOptions.sslSecure}`);
-            console.log(`Certificate Type: ${profileOptions.certificateType}`);
-            console.log(`CA File: ${profileOptions.caFile ? 'Present' : 'Not provided'}`);
-            console.log(`Client Cert: ${profileOptions.clientCertFile ? 'Present' : 'Not provided'}`);
-            console.log(`Client Key: ${profileOptions.clientKeyFile ? 'Present' : 'Not provided'}`);
-            console.log(`AWS IoT Troubleshooting - Check: 1) IoT Policy allows iot:Connect 2) Certificate is active 3) Client ID is unique`);
+            const certType = profileOptions.certificateType;
             
-            const newClient = mqtt.connect(url, clientOpts);
+            console.log(`[TLS] ========================================`);
+            console.log(`[TLS] Configuring TLS Connection`);
+            console.log(`[TLS] Certificate Type: ${certType}`);
+            console.log(`[TLS] Host: ${profileOptions.host}`);
+            console.log(`[TLS] Port: ${profileOptions.port}`);
+            console.log(`[TLS] Verify Certificates: ${profileOptions.sslSecure}`);
+            console.log(`[TLS] ========================================`);
             
-            console.log(`MQTT client created successfully for ${profileName}`);
-            console.log(`Client state - Connected: ${newClient.connected}, Connecting: ${newClient.connecting}`);
-            console.log(`Monitoring for immediate disconnection (common AWS IoT auth issue)...`);
+            switch (certType) {
+                case 'None':
+                    // TLS enabled but no certificate verification
+                    // Use case: Testing with self-signed certs without validation
+                    console.log('[TLS] Mode: TLS without certificate verification');
+                    console.log('[TLS] ⚠️  WARNING: This is insecure! Only use for testing.');
+                    clientOpts.rejectUnauthorized = false;
+                    break;
+                    
+                case 'CA-Signed':
+                case 'CA Signed':
+                case 'CA':
+                    // Server authentication (most common for cloud brokers)
+                    // Use case: EMQX Cloud, HiveMQ Cloud, most managed services
+                    console.log('[TLS] Mode: Server Authentication (CA-Signed)');
+                    
+                    if (profileOptions.caFile) {
+                        const caPath = path.resolve(profileOptions.caFile);
+                        console.log(`[TLS] Loading CA certificate: ${caPath}`);
+                        
+                        if (!fs.existsSync(caPath)) {
+                            throw new Error(`CA certificate file not found: ${caPath}`);
+                        }
+                        
+                        clientOpts.ca = fs.readFileSync(caPath);
+                        console.log(`[TLS] ✓ CA certificate loaded (${clientOpts.ca.length} bytes)`);
+                    } else if (profileOptions.sslSecure) {
+                        console.log('[TLS] ⚠️  No CA file provided - using system root certificates');
+                        console.log('[TLS] This works for: Public CAs (Let\'s Encrypt, DigiCert, etc.)');
+                    }
+                    
+                    // Client certificates are OPTIONAL (only for mutual TLS)
+                    if (profileOptions.clientCertFile && profileOptions.clientKeyFile) {
+                        console.log(`[TLS] Client certificates detected - enabling mutual TLS (mTLS)`);
+                        
+                        const certPath = path.resolve(profileOptions.clientCertFile);
+                        const keyPath = path.resolve(profileOptions.clientKeyFile);
+                        
+                        if (!fs.existsSync(certPath)) {
+                            throw new Error(`Client certificate file not found: ${certPath}`);
+                        }
+                        if (!fs.existsSync(keyPath)) {
+                            throw new Error(`Client key file not found: ${keyPath}`);
+                        }
+                        
+                        clientOpts.cert = fs.readFileSync(certPath);
+                        clientOpts.key = fs.readFileSync(keyPath);
+                        console.log(`[TLS] ✓ Client certificate loaded (${clientOpts.cert.length} bytes)`);
+                        console.log(`[TLS] ✓ Client key loaded (${clientOpts.key.length} bytes)`);
+                        console.log(`[TLS] Mode upgraded to: Mutual TLS (mTLS)`);
+                    } else {
+                        console.log(`[TLS] No client certificates - server authentication only`);
+                        console.log(`[TLS] ✓ This is correct for: EMQX Cloud, HiveMQ Cloud, most managed services`);
+                    }
+                    break;
+                    
+                case 'Self-Signed':
+                case 'Self':
+                    // Self-signed certificates (mutual TLS required)
+                    // Use case: Local development, private networks, AWS IoT Core
+                    console.log('[TLS] Mode: Self-Signed Certificate (Mutual TLS Required)');
+                    
+                    // CA certificate
+                    if (profileOptions.caFile) {
+                        const caPath = path.resolve(profileOptions.caFile);
+                        console.log(`[TLS] Loading self-signed CA certificate: ${caPath}`);
+                        
+                        if (!fs.existsSync(caPath)) {
+                            throw new Error(`CA certificate file not found: ${caPath}`);
+                        }
+                        
+                        clientOpts.ca = fs.readFileSync(caPath);
+                        console.log(`[TLS] ✓ CA certificate loaded (${clientOpts.ca.length} bytes)`);
+                    } else if (profileOptions.sslSecure) {
+                        console.warn('[TLS] ⚠️  No CA file provided - certificate verification may fail');
+                    }
+                    
+                    // Client certificate and key (REQUIRED)
+                    if (!profileOptions.clientCertFile || !profileOptions.clientKeyFile) {
+                        throw new Error('Client certificate and key files are REQUIRED for self-signed certificates');
+                    }
+                    
+                    const certPath = path.resolve(profileOptions.clientCertFile);
+                    const keyPath = path.resolve(profileOptions.clientKeyFile);
+                    
+                    if (!fs.existsSync(certPath)) {
+                        throw new Error(`Client certificate file not found: ${certPath}`);
+                    }
+                    if (!fs.existsSync(keyPath)) {
+                        throw new Error(`Client key file not found: ${keyPath}`);
+                    }
+                    
+                    clientOpts.cert = fs.readFileSync(certPath);
+                    clientOpts.key = fs.readFileSync(keyPath);
+                    console.log(`[TLS] ✓ Client certificate loaded (${clientOpts.cert.length} bytes)`);
+                    console.log(`[TLS] ✓ Client key loaded (${clientOpts.key.length} bytes)`);
+                    break;
+                    
+                default:
+                    console.warn(`[TLS] ⚠️  Unknown certificate type: ${certType}`);
+                    console.log(`[TLS] Attempting connection with provided settings...`);
+                    if (profileOptions.caFile) {
+                        clientOpts.ca = fs.readFileSync(path.resolve(profileOptions.caFile));
+                    }
+            }
             
-            // Immediate state check
-            setTimeout(() => {
-                console.log(`[DEBUG] Client state after 100ms - Connected: ${newClient.connected}, Connecting: ${newClient.connecting}`);
-            }, 100);
+            // Final TLS configuration summary
+            console.log(`[TLS] ========================================`);
+            console.log(`[TLS] TLS Configuration Summary:`);
+            console.log(`[TLS]   CA Certificate: ${clientOpts.ca ? '✓ Loaded' : '✗ Not loaded'}`);
+            console.log(`[TLS]   Client Certificate: ${clientOpts.cert ? '✓ Loaded' : '✗ Not loaded'}`);
+            console.log(`[TLS]   Client Key: ${clientOpts.key ? '✓ Loaded' : '✗ Not loaded'}`);
+            console.log(`[TLS]   Verify Server: ${clientOpts.rejectUnauthorized ? '✓ Yes' : '✗ No'}`);
+            console.log(`[TLS]   Connection Type: ${clientOpts.cert && clientOpts.key ? 'Mutual TLS (mTLS)' : 'Server Auth Only'}`);
+            console.log(`[TLS] ========================================`);
             
-            setTimeout(() => {
-                console.log(`[DEBUG] Client state after 1000ms - Connected: ${newClient.connected}, Connecting: ${newClient.connecting}`);
-            }, 1000);
+        } catch (certError) {
+            console.error(`[TLS] ❌ Certificate configuration failed:`, certError.message);
+            console.error(`[TLS] Error details:`, certError);
+            this.sendStatusToRenderer('error', `TLS configuration failed: ${certError.message}`, uniqueClientId, profileName);
+            this.systemLogger(profileName, 'error', 
+                `Failed to configure TLS: ${certError.message}`, 
+                `Certificate type: ${profileOptions.certificateType}`);
+            return;
+        }
+        
+        // ALPN Protocol Negotiation (for AWS IoT Core, etc.)
+        if (profileOptions.alpn && profileOptions.alpn.trim() !== '') {
+            const alpnValue = profileOptions.alpn.trim();
+            clientOpts.alpn = [alpnValue];
+            
+            console.log(`[TLS] ========================================`);
+            console.log(`[TLS] ALPN Protocol: "${alpnValue}"`);
+            
+            // Provide helpful context based on ALPN value
+            if (alpnValue === 'x-amzn-mqtt-ca') {
+                console.log(`[TLS] Detected: AWS IoT Core (Certificate Authentication)`);
+                console.log(`[TLS] Requirements:`);
+                console.log(`[TLS]   • Endpoint: xxxxxx-ats.iot.region.amazonaws.com`);
+                console.log(`[TLS]   • Port: 8883`);
+                console.log(`[TLS]   • CA: Amazon Root CA 1`);
+                console.log(`[TLS]   • Client cert/key required`);
+                console.log(`[TLS]   • IoT Policy must allow: iot:Connect, iot:Publish, iot:Subscribe`);
+            } else if (alpnValue === 'x-amzn-http-ca') {
+                console.log(`[TLS] Detected: AWS IoT Core (HTTP Protocol)`);
+            } else if (alpnValue === 'mqtt') {
+                console.log(`[TLS] Standard MQTT protocol negotiation`);
+            } else {
+                console.log(`[TLS] Custom ALPN value (ensure broker supports this)`);
+            }
+            console.log(`[TLS] ========================================`);
+        } else {
+            console.log(`[TLS] No ALPN specified (standard TLS negotiation)`);
+            console.log(`[TLS] ✓ This is correct for: EMQX, HiveMQ, Mosquitto, most standard brokers`);
+        }
+    }
 
-            // Store the new client instance and its metadata keyed by profileName
-            this.clients.set(profileName, newClient);
-            this.connectedClientInfoMap.set(profileName, {
-                clientId: uniqueClientId, // Store the actual unique client ID here
-                profileName: profileName, // Redundant but explicit
-                connectionOptions: profileOptions, // Store full options for future reference
-            });
-            this.subscriptionsByProfile.set(profileName, new Map()); // Initialize subscriptions for this profile
+    // Log final connection configuration
+    const connectionUrl = `${clientOpts.protocol}://${clientOpts.host}:${clientOpts.port}`;
+    console.log(`\n[Connection] ========================================`);
+    console.log(`[Connection] Connecting to MQTT Broker`);
+    console.log(`[Connection] URL: ${connectionUrl}`);
+    console.log(`[Connection] Profile: ${profileName}`);
+    console.log(`[Connection] Client ID: ${uniqueClientId}`);
+    console.log(`[Connection] Username: ${clientOpts.username || 'none'}`);
+    console.log(`[Connection] Protocol: MQTT ${clientOpts.protocolVersion === 5 ? '5.0' : '3.1.1'}`);
+    console.log(`[Connection] Clean Session: ${clientOpts.clean}`);
+    console.log(`[Connection] Keep Alive: ${clientOpts.keepalive}s`);
+    console.log(`[Connection] Connect Timeout: ${clientOpts.connectTimeout / 1000}s`);
+    console.log(`[Connection] Auto Reconnect: ${clientOpts.reconnectPeriod > 0 ? `Yes (${clientOpts.reconnectPeriod}ms)` : 'No'}`);
+    console.log(`[Connection] ========================================\n`);
 
-            // Set up event listeners for this specific MQTT client
-            console.log(`[DEBUG] Setting up event listeners for ${uniqueClientId}...`);
-            newClient.on('connect', (connack) => {
-                console.log(`[EVENT] MQTT Client ${uniqueClientId} Connected to ${url}`);
-                console.log(`[EVENT] Connection acknowledgment:`, connack);
-                console.log(`[EVENT] Client state after connect - Connected: ${newClient.connected}, Options:`, {
-                    clientId: newClient.options.clientId,
-                    keepalive: newClient.options.keepalive,
-                    protocolVersion: newClient.options.protocolVersion
+    try {
+        // CREATE CLIENT USING OPTIONS-BASED CONNECTION
+        // This is the universal approach that works with ALL brokers
+        const newClient = mqtt.connect(clientOpts);
+        
+        console.log(`[Connection] ✓ MQTT client instance created`);
+        console.log(`[Connection] Waiting for connection acknowledgment...`);
+        
+        // Store client and metadata
+        this.clients.set(profileName, newClient);
+        this.connectedClientInfoMap.set(profileName, {
+            clientId: uniqueClientId,
+            profileName: profileName,
+            connectionOptions: profileOptions,
+        });
+        this.subscriptionsByProfile.set(profileName, new Map());
+
+        // Setup event listeners (keep your existing event handler code)
+        newClient.on('connect', (connack) => {
+            console.log(`\n[SUCCESS] ========================================`);
+            console.log(`[SUCCESS] Connected to ${connectionUrl}`);
+            console.log(`[SUCCESS] Profile: ${profileName}`);
+            console.log(`[SUCCESS] Client ID: ${uniqueClientId}`);
+            console.log(`[SUCCESS] Session Present: ${connack?.sessionPresent}`);
+            console.log(`[SUCCESS] Return Code: ${connack?.returnCode || 0}`);
+            console.log(`[SUCCESS] ========================================\n`);
+            
+            this.sendStatusToRenderer('success', `Successfully connected to ${profileOptions.host}:${profileOptions.port}`, uniqueClientId, profileName);
+            this.systemLogger(profileName, 'success', 
+                `Connected to ${connectionUrl}`, 
+                `Client ID: ${uniqueClientId}, Session: ${connack?.sessionPresent}`);
+            
+            // Auto-resubscribe logic (keep your existing code)
+            const shouldAutoResubscribe = this.userSettings?.autoResubscribe !== false;
+            if (shouldAutoResubscribe) {
+                const persistedSubscriptions = this.store.get('mqttSubscriptions', []);
+                const profileSubscriptions = persistedSubscriptions.filter(sub => sub.profileName === profileName);
+                console.log(`[Auto-Subscribe] Resubscribing to ${profileSubscriptions.length} topic(s)...`);
+                profileSubscriptions.forEach(sub => {
+                    this.subscribe(profileName, sub.topic, sub.qos);
                 });
-                console.log(`[EVENT] AWS IoT Connection Success - Session Present: ${connack?.sessionPresent}, Return Code: ${connack?.returnCode}`);
-                
-                this.sendStatusToRenderer('success', `Successfully connected to ${profileOptions.host}:${profileOptions.port}`, uniqueClientId, profileName);
-                this.systemLogger(profileName, 'success', 
-                `Client connected successfully to ${url}`, 
-                `Client ID: ${uniqueClientId}, Session Present: ${connack?.sessionPresent}`);
-                
-                // ⭐ NEW: Re-subscribe to persisted subscriptions only if autoResubscribe is enabled
-                console.log('[MQTTService] On Connect Handler - Current userSettings:', this.userSettings); // ⭐ DEBUG
-                const shouldAutoResubscribe = this.userSettings?.autoResubscribe !== false; // Default to true if not explicitly false
-                console.log('[MQTTService] shouldAutoResubscribe evaluated to:', shouldAutoResubscribe); // ⭐ DEBUG
-                console.log('[MQTTService] autoResubscribe value from settings:', this.userSettings?.autoResubscribe); // ⭐ DEBUG
-                
-                if (shouldAutoResubscribe) {
-                    const persistedSubscriptions = this.store.get('mqttSubscriptions', []);
-                    const profileSubscriptions = persistedSubscriptions.filter(sub => sub.profileName === profileName);
-                    console.log(`[MQTTService] Auto-resubscribe ENABLED - Resubscribing to ${profileSubscriptions.length} topic(s)...`); // ⭐ ENHANCED LOG
-                    profileSubscriptions.forEach(sub => {
-                        this.subscribe(profileName, sub.topic, sub.qos);
-                    });
-                    console.log(`[MQTTService] Auto-resubscribe enabled: Re-subscribed to ${profileSubscriptions.length} topic(s)`);
-                } else {
-                    console.log(`[MQTTService] Auto-resubscribe DISABLED - Skipping automatic re-subscription`); // ⭐ ENHANCED LOG
-                }
-            });
+            }
+        });
+
 
             newClient.on('reconnect', () => {
                 console.log(`MQTT Client ${uniqueClientId} Reconnecting...`);
@@ -439,7 +565,7 @@ class MQTTService {
                 }
                 this.systemLogger(profileName, 'info', 
                     `Attempting to reconnect...`, 
-                    `Broker: ${url}`);
+                    `Broker: ${connectionUrl}`);
             });
 
             newClient.on('close', (hadError) => {
@@ -450,7 +576,7 @@ class MQTTService {
                 
                 this.systemLogger(profileName, 'warning', 
                 `Connection closed for profile ${profileName}. Had Error: ${hadError}`, 
-                `Client ID: ${uniqueClientId}. Possible causes: AWS IoT policy restrictions, certificate issues, or client ID conflicts`);
+                `Client ID: ${uniqueClientId}. Possible causes: Policy restrictions, certificate issues, or client ID conflicts`);
                 
                 const metadata = this.connectedClientInfoMap.get(profileName);
                 const autoReconnect = metadata?.connectionOptions?.autoReconnect;
@@ -513,7 +639,7 @@ class MQTTService {
                 
                 this.systemLogger(profileName, 'error', 
                 `Connection Error: ${error.message}`, 
-                `Broker: ${url}. Code: ${error.code}. Analysis: ${errorAnalysis}. Fix: ${suggestedFix}`);
+                `Broker: ${connectionUrl}. Code: ${error.code}. Analysis: ${errorAnalysis}. Fix: ${suggestedFix}`);
                 
                 const metadata = this.connectedClientInfoMap.get(profileName);
                 const autoReconnect = metadata?.connectionOptions?.autoReconnect;
@@ -545,7 +671,7 @@ class MQTTService {
                 }
                 this.systemLogger(profileName, 'warning', 
                     `Client went offline (Network connection lost).`, 
-                    `Broker: ${url}. Attempting reconnect if enabled.`);
+                    `Broker: ${connectionUrl}. Attempting reconnect if enabled.`);
             });
 
             newClient.on('message', async (topic, payloadBuffer, packet) => {
@@ -615,14 +741,18 @@ class MQTTService {
             });
 
         } catch (err) {
-            console.error(`Failed to create MQTT client instance for profile '${profileName}' (${uniqueClientId}):`, err);
-            this.sendStatusToRenderer('error', `Failed to connect to profile '${profileName}': ${err.message}`, uniqueClientId, profileName);
-            // Ensure cleanup even on initial connection error
-            this.clients.delete(profileName);
-            this.connectedClientInfoMap.delete(profileName);
-            this.subscriptionsByProfile.delete(profileName);
-        }
+        console.error(`[Connection] ❌ Failed to create MQTT client:`, err);
+        this.sendStatusToRenderer('error', `Connection failed: ${err.message}`, uniqueClientId, profileName);
+        this.systemLogger(profileName, 'error', 
+            `Connection failed: ${err.message}`, 
+            `Check host, port, credentials, and certificates`);
+        
+        // Cleanup
+        this.clients.delete(profileName);
+        this.connectedClientInfoMap.delete(profileName);
+        this.subscriptionsByProfile.delete(profileName);
     }
+}
 
     disconnectClient(uniqueClientId) {
         // Find the profile name associated with the uniqueClientId

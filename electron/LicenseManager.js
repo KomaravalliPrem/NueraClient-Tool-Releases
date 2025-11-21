@@ -5,7 +5,7 @@ const { machineIdSync } = pkg;
 import Store from 'electron-store';
 
 // Secure license secret management
-let LICENSE_SECRET = process.env.LICENSE_SECRET || 'default-fallback-secret';
+let LICENSE_SECRET = process.env.LICENSE_SECRET || '123456789';
 const LICENSE_SERVER_URL = process.env.LICENSE_SERVER_URL || 'https://license-server-c29m.onrender.com';
 const store = new Store({ name: 'license-data', encryptionKey: 'your-encryption-key' });
 
