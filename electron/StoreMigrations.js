@@ -3,6 +3,9 @@
  * Handles schema versioning and data transformations between versions
  */
 
+// Export constant that tests expect
+export const CURRENT_SCHEMA_VERSION = '1.0.3';
+
 const CURRENT_VERSION = '1.0.3';
 
 /**
@@ -68,6 +71,84 @@ export const migrations = [
 ];
 
 /**
+ * Initialize store with default values
+ */
+export function initializeStore(store) {
+  if (!store.has('mqttConnections')) store.set('mqttConnections', []);
+  if (!store.has('mqttSubscriptions')) store.set('mqttSubscriptions', []);
+  if (!store.has('mqttMessages')) store.set('mqttMessages', {});
+  if (!store.has('userSettings')) {
+    store.set('userSettings', {
+      nickname: 'MQTT Developer',
+      enableNotifications: true,
+      messageRetention: 24,
+      maxMessagesPerTopic: 10000,
+    });
+  }
+  if (!store.has('_schemaVersion')) store.set('_schemaVersion', CURRENT_SCHEMA_VERSION);
+}
+
+/**
+ * Validate store integrity
+ */
+export function validateStore(store) {
+  const issues = [];
+  
+  const connections = store.get('mqttConnections', []);
+  if (Array.isArray(connections)) {
+    connections.forEach((conn, idx) => {
+      if (!conn.name || !conn.host) {
+        issues.push(`Connection at index ${idx} missing required fields`);
+      }
+    });
+  }
+  
+  const messages = store.get('mqttMessages', {});
+  Object.entries(messages).forEach(([topic, data]) => {
+    if (!Array.isArray(data)) {
+      issues.push(`Messages for topic '${topic}' must be an array`);
+    }
+  });
+  
+  return { valid: issues.length === 0, issues };
+}
+
+/**
+ * Create store backup
+ */
+export function createStoreBackup(store) {
+  return {
+    timestamp: new Date().toISOString(),
+    version: store.get('_schemaVersion', '0.0.0'),
+    data: {
+      mqttConnections: store.get('mqttConnections', []),
+      mqttSubscriptions: store.get('mqttSubscriptions', []),
+      mqttMessages: store.get('mqttMessages', {}),
+      userSettings: store.get('userSettings', {}),
+      _schemaVersion: store.get('_schemaVersion'),
+    },
+  };
+}
+
+/**
+ * Restore from backup
+ */
+export function restoreStoreFromBackup(store, backup) {
+  if (!backup || !backup.data) {
+    return { success: false, message: 'Invalid backup format' };
+  }
+  
+  try {
+    Object.entries(backup.data).forEach(([key, value]) => {
+      store.set(key, value);
+    });
+    return { success: true, message: 'Restored successfully' };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+/**
  * Run all pending migrations on store initialization
  * @param {Store} store - electron-store instance
  * @param {Function} logger - Optional logging function
@@ -110,7 +191,7 @@ export function runMigrations(store, logger = console.log) {
     logger(`[Migrations] Completed ${migrationsRun} migration(s)`);
     return true;
   } catch (err) {
-    logger('[Migrations] CRITICAL ERROR:', err);
+    console.error('[Migrations] CRITICAL ERROR:', err);
     throw err;
   }
 }

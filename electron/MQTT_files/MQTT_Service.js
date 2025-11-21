@@ -59,6 +59,19 @@ class MQTTService {
 
         console.log("MQTTService instance created.");
     }
+    /**
+ * Safe system logger that prevents crashes when logger is destroyed
+ */
+_safeLog(profileName, level, message, details) {
+    try {
+        if (this.systemLogger && typeof this.systemLogger === 'function') {
+            this._safeLog(profileName, level, message, details);
+        }
+    } catch (err) {
+        // Fallback to console if systemLogger fails
+        console.log(`[${level}] ${profileName}: ${message}`, details || '');
+    }
+}
 
     // Helper to get password from keytar or fallback to store
     async _getCredential(service, account, fallback) {
@@ -460,7 +473,7 @@ async connect(profileOptions) {
             console.error(`[TLS] ❌ Certificate configuration failed:`, certError.message);
             console.error(`[TLS] Error details:`, certError);
             this.sendStatusToRenderer('error', `TLS configuration failed: ${certError.message}`, uniqueClientId, profileName);
-            this.systemLogger(profileName, 'error', 
+            this._safeLog(profileName, 'error', 
                 `Failed to configure TLS: ${certError.message}`, 
                 `Certificate type: ${profileOptions.certificateType}`);
             return;
@@ -540,7 +553,7 @@ async connect(profileOptions) {
             console.log(`[SUCCESS] ========================================\n`);
             
             this.sendStatusToRenderer('success', `Successfully connected to ${profileOptions.host}:${profileOptions.port}`, uniqueClientId, profileName);
-            this.systemLogger(profileName, 'success', 
+            this._safeLog(profileName, 'success', 
                 `Connected to ${connectionUrl}`, 
                 `Client ID: ${uniqueClientId}, Session: ${connack?.sessionPresent}`);
             
@@ -563,7 +576,7 @@ async connect(profileOptions) {
                 if (this.connectedClientInfoMap.get(profileName)?.connectionOptions.autoReconnect) {
                     this.sendStatusToRenderer('reconnecting', `MQTT client reconnecting for profile '${profileName}' (${uniqueClientId})...`, uniqueClientId, profileName);
                 }
-                this.systemLogger(profileName, 'info', 
+                this._safeLog(profileName, 'info', 
                     `Attempting to reconnect...`, 
                     `Broker: ${connectionUrl}`);
             });
@@ -574,7 +587,7 @@ async connect(profileOptions) {
                 console.log(`[EVENT] Connection options - AutoReconnect: ${clientOpts.reconnectPeriod > 0}, ReconnectPeriod: ${clientOpts.reconnectPeriod}ms`);
                 console.log(`[EVENT] Close reason analysis - Immediate close after connect suggests: Authentication failure, Policy restriction, or Certificate mismatch`);
                 
-                this.systemLogger(profileName, 'warning', 
+                this._safeLog(profileName, 'warning', 
                 `Connection closed for profile ${profileName}. Had Error: ${hadError}`, 
                 `Client ID: ${uniqueClientId}. Possible causes: Policy restrictions, certificate issues, or client ID conflicts`);
                 
@@ -588,7 +601,7 @@ async connect(profileOptions) {
                     this.connectedClientInfoMap.delete(profileName); // Remove metadata
                     this.subscriptionsByProfile.delete(profileName); // Remove subscriptions
                     console.log(`Client ${uniqueClientId} for profile '${profileName}' fully cleaned up.`);
-                    this.systemLogger(profileName, 'success', 
+                    this._safeLog(profileName, 'success', 
                 `Connection completely closed for profile ${profileName}`, 
                 `Client ID: ${uniqueClientId}.`);
                 } else {
@@ -637,7 +650,7 @@ async connect(profileOptions) {
                 console.log(`Error Analysis: ${errorAnalysis}`);
                 console.log(`Suggested Fix: ${suggestedFix}`);
                 
-                this.systemLogger(profileName, 'error', 
+                this._safeLog(profileName, 'error', 
                 `Connection Error: ${error.message}`, 
                 `Broker: ${connectionUrl}. Code: ${error.code}. Analysis: ${errorAnalysis}. Fix: ${suggestedFix}`);
                 
@@ -669,7 +682,7 @@ async connect(profileOptions) {
                 if (this.connectedClientInfoMap.get(profileName)?.connectionOptions.autoReconnect) {
                     this.sendStatusToRenderer('reconnecting', `MQTT client offline for profile '${profileName}' (${uniqueClientId})...`, uniqueClientId, profileName);
                 }
-                this.systemLogger(profileName, 'warning', 
+                this._safeLog(profileName, 'warning', 
                     `Client went offline (Network connection lost).`, 
                     `Broker: ${connectionUrl}. Attempting reconnect if enabled.`);
             });
@@ -733,7 +746,7 @@ async connect(profileOptions) {
                 } catch (callbackErr) {
                     console.error(`[MQTT_Service.js] Error in handleIncomingMqttMessageCallback for profile '${profileName}':`, callbackErr);
                     try {
-                        this.systemLogger(profileName, 'error', `Message processing failed: ${callbackErr && callbackErr.message ? callbackErr.message : String(callbackErr)}`, `Topic: ${topic}`);
+                        this._safeLog(profileName, 'error', `Message processing failed: ${callbackErr && callbackErr.message ? callbackErr.message : String(callbackErr)}`, `Topic: ${topic}`);
                     } catch (loggerErr) {
                         console.error('[MQTT_Service.js] Failed to log system error:', loggerErr);
                     }
@@ -743,7 +756,7 @@ async connect(profileOptions) {
         } catch (err) {
         console.error(`[Connection] ❌ Failed to create MQTT client:`, err);
         this.sendStatusToRenderer('error', `Connection failed: ${err.message}`, uniqueClientId, profileName);
-        this.systemLogger(profileName, 'error', 
+        this._safeLog(profileName, 'error', 
             `Connection failed: ${err.message}`, 
             `Check host, port, credentials, and certificates`);
         
@@ -776,7 +789,7 @@ async connect(profileOptions) {
                 this.connectedClientInfoMap.delete(profileName);
                 this.subscriptionsByProfile.delete(profileName);
                 this.sendStatusToRenderer('closed', `Disconnected from ${profileName}.`, uniqueClientId, profileName);
-                this.systemLogger(profileName, 'success', 
+                this._safeLog(profileName, 'success', 
                     `Client disconnected successfully.`, 
                     `Client ID: ${uniqueClientId}`);
             });
@@ -848,7 +861,7 @@ async connect(profileOptions) {
         if (!client || !client.connected) {
             this.sendStatusToRenderer('error', `Cannot publish: Not connected to profile "${profileName}".`, null, profileName);
             console.error(`[MQTT_Service.js] Cannot publish: No active client for profile ${profileName}.`);
-            this.systemLogger(profileName, 'warning', 
+            this._safeLog(profileName, 'warning', 
                 `Publish failed: Client not connected.`, 
                 `Topic: ${topic}`);
             return;
@@ -876,7 +889,7 @@ async connect(profileOptions) {
         } catch (e) {
             this.sendStatusToRenderer('error', `Error converting payload for "${profileName}": ${e.message}`, null, profileName);
             console.error(`[MQTT_Service.js] Error converting payload for profile ${profileName}:`, e);
-            this.systemLogger(profileName, 'error', 
+            this._safeLog(profileName, 'error', 
                 `Payload conversion failed for format "${format}": ${e.message}`, 
                 `Check payload content or format selection.`);
             return;
@@ -890,7 +903,7 @@ async connect(profileOptions) {
                         console.error(`MQTTService: Error publishing to ${topic} for ${profileName} (message ${messageCount + 1}/${numMessages}):`, err);
                         if (messageCount === 0 || err.message !== this.lastPublishError) {
                             this.sendStatusToRenderer('error', `Failed to publish to "${profileName}" on topic "${topic}": ${err.message}`, client.options.clientId, profileName);
-                            this.systemLogger(profileName, 'error',
+                            this._safeLog(profileName, 'error',
                                 `Publish failed on topic "${topic}": ${err.message}`,
                                 `Message: ${messageCount + 1}/${numMessages}. QOS: ${qos}.`);
                             this.lastPublishError = err.message;
@@ -900,12 +913,12 @@ async connect(profileOptions) {
                         this.lastPublishError = null; // Clear last error if successful
                         if (numMessages === 1) {
                             this.sendStatusToRenderer('success', JSON.stringify({ key: 'publishedToTopic', params: { topic, profile: profileName } }), client.options.clientId, profileName);
-                            this.systemLogger(profileName, 'success', 
+                            this._safeLog(profileName, 'success', 
                                 `Successfully published to topic "${topic}"`, 
                                 `QOS: ${qos}. Retain: ${retain}.`);
                         } else if (messageCount + 1 < numMessages) {
                             this.sendStatusToRenderer('info', JSON.stringify({ key: 'publishingMultipleMessages', params: { count: messageCount + 1, total: numMessages, topic } }), client.options.clientId, profileName);
-                            this.systemLogger(profileName, 'info', 
+                            this._safeLog(profileName, 'info', 
                                 `Published message ${messageCount + 1}/${numMessages} to topic "${topic}"`,
                                 `Delay: ${delay}ms. QOS: ${qos}.`);
                         }
@@ -916,7 +929,7 @@ async connect(profileOptions) {
                 clearInterval(publishInterval);
                 if (numMessages > 1) {
                     this.sendStatusToRenderer('success', JSON.stringify({ key: 'finishedPublishingMessages', params: { count: numMessages, topic } }), client.options.clientId, profileName);
-                    this.systemLogger(profileName, 'success', 
+                    this._safeLog(profileName, 'success', 
                         `Finished sending ${numMessages} messages to topic "${topic}"`, 
                         `Last QOS: ${qos}. Total delay: ${numMessages * delay}ms.`);
                 }
@@ -929,7 +942,7 @@ async connect(profileOptions) {
         if (!client || !client.connected) {
             this.sendSubscriptionStatusToRenderer('error', `Cannot subscribe: Not connected to profile "${profileName}".`, profileName, topic);
             console.error(`[MQTT_Service.js] Cannot subscribe: No active client for profile ${profileName}.`);
-            this.systemLogger(profileName, 'warning', 
+            this._safeLog(profileName, 'warning', 
                 `Subscription failed for topic "${topic}": Client is not connected.`, 
                 `Attempted QoS: ${validQoS}.`);
             return;
@@ -943,7 +956,7 @@ async connect(profileOptions) {
             if (err) {
                 this.sendSubscriptionStatusToRenderer('error', `Failed to subscribe to "${topic}" for "${profileName}": ${err.message}`, profileName, topic);
                 console.error(`[MQTT_Service.js] Failed to subscribe for profile ${profileName} to topic ${topic}:`, err);
-                this.systemLogger(profileName, 'error', 
+                this._safeLog(profileName, 'error', 
                     `Failed to subscribe to topic "${topic}": ${err.message}`, 
                     `Check topic permissions or broker availability.`);
             } else {
@@ -958,7 +971,7 @@ async connect(profileOptions) {
                 profileSubscriptions.set(topic, { qos: resolvedQoS, options });
                 this.sendSubscriptionStatusToRenderer('success', `Subscribed to "${topic}" (QoS ${resolvedQoS}) for "${profileName}".`, profileName, topic);
                 console.log(`[MQTT_Service.js] Successfully subscribed to "${topic}" for profile ${profileName}. Granted:`, granted);
-                this.systemLogger(profileName, 'success', 
+                this._safeLog(profileName, 'success', 
                     `Subscribed to topic "${topic}" (QoS ${resolvedQoS})`, 
                     `Granted: ${granted.map(g => `QoS ${g.qos}`).join(', ')}`);
 
@@ -984,7 +997,7 @@ async connect(profileOptions) {
         if (!client || !client.connected) {
             this.sendSubscriptionStatusToRenderer('error', `Cannot unsubscribe: Not connected to profile "${profileName}".`, profileName, topic);
             console.error(`[MQTT_Service.js] Cannot unsubscribe: No active client for profile ${profileName}.`);
-            this.systemLogger(profileName, 'warning', 
+            this._safeLog(profileName, 'warning', 
                 `Unsubscribe failed for topic "${topic}": Client is not connected.`, 
                 `Topic: ${topic}.`);
             return;
@@ -993,7 +1006,7 @@ async connect(profileOptions) {
             if (err) {
                 this.sendSubscriptionStatusToRenderer('error', `Failed to unsubscribe from "${topic}" for "${profileName}": ${err.message}`, profileName, topic);
                 console.error(`[MQTT_Service.js] Failed to unsubscribe for profile ${profileName} from topic ${topic}:`, err);
-                this.systemLogger(profileName, 'error', 
+                this._safeLog(profileName, 'error', 
                     `Failed to unsubscribe from topic "${topic}": ${err.message}`, 
                     `Profile: ${profileName}.`);
             } else {
@@ -1007,7 +1020,7 @@ async connect(profileOptions) {
                 }
                 this.sendSubscriptionStatusToRenderer('success', `Unsubscribed from "${topic}" for "${profileName}".`, profileName, topic);
                 console.log(`[MQTT_Service.js] Successfully unsubscribed from "${topic}" for profile ${profileName}.`);
-                this.systemLogger(profileName, 'success', 
+                this._safeLog(profileName, 'success', 
                     `Unsubscribed successfully from topic "${topic}"`, 
                     `Profile: ${profileName}.`);
 

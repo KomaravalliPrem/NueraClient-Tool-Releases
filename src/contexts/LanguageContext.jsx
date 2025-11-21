@@ -395,7 +395,7 @@ const translations = {
   "tech4": "Tailwind CSS",
   "tech4Desc": "Utility-first styling for responsive UI.",
   "github": "View on GitHub",
-  "website": "NueraMQ Website",
+  "website": "MQTT View Website",
   "allRightsReserved": "All rights reserved."
 },
 };

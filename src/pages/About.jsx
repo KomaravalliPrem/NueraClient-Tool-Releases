@@ -120,7 +120,7 @@ export default function About() {
             
             {/* Website Link */}
             <button 
-               onClick={() => openExternalLink("https://www.nueramq.com")}
+               onClick={() => openExternalLink("https://main.d2vw71skdczjat.amplifyapp.com/")}
                className="flex items-center px-6 py-3 bg-[#7c3aed] dark:bg-dark-accent-purple text-white rounded-lg shadow-lg hover:bg-purple-700 dark:hover:bg-purple-600 transition duration-200 cursor-pointer">
                 <Globe className="w-5 h-5 mr-2" /> {t('website')}
             </button>
