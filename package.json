@@ -9,6 +9,10 @@
     "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
     "build": "vite build && electron-builder",
     "build:prod": "cross-env NODE_ENV=production vite build && electron-builder",
+    "build:win": "vite build && electron-builder --win",
+    "build:mac": "vite build && electron-builder --mac",
+    "build:linux": "vite build && electron-builder --linux",
+    "build:all": "vite build && electron-builder --win --mac --linux",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "jest",
@@ -71,7 +75,6 @@
   "build": {
     "appId": "com.mqttview.app",
     "productName": "MQTT-View",
-    "icon": "./src/assets/My_Icon.ico",
     "files": [
       "dist",
       "electron/main.js",
@@ -93,6 +96,9 @@
       "createStartMenuShortcut": true
     },
     "mac": {
+      "target": ["dmg", "zip"],
+      "icon": "./src/assets/My_Icon.icns",
+      "category": "public.app-category.utilities",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
@@ -100,7 +106,13 @@
     },
     "win": {
       "target": "nsis",
+      "icon": "./src/assets/My_Icon.ico",
       "requestedExecutionLevel": "asInvoker"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "icon": "./src/assets/My_Icon.png",
+      "category": "Utility"
     }
   }
 }
