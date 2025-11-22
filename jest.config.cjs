@@ -28,6 +28,17 @@ module.exports = {
   testMatch: [
     '**/__tests__/**/*.test.js',
   ],
+  projects: [
+    {
+      displayName: 'unit',
+      testEnvironment: 'node',
+      testMatch: ['<rootDir>/electron/__tests__/**/*.test.js'],
+      moduleFileExtensions: ['js'],
+      transform: {
+        '^.+\\.js$': 'babel-jest',
+      },
+    },
+  ],
   moduleFileExtensions: ['js', 'jsx', 'json'],
   testPathIgnorePatterns: ['/node_modules/', '/dist/', '/out/'],
   transformIgnorePatterns: [
