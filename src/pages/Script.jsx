@@ -267,9 +267,9 @@ const Script = () => {
                 // Not JSON, keep as text or try other heuristics if needed
             }
 
-            if (jsonHighlighting && Prism.languages) {
-                const language = Prism.languages[lang] || Prism.languages.text;
-                const highlightedHtml = Prism.highlight(output, language, lang);
+            if (jsonHighlighting && window.Prism?.languages) {
+                const language = window.Prism.languages[lang] || window.Prism.languages.text;
+                const highlightedHtml = window.Prism.highlight(output, language, lang);
                 highlightedOutputRef.current.innerHTML = highlightedHtml;
             } else {
                 // Do not inject HTML when highlighting is disabled. Use textContent for safety.

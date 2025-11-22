@@ -734,7 +734,7 @@ const Subscribe = () => {
                 language = 'markdown';
             }
 
-            const highlightedContent = Prism.highlight(String(content), Prism.languages[language] || Prism.languages.text, language);
+            const highlightedContent = window.Prism?.highlight(String(content), window.Prism?.languages[language] || window.Prism?.languages.text, language) || String(content);
 
             // Always use dangerouslySetInnerHTML for Prism-highlighted output
             return (

@@ -813,7 +813,7 @@ const Publish = () => {
                         </div>
                         <div className="overflow-auto flex-grow p-2 border dark:border-dark-border rounded bg-gray-50 dark:bg-dark-bg-tertiary">
                             <pre className={`language-${previewLanguage} line-numbers`}>
-                                <code dangerouslySetInnerHTML={{ __html: Prism.highlight(previewContent, Prism.languages[previewLanguage] || Prism.languages.text, previewLanguage) }} />
+                                <code dangerouslySetInnerHTML={{ __html: window.Prism?.highlight(previewContent, window.Prism?.languages[previewLanguage] || window.Prism?.languages.text, previewLanguage) || previewContent }} />
                             </pre>
                         </div>
                         <div className="mt-4 flex justify-end">
