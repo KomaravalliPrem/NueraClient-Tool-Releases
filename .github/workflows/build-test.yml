@@ -66,14 +66,6 @@ jobs:
         run: npm run build:win
         env:
           CI: true
-      
-      - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-installer-${{ github.run_id }}
-          path: dist/*.exe
-          retention-days: 1
-        if: failure()
 
   build-linux:
     runs-on: ubuntu-latest
@@ -95,14 +87,6 @@ jobs:
         run: npm run build:linux
         env:
           CI: true
-      
-      - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-packages-${{ github.run_id }}
-          path: dist/*.AppImage
-          retention-days: 1
-        if: failure()
 
   build-macos:
     runs-on: macos-latest
@@ -110,6 +94,12 @@ jobs:
     
     steps:
       - uses: actions/checkout@v4
+      
+      - name: Free up disk space
+        run: |
+          rm -rf /Library/Caches/Homebrew
+          rm -rf /usr/local/Cellar
+          brew cleanup
       
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -124,14 +114,6 @@ jobs:
         run: npm run build:mac
         env:
           CI: true
-      
-      - name: Upload macOS artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: macos-installer-${{ github.run_id }}
-          path: dist/*.dmg
-          retention-days: 1
-        if: failure()
 
   security:
     runs-on: ubuntu-latest
