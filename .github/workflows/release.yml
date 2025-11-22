@@ -45,26 +45,31 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
       
-      - name: Upload Windows artifacts
-        if: matrix.os == 'windows-latest'
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-installer-release
-          path: dist/*.exe
-          retention-days: 30
+      # NOTE: Artifact uploads disabled to prevent storage quota errors
+      # electron-builder generates the final release artifacts which are 
+      # available in the GitHub Releases page. No need to upload intermediates.
+      # Uncomment below if needed, but be mindful of GitHub's 5GB free storage limit.
       
-      - name: Upload macOS artifacts
-        if: matrix.os == 'macos-latest'
-        uses: actions/upload-artifact@v4
-        with:
-          name: macos-installer-release
-          path: dist/*.dmg
-          retention-days: 30
-      
-      - name: Upload Linux artifacts
-        if: matrix.os == 'ubuntu-latest'
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-packages-release
-          path: dist/*.AppImage
-          retention-days: 30
+      # - name: Upload Windows artifacts
+      #   if: matrix.os == 'windows-latest'
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: windows-installer-release
+      #     path: dist/*.exe
+      #     retention-days: 30
+      # 
+      # - name: Upload macOS artifacts
+      #   if: matrix.os == 'macos-latest'
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: macos-installer-release
+      #     path: dist/*.dmg
+      #     retention-days: 30
+      # 
+      # - name: Upload Linux artifacts
+      #   if: matrix.os == 'ubuntu-latest'
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: linux-packages-release
+      #     path: dist/*.AppImage
+      #     retention-days: 30
