@@ -20,7 +20,7 @@ const logger = {
    */
   log(...args) {
     if (isDev) {
-      console.log(...args);
+      logger.log(...args);
     }
   },
 
@@ -30,7 +30,7 @@ const logger = {
    */
   warn(...args) {
     if (isDev) {
-      console.warn(...args);
+      logger.warn(...args);
     }
   },
 
@@ -49,7 +49,7 @@ const logger = {
    */
   debug(...args) {
     if (isDev) {
-      console.debug(...args);
+      logger.debug(...args);
     }
   },
 

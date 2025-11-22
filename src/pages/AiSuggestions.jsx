@@ -4,6 +4,7 @@ import { Sparkles, SendHorizonal, Copy, Trash2, RotateCcw, Settings, AlertCircle
 import { useNavigate } from "react-router-dom";
 import BackButton from "../components/BackButton";
 import { useLanguage } from "../contexts/LanguageContext";
+import logger from '../utils/logger';
 
 const getTimestamp = () => {
   return new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
@@ -62,7 +63,7 @@ export default function AiSuggestions() {
           setMessages([getDefaultInitialMessage()]);
         }
       } catch (err) {
-        console.warn("AiSuggestions: could not load settings or history", err);
+        logger.warn("AiSuggestions: could not load settings or history", err);
         setError("Failed to load conversation history");
       }
     };
