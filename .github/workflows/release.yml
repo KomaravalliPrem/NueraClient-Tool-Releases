@@ -45,27 +45,27 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
       
-      # Upload built artifacts to GitHub Releases
-      - name: Upload Windows Installer to Release
-        if: matrix.os == 'windows-latest'
-        uses: softprops/action-gh-release@v1
-        with:
-          files: dist/*.exe
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # List built files for debugging
+      - name: List dist directory
+        run: |
+          echo "=== Contents of dist directory ==="
+          ls -la dist/ || echo "dist directory not found"
+          echo "=== Contents of dist/out directory (if exists) ==="
+          ls -la dist/out/ 2>/dev/null || echo "dist/out directory not found"
       
-      - name: Upload macOS DMG to Release
-        if: matrix.os == 'macos-latest'
-        uses: softprops/action-gh-release@v1
+      # Upload built artifacts to GitHub Releases using glob patterns
+      - name: Upload Artifacts to Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: dist/*.dmg
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      
-      - name: Upload Linux AppImage to Release
-        if: matrix.os == 'ubuntu-latest'
-        uses: softprops/action-gh-release@v1
-        with:
-          files: dist/*.AppImage
+          files: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.AppImage
+            dist/*.deb
+            dist/out/**/*.exe
+            dist/out/**/*.dmg
+            dist/out/**/*.AppImage
+            dist/out/**/*.deb
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
