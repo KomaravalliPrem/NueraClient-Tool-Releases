@@ -155,6 +155,7 @@
   "updateProfile": "Update Profile",
   "saveProfile": "Save Profile",
   "settingsSaved": "Settings saved successfully",
+  "settingsReset": "Settings reset to defaults",
   "profileSaved": "Profile saved successfully",
   "profileUpdated": "Profile updated successfully",
   "profileDeleted": "Connection profile deleted",

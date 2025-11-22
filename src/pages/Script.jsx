@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate } from 'react-router-dom';
-import Prism from "prismjs";
+import 'prismjs';
 
 // Lazy load PrismJS components to avoid syntax parsing errors
 if (typeof window !== 'undefined') {

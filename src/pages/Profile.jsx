@@ -169,9 +169,43 @@ export default function Profile() {
     };
     
     // --- Reset Logic ---
-    const handleReset = () => {
-        if (initialSettings) {
-            setSettings(initialSettings);
+    const handleReset = async () => {
+        const defaultSettings = {
+            nickname: 'MQTT Developer',
+            theme: 'Light',
+            language: 'English',
+            enableNotifications: true,
+            autoResubscribe: true,
+            autoCheckForUpdates: true,
+        };
+
+        try {
+            // Save the default settings to the backend
+            const response = await window.api.saveUserSettings(defaultSettings);
+            
+            if (response.success) {
+                // Update the UI state with defaults
+                setSettings(defaultSettings);
+                setInitialSettings(defaultSettings);
+                
+                // Apply theme
+                if (defaultSettings.theme === 'Dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+                
+                // Apply language
+                changeLanguage(defaultSettings.language);
+                
+                // Show success message
+                setSuccessMessage(t('settingsReset'));
+                setShowSuccessModal(true);
+            }
+        } catch (error) {
+            console.error('Failed to reset settings:', error);
+            setSuccessMessage(t('errorSavingSettings'));
+            setShowSuccessModal(true);
         }
     };
 

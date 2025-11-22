@@ -6,7 +6,7 @@ import { doToast } from '../utils/toastHelper';
 import { useLanguage } from '../contexts/LanguageContext';
 import logger from '../utils/logger';
 import { Plus, Pencil, Trash2, Search, Download, Trash, RefreshCcw } from 'lucide-react';
-import Prism from 'prismjs';
+import 'prismjs';
 
 // Corrected PrismJS theme import: use direct import for CSS files
 import 'prismjs/themes/prism-okaidia.css'; // A vibrant dark theme (okaidia) - This will be overridden by custom styles

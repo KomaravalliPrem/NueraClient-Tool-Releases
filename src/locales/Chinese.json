@@ -155,6 +155,7 @@
   "updateProfile": "更新配置文件",
   "saveProfile": "保存配置文件",
   "settingsSaved": "设置已成功保存",
+  "settingsReset": "设置已重置为默认值",
   "profileSaved": "配置文件已成功保存",
   "profileUpdated": "配置文件已成功更新",
   "profileDeleted": "连接配置文件已删除",

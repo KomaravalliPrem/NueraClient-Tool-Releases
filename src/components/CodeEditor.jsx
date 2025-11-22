@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import Editor from 'react-simple-code-editor';
-import Prism from "prismjs";
+import 'prismjs';
 import "./Editor.css";
 
 const CodeEditor = ({ value, onChange }) => {
