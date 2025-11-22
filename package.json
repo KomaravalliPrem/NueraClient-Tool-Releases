@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "version": "1.0.7",
+  "author": {
+    "name": "Nuera",
+    "email": "prem@huebits.in"
+  },
   "main": "electron/main.js",
   "scripts": {
     "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
@@ -112,7 +116,8 @@
     "linux": {
       "target": ["AppImage", "deb"],
       "icon": "./src/assets/My_Icon.png",
-      "category": "Utility"
+      "category": "Utility",
+      "maintainer": "Nuera <prem@huebits.in>"
     }
   }
 }
