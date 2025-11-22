@@ -1,6 +1,7 @@
 // main.js - Main process file for the Electron application
 import { app, BrowserWindow, ipcMain, dialog, shell, Menu } from 'electron';
 import path from 'path';
+import os from 'os';
 import Store from 'electron-store';
 import MQTTService from './MQTT_files/MQTT_Service.js';
 import SerialService from './Serial_files/Serial_Service.js';
@@ -783,7 +784,6 @@ app.whenReady().then(async () => {
     });
 
     ipcMain.handle('get-platform-info', () => {
-        const os = require('os');
         return {
             platform: process.platform,
             arch: process.arch,
