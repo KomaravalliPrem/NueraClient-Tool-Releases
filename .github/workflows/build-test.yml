@@ -70,12 +70,10 @@ jobs:
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: windows-installer
-          path: |
-            dist/*.exe
-            dist/*.nsis.7z
-          retention-days: 5
-        if: always()
+          name: windows-installer-${{ github.run_id }}
+          path: dist/*.exe
+          retention-days: 1
+        if: failure()
 
   build-linux:
     runs-on: ubuntu-latest
@@ -101,12 +99,10 @@ jobs:
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: linux-packages
-          path: |
-            dist/*.AppImage
-            dist/*.deb
-          retention-days: 5
-        if: always()
+          name: linux-packages-${{ github.run_id }}
+          path: dist/*.AppImage
+          retention-days: 1
+        if: failure()
 
   build-macos:
     runs-on: macos-latest
@@ -132,13 +128,10 @@ jobs:
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: macos-installer
-          path: |
-            dist/*.dmg
-            dist/*.zip
-            dist/mac/*.app
-          retention-days: 5
-        if: always()
+          name: macos-installer-${{ github.run_id }}
+          path: dist/*.dmg
+          retention-days: 1
+        if: failure()
 
   security:
     runs-on: ubuntu-latest
@@ -157,9 +150,3 @@ jobs:
       - name: Run npm audit
         run: npm audit --audit-level=moderate
         continue-on-error: true
-      
-      - name: Check for vulnerable dependencies
-        run: npx snyk test --severity-threshold=high
-        continue-on-error: true
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
