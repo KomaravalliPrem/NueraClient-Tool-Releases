@@ -3,8 +3,8 @@ name: Release to Public Repo
 on:
   push:
     tags:
-      - 'v*.*.*'  # Triggers on version tags like v1.0.7
-  workflow_dispatch:  # Allows manual trigger from GitHub UI
+      - 'v*.*.*'
+  workflow_dispatch:
 
 jobs:
   release:
@@ -38,9 +38,6 @@ jobs:
         run: npm run build:prod
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          # Uncomment below if you have Mac code signing certificates
-          # CSC_LINK: ${{ secrets.MAC_CERTS }}
-          # CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
       
       - name: Build & Publish (Linux)
         if: matrix.os == 'ubuntu-latest'
