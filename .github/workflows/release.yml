@@ -45,31 +45,27 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
       
-      # NOTE: Artifact uploads disabled to prevent storage quota errors
-      # electron-builder generates the final release artifacts which are 
-      # available in the GitHub Releases page. No need to upload intermediates.
-      # Uncomment below if needed, but be mindful of GitHub's 5GB free storage limit.
+      # Upload built artifacts to GitHub Releases
+      - name: Upload Windows Installer to Release
+        if: matrix.os == 'windows-latest'
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/*.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       
-      # - name: Upload Windows artifacts
-      #   if: matrix.os == 'windows-latest'
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: windows-installer-release
-      #     path: dist/*.exe
-      #     retention-days: 30
-      # 
-      # - name: Upload macOS artifacts
-      #   if: matrix.os == 'macos-latest'
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: macos-installer-release
-      #     path: dist/*.dmg
-      #     retention-days: 30
-      # 
-      # - name: Upload Linux artifacts
-      #   if: matrix.os == 'ubuntu-latest'
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: linux-packages-release
-      #     path: dist/*.AppImage
-      #     retention-days: 30
+      - name: Upload macOS DMG to Release
+        if: matrix.os == 'macos-latest'
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/*.dmg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Upload Linux AppImage to Release
+        if: matrix.os == 'ubuntu-latest'
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/*.AppImage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
