@@ -29,7 +29,7 @@ const CodeEditor = ({ value, onChange }) => {
             <Editor
                 value={value}
                 onValueChange={onChange}
-                highlight={code => Prism.highlight(code, Prism.languages.javascript, 'javascript')}
+                highlight={code => window.Prism?.highlight(code, window.Prism?.languages.javascript, 'javascript') || code}
                 className="editor-main"
                 padding={15}
             />

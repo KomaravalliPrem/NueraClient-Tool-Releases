@@ -719,7 +719,7 @@ const Subscribe = () => {
                 }
             } else if (format === 'XML') {
                 // XML content is already a string from MQTT_Service
-                language = Prism.languages.xml ? 'xml' : (Prism.languages.markup ? 'markup' : 'text');
+                language = window.Prism?.languages?.xml ? 'xml' : (window.Prism?.languages?.markup ? 'markup' : 'text');
             } else if (format === 'Base64') {
                 // Payload is already a Base64 string from MQTT_Service. Just display it.
                 // If you want to *display the decoded content* for Base64 in the UI,
