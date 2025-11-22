@@ -8,8 +8,13 @@ import { FaFolderOpen } from "react-icons/fa"; // Using react-icons for convenie
 import { CircleDot, Eye, Trash2 } from "lucide-react"; // Eye icon for Preview, Trash2 for deleting templates
 import Prism from 'prismjs'; // For syntax highlighting
 import 'prismjs/themes/prism-tomorrow.css'; // Dark theme for code preview
-import 'prismjs/components/prism-json'; // To highlight JSON
-import 'prismjs/components/prism-markup'; // For HTML (if you use it for preview)
+
+// Lazy load PrismJS components to avoid syntax parsing errors
+if (typeof window !== 'undefined') {
+    import('prismjs/components/prism-json').catch(() => {});
+    import('prismjs/components/prism-markup').catch(() => {});
+}
+
 import logger from '../utils/logger';
 
 // Assuming BackButton component exists at this path. Uncomment if you have this component.

@@ -12,12 +12,14 @@ import Prism from 'prismjs';
 import 'prismjs/themes/prism-okaidia.css'; // A vibrant dark theme (okaidia) - This will be overridden by custom styles
 import 'prismjs/plugins/line-numbers/prism-line-numbers.css'; // For line numbers in code blocks
 
-// Import only necessary PrismJS components to avoid resolution issues
-import 'prismjs/components/prism-json';
-import 'prismjs/components/prism-markdown';
-import 'prismjs/components/prism-css'; // Added for CSS highlighting if needed
-import 'prismjs/components/prism-javascript'; // Added for JS highlighting if needed
-import 'prismjs/components/prism-markup'; // For HTML/XML, useful for generic markup highlighting
+// Lazy load PrismJS components to avoid syntax parsing errors
+if (typeof window !== 'undefined') {
+    import('prismjs/components/prism-json').catch(() => {});
+    import('prismjs/components/prism-markdown').catch(() => {});
+    import('prismjs/components/prism-css').catch(() => {});
+    import('prismjs/components/prism-javascript').catch(() => {});
+    import('prismjs/components/prism-markup').catch(() => {});
+}
 
 
 // Utility function to format timestamp

@@ -1,8 +1,13 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate } from 'react-router-dom';
 import Prism from "prismjs";
-import "prismjs/components/prism-javascript";
-import "prismjs/components/prism-json";
+
+// Lazy load PrismJS components to avoid syntax parsing errors
+if (typeof window !== 'undefined') {
+    import('prismjs/components/prism-javascript').catch(() => {});
+    import('prismjs/components/prism-json').catch(() => {});
+}
+
 import CodeEditor from '../components/CodeEditor';
 
 import { FiUpload, FiSave, FiPlay, FiPlus, FiEdit, FiTrash } from "react-icons/fi"; // For icons

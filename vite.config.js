@@ -20,6 +20,9 @@ export default defineConfig({
       '~electron': path.resolve(__dirname, './electron'),
     },
   },
+  optimizeDeps: {
+    exclude: ['prismjs']
+  },
   define: {
     'import.meta.env.VITE_MODE': JSON.stringify(process.env.NODE_ENV || 'development'),
     global: 'globalThis',
