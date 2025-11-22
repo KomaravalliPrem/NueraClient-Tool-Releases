@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { doToast } from "../utils/toastHelper";
 import { Settings as SettingsIcon, Zap, Server, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext'; 
+import logger from '../utils/logger';
 
 // --- Back Button Component (Moved Inline to Fix Import Error) ---
 const BackButton = ({ to = '/', label = 'Back' }) => (
@@ -103,7 +104,7 @@ export default function Settings() {
         if (typeof window.api !== 'undefined') {
             loadSettings();
         } else {
-            console.warn('window.api not found. Using default settings.');
+            logger.warn('window.api not found. Using default settings.');
             setIsLoading(false);
         }
     }, []);
@@ -125,7 +126,7 @@ export default function Settings() {
                     window.appSettings = settings;
                     window.dispatchEvent(new CustomEvent('app-settings-changed', { detail: settings }));
                 } catch (e) {
-                    console.warn('Failed to broadcast settings to window', e);
+                    logger.warn('Failed to broadcast settings to window', e);
                 }
 
                 doToast.t.success('settingsSaved');

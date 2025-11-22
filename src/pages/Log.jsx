@@ -3,6 +3,7 @@ import { FileText, Download, Trash2, XCircle, AlertTriangle, CheckCircle, Info, 
 import BackButton from "../components/BackButton"; 
 import { doToast } from '../utils/toastHelper';
 import { useLanguage } from "../contexts/LanguageContext";
+import logger from '../utils/logger';
 
 const Log = () => {
   const { t } = useLanguage();
@@ -204,7 +205,7 @@ const Log = () => {
     
     if (window.api && window.api.onNewMqttMessage) {
       const cleanup = window.api.onNewMqttMessage((messageData) => {
-        console.log("Log.jsx: Received new real-time MQTT message:", messageData);
+        logger.log("Log.jsx: Received new real-time MQTT message:", messageData);
         const newLog = mapMqttMessageToLogEntry(messageData);
         setMqttLogs((prevLogs) => [newLog, ...prevLogs]);
       });
@@ -213,7 +214,7 @@ const Log = () => {
     
     if (window.api && window.api.onNewSystemLog) {
       const cleanupSystem = window.api.onNewSystemLog((logData) => {
-        console.log("Log.jsx: Received new real-time System log:", logData);
+        logger.log("Log.jsx: Received new real-time System log:", logData);
         const newLog = mapSystemMessageToLogEntry(logData);
         setSystemLogs((prevLogs) => [newLog, ...prevLogs]);
       });

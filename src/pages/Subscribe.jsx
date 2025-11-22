@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doToast } from '../utils/toastHelper';
 import { useLanguage } from '../contexts/LanguageContext';
+import logger from '../utils/logger';
 import { Plus, Pencil, Trash2, Search, Download, Trash, RefreshCcw } from 'lucide-react';
 import Prism from 'prismjs';
 
@@ -26,7 +27,7 @@ const formatTimestamp = (isoString) => {
         const date = new Date(isoString);
         return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) + '.' + date.getMilliseconds().toString().padStart(3, '0');
     } catch (e) {
-        console.error("Error formatting timestamp:", e);
+        logger.error("Error formatting timestamp:", e);
         return isoString; // Return original if parsing fails
     }
 };
@@ -77,7 +78,7 @@ const Subscribe = () => {
     // Load initial data (connections, persisted subscriptions, connected client info, persisted messages)
     const loadInitialData = useCallback(async () => {
         if (!isApiReady || !window.api) {
-            console.warn("View: API not ready for initial data load.");
+            logger.warn("View: API not ready for initial data load.");
             return;
         }
         try {
@@ -113,12 +114,12 @@ const Subscribe = () => {
             const userSettings = await window.api.getUserSettings();
             const shouldAutoResubscribe = userSettings?.autoResubscribe !== false; // Default to true
             
-            console.log('[Subscribe.jsx] loadInitialData: shouldAutoResubscribe =', shouldAutoResubscribe); // ⭐ DEBUG
+            logger.log('[Subscribe.jsx] loadInitialData: shouldAutoResubscribe =', shouldAutoResubscribe); // ⭐ DEBUG
 
             // Attempt to subscribe to these restored topics IF they are listed as *persisted* and the profile is *connected*
             // This ensures that topics saved by the user are re-subscribed upon app launch/reconnection (if autoResubscribe enabled)
             if (shouldAutoResubscribe) {
-                console.log('[Subscribe.jsx] loadInitialData: Auto-resubscribe ENABLED - Re-subscribing to persisted topics'); // ⭐ DEBUG
+                logger.log('[Subscribe.jsx] loadInitialData: Auto-resubscribe ENABLED - Re-subscribing to persisted topics'); // ⭐ DEBUG
                 persistedSubs.forEach(sub => {
                     if (initialClientStates.has(sub.profileName)) {
                         // Check if it's NOT already live subscribed (to avoid redundant subscribe calls on app start if already active)
@@ -131,7 +132,7 @@ const Subscribe = () => {
                     }
                 });
             } else {
-                console.log('[Subscribe.jsx] loadInitialData: Auto-resubscribe DISABLED - Skipping auto-subscription on load'); // ⭐ DEBUG
+                logger.log('[Subscribe.jsx] loadInitialData: Auto-resubscribe DISABLED - Skipping auto-subscription on load'); // ⭐ DEBUG
             }
 
         } catch (error) {
@@ -201,17 +202,17 @@ const Subscribe = () => {
                         const userSettings = await window.api.getUserSettings();
                         const shouldAutoResubscribe = userSettings?.autoResubscribe !== false; // Default to true
                         
-                        console.log('[Subscribe.jsx] handleMqttStatus: shouldAutoResubscribe =', shouldAutoResubscribe); // ⭐ DEBUG
+                        logger.log('[Subscribe.jsx] handleMqttStatus: shouldAutoResubscribe =', shouldAutoResubscribe); // ⭐ DEBUG
                         
                         if (shouldAutoResubscribe && !wasPreviouslyConnected) {
                             // Find all saved subscriptions for this profile
                             const subsToResubscribe = savedSubscriptions.filter(s => s.profileName === profileName);
-                            console.log(`[Subscribe.jsx] Auto-resubscribe ENABLED: Resubscribing to ${subsToResubscribe.length} topic(s) for profile ${profileName}`); // ⭐ DEBUG
+                            logger.log(`[Subscribe.jsx] Auto-resubscribe ENABLED: Resubscribing to ${subsToResubscribe.length} topic(s) for profile ${profileName}`); // ⭐ DEBUG
                             subsToResubscribe.forEach(sub => {
                                 window.api.mqttSubscribe(sub.profileName, sub.topic, sub.qos, sub.options || {});
                             });
                         } else if (!shouldAutoResubscribe) {
-                            console.log(`[Subscribe.jsx] Auto-resubscribe DISABLED: Skipping automatic re-subscription for profile ${profileName}`); // ⭐ DEBUG
+                            logger.log(`[Subscribe.jsx] Auto-resubscribe DISABLED: Skipping automatic re-subscription for profile ${profileName}`); // ⭐ DEBUG
                         }
                     } catch (error) {
                         console.error('[Subscribe.jsx] Error checking autoResubscribe setting:', error);
@@ -254,7 +255,7 @@ const Subscribe = () => {
 
         // Defensive: if still missing, skip processing
         if (!profileName || !topic) {
-            console.warn('View: Received mqtt message with missing profileName/topic, ignoring.', incoming);
+            logger.warn('View: Received mqtt message with missing profileName/topic, ignoring.', incoming);
             return;
         }
 
@@ -415,7 +416,7 @@ const Subscribe = () => {
             // Ensure valid QoS value (0, 1, or 2), default to 0 if undefined or invalid
             const qosValue = subQos !== undefined && subQos !== '' ? parseInt(subQos, 10) : 0;
             if (![0, 1, 2].includes(qosValue)) {
-                console.warn(`Invalid QoS value ${qosValue}, defaulting to 0`);
+                logger.warn(`Invalid QoS value ${qosValue}, defaulting to 0`);
             }
             const finalQoS = [0, 1, 2].includes(qosValue) ? qosValue : 0;
             const newSubscription = { profileName: subProfileName, topic: subTopic, qos: finalQoS, options: {} };
@@ -710,7 +711,7 @@ const Subscribe = () => {
                     content = JSON.stringify(JSON.parse(rawPayload), null, 2);
                     language = 'json';
                 } catch (e) {
-                    console.warn("Payload marked as JSON but invalid, rendering as plain text:", e);
+                    logger.warn("Payload marked as JSON but invalid, rendering as plain text:", e);
                     // Fallback to plain text if JSON parsing fails
                     language = 'text';
                 }

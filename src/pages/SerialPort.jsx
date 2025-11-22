@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { doToast } from "../utils/toastHelper";
 import { useLanguage } from '../contexts/LanguageContext';
+import logger from '../utils/logger';
 import styled from 'styled-components';
 import { RefreshCcw } from 'lucide-react';
 
@@ -294,22 +295,22 @@ const Iot_devices = () => {
   }, []);
 
   useEffect(() => {
-    console.log("Iot_devices: Checking window.api readiness...");
+    logger.log("Iot_devices: Checking window.api readiness...");
     if (window.api) {
-      console.log("Iot_devices: window.api IS available. Setting isApiReady to true.");
+      logger.log("Iot_devices: window.api IS available. Setting isApiReady to true.");
       setIsApiReady(true);
     } else {
-      console.log("Iot_devices: window.api NOT yet available.");
+      logger.log("Iot_devices: window.api NOT yet available.");
     }
   }, []);
 
   const fetchPorts = useCallback(async () => {
     if (!isApiReady) {
-      console.warn("Iot_devices: Skipping fetchPorts, API not ready.");
+      logger.warn("Iot_devices: Skipping fetchPorts, API not ready.");
       return;
     }
     try {
-      console.log('Frontend: Requesting serial-list-ports...');
+      logger.log('Frontend: Requesting serial-list-ports...');
       const portList = await window.api.listSerialPorts();
       setPorts(portList);
       if (portList.length > 0 && (!selectedPortPath || !portList.some(p => p.path === selectedPortPath))) {
@@ -323,13 +324,13 @@ const Iot_devices = () => {
 
   const loadSubscriptions = useCallback(async () => {
     if (!isApiReady || !window.api || !window.api.getPersistedSubscriptions) {
-      console.warn("Iot_devices: API not ready for loading subscriptions.");
+      logger.warn("Iot_devices: API not ready for loading subscriptions.");
       return;
     }
     try {
       const subs = await window.api.getPersistedSubscriptions();
       setSavedSubscriptions(subs || []);
-      console.log("Iot_devices: Loaded persisted subscriptions for topic selection:", subs);
+      logger.log("Iot_devices: Loaded persisted subscriptions for topic selection:", subs);
     } catch (error) {
       console.error("Iot_devices: Error loading subscriptions:", error);
       doToast.t.error('failedToLoadSubscriberTopics');
@@ -339,13 +340,13 @@ const Iot_devices = () => {
 
   const getInitialSerialStatus = useCallback(async () => {
     if (!isApiReady) {
-      console.warn("Iot_devices: Skipping getInitialSerialStatus, API not ready.");
+      logger.warn("Iot_devices: Skipping getInitialSerialStatus, API not ready.");
       return;
     }
     try {
-      console.log('Frontend: Requesting initial serial port status...');
+      logger.log('Frontend: Requesting initial serial port status...');
       const status = await window.api.getSerialPortStatus();
-      console.log('Frontend: Initial serial status received:', status);
+      logger.log('Frontend: Initial serial status received:', status);
 
       setIsPortOpen(status.isOpen);
 
@@ -372,7 +373,7 @@ const Iot_devices = () => {
   }, [isApiReady]);
 
   useEffect(() => {
-    console.log("Iot_devices: Main useEffect triggered. isApiReady:", isApiReady);
+    logger.log("Iot_devices: Main useEffect triggered. isApiReady:", isApiReady);
     if (isApiReady) {
       // Initialize all data and status from the main process
       const initializeAllData = async () => {
@@ -402,7 +403,7 @@ const Iot_devices = () => {
       });
 
       const cleanupStatus = window.api.onSerialStatusChange((status, message, path) => {
-        console.log('Serial Status:', status, message);
+        logger.log('Serial Status:', status, message);
         const timestamp = new Date().toLocaleTimeString();
         setReceivedDataLog(prev => [...prev, { type: 'info', message: `STATUS: ${message}`, timestamp }]);
         doToast.t.info('serialPortStatus', { message });
@@ -415,13 +416,13 @@ const Iot_devices = () => {
 
       // Cleanup function for useEffect
       return () => {
-        console.log("Iot_devices: Cleaning up serial port listeners.");
+        logger.log("Iot_devices: Cleaning up serial port listeners.");
         cleanupData();
         cleanupError();
         cleanupStatus();
       };
     } else {
-      console.log("Iot_devices: Deferring initial data load and listener setup until API is ready.");
+      logger.log("Iot_devices: Deferring initial data load and listener setup until API is ready.");
     }
   }, [isApiReady, fetchPorts, getInitialSerialStatus, loadSubscriptions, scrollToBottom]);
 
@@ -446,10 +447,10 @@ const Iot_devices = () => {
         mqttRetain: mqttRetain,
       };
       // Log the configToSave object
-      console.log('Iot_devices.jsx: configToSave object:', JSON.stringify(configToSave, null, 2));
+      logger.log('Iot_devices.jsx: configToSave object:', JSON.stringify(configToSave, null, 2));
       // Save config to main process store
       window.api.saveLastSerialConfig(configToSave);
-      console.log('Frontend: Saving serial config to store.');
+      logger.log('Frontend: Saving serial config to store.');
 
       // Send MQTT bridge config to main process to manage background bridging
       const bridgeConfigToSend = { // Create a separate object for clarity
@@ -459,10 +460,10 @@ const Iot_devices = () => {
         qos: mqttQos,
         retain: mqttRetain
       };
-      console.log('Iot_devices.jsx: Sending MQTT bridge config to main process:', JSON.stringify(bridgeConfigToSend, null, 2)); // ⭐ NEW DEBUG LOG
+      logger.log('Iot_devices.jsx: Sending MQTT bridge config to main process:', JSON.stringify(bridgeConfigToSend, null, 2)); // ⭐ NEW DEBUG LOG
 
       window.api.serialSetMqttBridgeConfig(bridgeConfigToSend);
-      console.log('Frontend: Sending MQTT bridge config to SerialService in main process.');
+      logger.log('Frontend: Sending MQTT bridge config to SerialService in main process.');
 
     }, 500); // Debounce to prevent excessive IPC calls
 
@@ -568,10 +569,10 @@ const Iot_devices = () => {
     // Extract profile name from the selected value
     const selectedSub = savedSubscriptions.find(sub => sub.topic === selectedValue);
     if (selectedSub) {
-      console.log(`Iot_devices.jsx: Topic selected: "${selectedValue}", Extracted Profile Name: "${selectedSub.profileName}"`); // ⭐ NEW DEBUG LOG
+      logger.log(`Iot_devices.jsx: Topic selected: "${selectedValue}", Extracted Profile Name: "${selectedSub.profileName}"`); // ⭐ NEW DEBUG LOG
       setMqttBridgeProfileName(selectedSub.profileName);
     } else {
-      console.warn(`Iot_devices.jsx: No matching subscription found for topic: "${selectedValue}". Setting profile name to empty.`); // ⭐ NEW DEBUG LOG
+      logger.warn(`Iot_devices.jsx: No matching subscription found for topic: "${selectedValue}". Setting profile name to empty.`); // ⭐ NEW DEBUG LOG
       setMqttBridgeProfileName(''); // Clear if no matching subscription
     }
   };

@@ -8,6 +8,7 @@ import CodeEditor from '../components/CodeEditor';
 import { FiUpload, FiSave, FiPlay, FiPlus, FiEdit, FiTrash } from "react-icons/fi"; // For icons
 import { doToast } from "../utils/toastHelper";
 import { useLanguage } from "../contexts/LanguageContext";
+import logger from '../utils/logger';
 
 // Default script template - defined outside component to avoid recreation
 const DEFAULT_SCRIPT_CONTENT = String.raw`/**
@@ -115,7 +116,7 @@ const Script = () => {
     // Use effect to save when script, input, or format changes
     useEffect(() => {
         if (isApiReady && dataLoaded) {  // Only save if API is ready and data is loaded
-            console.log('Saving script data:', { script, input, inputFormat });
+            logger.log('Saving script data:', { script, input, inputFormat });
             saveScriptData();
         }
     }, [script, input, inputFormat, saveScriptData, isApiReady, dataLoaded]);
@@ -124,7 +125,7 @@ const Script = () => {
     useEffect(() => {
         if (window.api) {
             setIsApiReady(true);
-            console.log("Script: window.api is ready.");
+            logger.log("Script: window.api is ready.");
 
             const fetchInitialData = async () => {
                 try {
@@ -136,7 +137,7 @@ const Script = () => {
 
                     // Load last script data
                     const lastScriptData = await window.api.getLastScriptData();
-                    console.log('Loaded last script data:', lastScriptData);
+                    logger.log('Loaded last script data:', lastScriptData);
                     if (lastScriptData) {
                         if (lastScriptData.script) {
                             setScript(lastScriptData.script);
@@ -200,7 +201,7 @@ const Script = () => {
                         setJsonHighlighting(newSettings?.app?.jsonHighlighting ?? true);
                     });
                 } catch (e) {
-                    console.warn('Script.jsx: failed to subscribe to onSettingsUpdated', e);
+                    logger.warn('Script.jsx: failed to subscribe to onSettingsUpdated', e);
                 }
             }
 
@@ -220,7 +221,7 @@ const Script = () => {
             };
 
         } else {
-            console.warn("Script: window.api NOT ready. Retrying...");
+            logger.warn("Script: window.api NOT ready. Retrying...");
         }
     }, []);
 
@@ -297,7 +298,7 @@ const Script = () => {
 
             // Show execution state immediately
             setOutput(t('executingScriptAwaiting'));
-            console.log('Running script with payload:', payloadToSend);
+            logger.log('Running script with payload:', payloadToSend);
 
             // Send script and input to main process for sandboxed execution
             const result = await window.api.runScriptInSandbox(script, payloadToSend, "publish", 0);

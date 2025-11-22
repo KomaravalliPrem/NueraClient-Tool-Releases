@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import logger from '../utils/logger';
 
 const translations = {
   English: {
@@ -412,13 +413,13 @@ try {
       translations[name] = mod.default || mod;
     } catch (e) {
       // ignore malformed locale files
-      console.warn('Failed to load locale', p, e);
+      logger.warn('Failed to load locale', p, e);
     }
   });
 } catch (e) {
   // import.meta.glob may not be available in some test environments — ignore safely
   // eslint-disable-next-line no-console
-  console.warn('Locale auto-loader not available in this environment', e);
+  logger.warn('Locale auto-loader not available in this environment', e);
 }
 
 const LanguageContext = createContext();

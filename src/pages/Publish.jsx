@@ -10,6 +10,7 @@ import Prism from 'prismjs'; // For syntax highlighting
 import 'prismjs/themes/prism-tomorrow.css'; // Dark theme for code preview
 import 'prismjs/components/prism-json'; // To highlight JSON
 import 'prismjs/components/prism-markup'; // For HTML (if you use it for preview)
+import logger from '../utils/logger';
 
 // Assuming BackButton component exists at this path. Uncomment if you have this component.
 // import BackButton from "../components/BackButton";
@@ -85,9 +86,9 @@ const Publish = () => {
     useEffect(() => {
         if (window.api) {
             setIsApiReady(true);
-            console.log("Publish: window.api is ready.");
+            logger.log("Publish: window.api is ready.");
         } else {
-            console.log("Publish: window.api NOT ready.");
+            logger.log("Publish: window.api NOT ready.");
             setTimeout(() => doToast.t.error('electronApiNotAvailable'), 0);
         }
     }, []);
@@ -95,13 +96,13 @@ const Publish = () => {
     // Callback to load all saved connections from Electron Store
     const loadConnections = useCallback(async () => {
         if (!isApiReady || !window.api || !window.api.getConnections) {
-            console.warn("Publish: API not ready for loading connections.");
+            logger.warn("Publish: API not ready for loading connections.");
             return;
         }
         try {
             const storedConnections = await window.api.getConnections();
             setConnections(storedConnections || []);
-            console.log("Publish: Connections loaded:", storedConnections);
+            logger.log("Publish: Connections loaded:", storedConnections);
         } catch (error) {
             console.error("Publish: Error loading connections:", error);
             setTimeout(() => doToast.t.error('failedToLoadProfiles'), 0);
@@ -111,13 +112,13 @@ const Publish = () => {
     // Callback to load all saved publishing templates
     const loadPublishTemplates = useCallback(async () => {
         if (!isApiReady || !window.api || !window.api.getPublishTemplates) {
-            console.warn("Publish: API not ready for loading templates.");
+            logger.warn("Publish: API not ready for loading templates.");
             return;
         }
         try {
             const storedTemplates = await window.api.getPublishTemplates();
             setPublishTemplates(storedTemplates || []);
-            console.log("Publish: Templates loaded:", storedTemplates);
+            logger.log("Publish: Templates loaded:", storedTemplates);
         } catch (error) {
             console.error("Publish: Error loading templates:", error);
             setTimeout(() => doToast.t.error('failedToLoadPublishTemplates'), 0);
@@ -127,7 +128,7 @@ const Publish = () => {
     // Callback to get the initial connected client status from the main process
     const getInitialConnectedStatus = useCallback(async () => {
         if (!isApiReady || !window.api || !window.api.getConnectedClientInfo) {
-            console.warn("Publish: API not ready for initial connected status.");
+            logger.warn("Publish: API not ready for initial connected status.");
             return;
         }
         try {
@@ -137,7 +138,7 @@ const Publish = () => {
                 initialStates.set(info.profileName, { profileName: info.profileName, clientId: info.clientId });
             });
             setConnectedClients(initialStates);
-            console.log("Publish: Initial connected states loaded:", initialStates);
+            logger.log("Publish: Initial connected states loaded:", initialStates);
         } catch (error) {
             console.error("Publish: Error getting initial connected client info:", error);
         }
@@ -146,7 +147,7 @@ const Publish = () => {
     // NEW: Callback to load the last published message data
     const loadLastPublishedMessage = useCallback(async () => {
         if (!isApiReady || !window.api || !window.api.getLastPublishedMessage) {
-            console.warn("Publish: API not ready for loading last published message.");
+            logger.warn("Publish: API not ready for loading last published message.");
             return;
         }
         try {
@@ -160,9 +161,9 @@ const Publish = () => {
                 setRetain(lastMessage.retain || false);
                 setNumMessages(lastMessage.numMessages !== undefined ? lastMessage.numMessages : 1); // Set numMessages, default to 1
                 setDelay(lastMessage.delay !== undefined ? lastMessage.delay : 0);          // Set delay, default to 0
-                console.log("Publish: Last published message loaded.", lastMessage);
+                logger.log("Publish: Last published message loaded.", lastMessage);
             } else {
-                console.log("Publish: No previous published message found or empty default.");
+                logger.log("Publish: No previous published message found or empty default.");
             }
         } catch (error) {
             console.error("Publish: Error loading last published message:", error);

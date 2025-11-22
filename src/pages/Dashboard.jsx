@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { doToast } from "../utils/toastHelper";
 import { useLanguage } from "../contexts/LanguageContext";
+import logger from '../utils/logger';
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -24,29 +25,29 @@ const Dashboard = () => {
   useEffect(() => {
     connectionsRef.current = connections;
     connectedClientStatesRef.current = connectedClientStates;
-    // console.log("Dashboard: connectionsRef and connectedClientStatesRef updated.");
+    // logger.log("Dashboard: connectionsRef and connectedClientStatesRef updated.");
   }, [connections, connectedClientStates]); // Runs when either state changes
 
   // Effect to check for window.api readiness and set isApiReady
   useEffect(() => {
-    // console.log("Dashboard: Checking window.api readiness...");
+    // logger.log("Dashboard: Checking window.api readiness...");
     if (window.api) {
-      // console.log("Dashboard: window.api IS available. Setting isApiReady to true.");
+      // logger.log("Dashboard: window.api IS available. Setting isApiReady to true.");
       setIsApiReady(true);
     } else {
-      // console.log("Dashboard: window.api NOT yet available.");
+      // logger.log("Dashboard: window.api NOT yet available.");
     }
   }, []); // Run once on mount
 
   // Callback to load all saved connections from Electron Store
   const loadConnections = useCallback(async () => {
-    // console.log("Dashboard: loadConnections called.");
+    // logger.log("Dashboard: loadConnections called.");
     if (window.api && window.api.getConnections) {
       try {
         setIsLoading(true);
         const storedConnections = await window.api.getConnections();
         setConnections(storedConnections || []);
-        // console.log("Dashboard: Connections loaded:", storedConnections);
+        // logger.log("Dashboard: Connections loaded:", storedConnections);
       } catch (error) {
         console.error("Dashboard: Error loading connections:", error);
         setTimeout(() => doToast.t.error('failedToLoadProfiles'), 0); // Defer toast
@@ -64,7 +65,7 @@ const Dashboard = () => {
   // Callback to get the initial connected client status from the main process
   // This will be called whenever the component mounts (after API is ready)
   const getInitialConnectedStatus = useCallback(async () => {
-    // console.log("Dashboard: getInitialConnectedStatus called.");
+    // logger.log("Dashboard: getInitialConnectedStatus called.");
     if (window.api && window.api.getConnectedClientInfo) {
       try {
         const infoArray = await window.api.getConnectedClientInfo();
@@ -73,7 +74,7 @@ const Dashboard = () => {
           initialStates.set(info.clientId, info);
         });
         setConnectedClientStates(initialStates);
-        // console.log("Dashboard: Initial connected states loaded:", initialStates);
+        // logger.log("Dashboard: Initial connected states loaded:", initialStates);
       } catch (error) {
         console.error("Dashboard: Error getting initial connected client info:", error);
         // No toast here usually, as this runs on load and might spam if many errors
@@ -92,7 +93,7 @@ const Dashboard = () => {
           const savedSortOrder = await window.api.getDashboardSortOrder();
           if (savedSortOrder) {
             setSortOrder(savedSortOrder);
-            console.log("Dashboard: Loaded persisted sort order:", savedSortOrder);
+            logger.log("Dashboard: Loaded persisted sort order:", savedSortOrder);
           }
         } catch (error) {
           console.error("Dashboard: Error loading persisted sort order:", error);
@@ -117,7 +118,7 @@ const Dashboard = () => {
 
   // Main useEffect for initial data loading and setting up listeners
   useEffect(() => {
-    // console.log("Dashboard: Main useEffect triggered. isApiReady:", isApiReady);
+    // logger.log("Dashboard: Main useEffect triggered. isApiReady:", isApiReady);
     if (isApiReady) {
       // Only call data loading functions once API is ready
       loadConnections();
@@ -126,10 +127,10 @@ const Dashboard = () => {
       // Listener for MQTT connection status updates from the main process
       // This listener is set up ONCE when isApiReady becomes true
       const handleMqttStatus = (status, message, receivedClientId, receivedProfileName) => {
-        // console.log(`--- handleMqttStatus Triggered ---`);
-        // console.log(`Status: ${status}, Message: ${message}, Received Client ID: ${receivedClientId}, Received Profile Name: ${receivedProfileName}`);
-        // console.log(`Current 'connections' state in handler closure (via ref):`, connectionsRef.current.map(c => c.name));
-        // console.log(`Current 'connectedClientStates' before update:`, Array.from(connectedClientStatesRef.current.keys())); // Use ref here
+        // logger.log(`--- handleMqttStatus Triggered ---`);
+        // logger.log(`Status: ${status}, Message: ${message}, Received Client ID: ${receivedClientId}, Received Profile Name: ${receivedProfileName}`);
+        // logger.log(`Current 'connections' state in handler closure (via ref):`, connectionsRef.current.map(c => c.name));
+        // logger.log(`Current 'connectedClientStates' before update:`, Array.from(connectedClientStatesRef.current.keys())); // Use ref here
 
         // Use the functional update form of setState to get the latest state
         setConnectedClientStates((prevStates) => {
@@ -142,8 +143,8 @@ const Dashboard = () => {
 
           const clientIdToUse = receivedClientId;
 
-          // console.log(`Client ID to Use for Map operation:`, clientIdToUse);
-          // console.log(`Profile Name to Use for Map operation:`, receivedProfileName);
+          // logger.log(`Client ID to Use for Map operation:`, clientIdToUse);
+          // logger.log(`Profile Name to Use for Map operation:`, receivedProfileName);
 
           if (!clientIdToUse || !receivedProfileName) {
             console.error(
@@ -175,7 +176,7 @@ const Dashboard = () => {
               port: matchingConnection?.port, // Ensure port is passed
               // Potentially add other connection details if needed in the connected state
             });
-            // console.log(`Dashboard: SET - Client ${clientIdToUse} (Profile: ${receivedProfileName}) marked as connected.`);
+            // logger.log(`Dashboard: SET - Client ${clientIdToUse} (Profile: ${receivedProfileName}) marked as connected.`);
           } else if (status === "error" || status === "closed" || status === "disconnected") {
             // Defer toast notification
             setTimeout(
@@ -183,7 +184,7 @@ const Dashboard = () => {
               0
             ); // Defer toast
             newStates.delete(clientIdToUse);
-            // console.log(`Dashboard: DELETE - Client ${clientIdToUse} (Profile: ${receivedProfileName}) removed.`);
+            // logger.log(`Dashboard: DELETE - Client ${clientIdToUse} (Profile: ${receivedProfileName}) removed.`);
           } else if (status === "reconnecting") {
             // Handle reconnecting status if needed
             setTimeout(
@@ -192,17 +193,17 @@ const Dashboard = () => {
             ); // Defer toast
             // No change to connectedClientStates needed for reconnecting, as it's still "active"
           }
-          // console.log(`Dashboard: 'connectedClientStates' after update attempt:`, Array.from(newStates.keys()));
+          // logger.log(`Dashboard: 'connectedClientStates' after update attempt:`, Array.from(newStates.keys()));
           return newStates;
         });
       };
 
       // Only set up the listener if window.api.onMqttConnectStatus is confirmed available
-      // console.log("DEBUG: Listener Setup - window.api.onMqttConnectStatus available?", !!(window.api && window.api.onMqttConnectStatus));
+      // logger.log("DEBUG: Listener Setup - window.api.onMqttConnectStatus available?", !!(window.api && window.api.onMqttConnectStatus));
       if (window.api && window.api.onMqttConnectStatus) {
         const cleanup = window.api.onMqttConnectStatus(handleMqttStatus);
         return () => {
-          // console.log("Dashboard: Cleaning up MQTT status listener.");
+          // logger.log("Dashboard: Cleaning up MQTT status listener.");
           if (cleanup) cleanup();
         };
       } else {
@@ -216,15 +217,15 @@ const Dashboard = () => {
         ); // Defer toast
       }
     } else {
-      // console.log("Dashboard: Deferring initial data load and listener setup until API is ready.");
+      // logger.log("Dashboard: Deferring initial data load and listener setup until API is ready.");
     }
   }, [isApiReady, loadConnections, getInitialConnectedStatus]); // Dependencies: only re-run if isApiReady changes or these callbacks change
 
   const _handleDisconnectSpecific = useCallback(
     async (clientId) => {
-      // console.log(`Dashboard: Requesting disconnect for client ID: ${clientId}`);
+      // logger.log(`Dashboard: Requesting disconnect for client ID: ${clientId}`);
       if (!isApiReady) {
-        console.warn("Dashboard: Skipping disconnectSpecific, API not ready.");
+        logger.warn("Dashboard: Skipping disconnectSpecific, API not ready.");
         return;
       }
 
@@ -239,7 +240,7 @@ const Dashboard = () => {
       setConnectedClientStates((prevStates) => {
         const newStates = new Map(prevStates);
         newStates.delete(clientId);
-        // console.log(`Dashboard: Optimistically DELETE - Client ${clientId} removed from states. New states:`, Array.from(newStates.keys()));
+        // logger.log(`Dashboard: Optimistically DELETE - Client ${clientId} removed from states. New states:`, Array.from(newStates.keys()));
         return newStates;
       });
     },
@@ -248,9 +249,9 @@ const Dashboard = () => {
 
   const handleConnect = useCallback(
     async (connectionToConnect) => {
-      // console.log(`Dashboard: handleConnect called for profile: ${connectionToConnect.name}`);
+      // logger.log(`Dashboard: handleConnect called for profile: ${connectionToConnect.name}`);
       if (!isApiReady) {
-        console.warn("Dashboard: Skipping connect, API not ready.");
+        logger.warn("Dashboard: Skipping connect, API not ready.");
         return;
       }
 
@@ -271,7 +272,7 @@ const Dashboard = () => {
 
       if (isProfileConnected) {
         // If already connected, attempt to disconnect existing clients for this profile
-        // console.log(`Dashboard: Profile '${connectionToConnect.name}' has active clients. Initiating profile-wide disconnect.`);
+        // logger.log(`Dashboard: Profile '${connectionToConnect.name}' has active clients. Initiating profile-wide disconnect.`);
         await window.api.mqttDisconnectProfile(connectionToConnect.name);
         setTimeout(
           () => doToast.t.info('activeConnectionsDisconnected', { profile: connectionToConnect.name }),
@@ -293,9 +294,9 @@ const Dashboard = () => {
   // MODIFIED: handleDelete now accepts 'id' instead of 'index'
   const handleDelete = useCallback(
     async (idToDelete) => {
-      // console.log(`Dashboard: handleDelete called for ID: ${idToDelete}`);
+      // logger.log(`Dashboard: handleDelete called for ID: ${idToDelete}`);
       if (!isApiReady) {
-        console.warn("Dashboard: Skipping delete, API not ready.");
+        logger.warn("Dashboard: Skipping delete, API not ready.");
         return;
       }
 

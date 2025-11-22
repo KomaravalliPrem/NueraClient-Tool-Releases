@@ -6,6 +6,7 @@ import { doToast } from "../utils/toastHelper";
 import { useLanguage } from '../contexts/LanguageContext';
 import { PlusCircle, Save, XCircle, ChevronLeft, Upload, FileText, RefreshCw } from "lucide-react"; // Added RefreshCw for client ID regeneration
 import {mqttDefaults} from '~electron/MQTT_files/mqttDefaults.js';
+import logger from '../utils/logger';
 // Reusable Toggle component
 const Toggle = ({ name, checked, onChange, label }) => (
   <label className="flex items-center gap-3 cursor-pointer">
@@ -115,9 +116,9 @@ const Connections = () => {
   useEffect(() => {
     if (window.api) {
       setIsApiReady(true);
-      console.log("Connections: window.api is ready.");
+      logger.log("Connections: window.api is ready.");
     } else {
-      console.log("Connections: window.api is NOT ready.");
+      logger.log("Connections: window.api is NOT ready.");
       doToast.t.error('electronApiNotAvailable');
     }
     // Apply any settings already available on window (populated in App.jsx)

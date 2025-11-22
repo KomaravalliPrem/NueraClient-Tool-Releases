@@ -4,6 +4,7 @@ import AnalyticsPlot from "../components/AnalyticsPlot"; // Memoized component
 import { doToast } from "../utils/toastHelper";
 import { FiPlus } from "react-icons/fi"; // ONLY FiPlus needed now (cleanup)
 import { useLanguage } from "../contexts/LanguageContext";
+import logger from '../utils/logger';
 
 // ⭐ CONSTANT: Maximum number of data points to keep in the frontend state per plot
 const MAX_DATA_POINTS = 20; 
@@ -23,7 +24,7 @@ const Analytics = () => {
     useEffect(() => {
         if (window.api) {
             setIsApiReady(true);
-            console.log("Analytics: window.api is ready.");
+            logger.log("Analytics: window.api is ready.");
 
             const fetchInitialData = async () => {
                 try {
@@ -37,7 +38,7 @@ const Analytics = () => {
                     setAllSubscriptions(subscriptions);
 
                     const savedPlots = await window.api.getAnalyticsPlots();
-                    console.log("Analytics: Loaded saved plots configurations:", savedPlots);
+                    logger.log("Analytics: Loaded saved plots configurations:", savedPlots);
 
                     const plotsWithData = await Promise.all(savedPlots.map(async (plot) => {
                         if (plot.profileName && plot.topic) { 
@@ -58,7 +59,7 @@ const Analytics = () => {
                                 
                                 const limitedData = fetchedData.slice(-MAX_DATA_POINTS);
                                 
-                                console.log(`Analytics: Fetched data for plot ${plot.id} (${plot.profileName}/${plot.topic}/${scriptToUse}):`, limitedData.length, "data points (limited).");
+                                logger.log(`Analytics: Fetched data for plot ${plot.id} (${plot.profileName}/${plot.topic}/${scriptToUse}):`, limitedData.length, "data points (limited).");
 
                                 const updatedPlot = { ...plot, data: limitedData };
                                 
@@ -71,7 +72,7 @@ const Analytics = () => {
                                     }
                                 } else {
                                     updatedPlot.dataKeys = []; 
-                                    console.warn(`Analytics: No data found for plot ${plot.id} (${plot.profileName}/${plot.topic}/${scriptToUse}).`);
+                                    logger.warn(`Analytics: No data found for plot ${plot.id} (${plot.profileName}/${plot.topic}/${scriptToUse}).`);
                                 }
                                 return updatedPlot;
 
@@ -94,7 +95,7 @@ const Analytics = () => {
 
             return () => {}; // No cleanup needed here - listener is global
         } else {
-            console.warn("Analytics: window.api NOT ready. Retrying...");
+            logger.warn("Analytics: window.api NOT ready. Retrying...");
         }
     }, []);
 
@@ -107,17 +108,17 @@ const Analytics = () => {
             const { key } = payload || {};
             if (!key) return;
 
-            console.log("Analytics: Received real-time update for key:", key, payload);
-            console.log("Analytics: Current plots:", plots.map(p => ({ id: p.id, name: p.name, profile: p.profileName, topic: p.topic, script: p.scriptName })));
+            logger.log("Analytics: Received real-time update for key:", key, payload);
+            logger.log("Analytics: Current plots:", plots.map(p => ({ id: p.id, name: p.name, profile: p.profileName, topic: p.topic, script: p.scriptName })));
 
             // If full dataset provided, replace (limited)
             if (payload.data && Array.isArray(payload.data)) {
                 const data = payload.data;
-                console.log("Analytics: Full dataset update for key:", key, "data length:", data.length);
+                logger.log("Analytics: Full dataset update for key:", key, "data length:", data.length);
                 setPlots(prevPlots => prevPlots.map(plot => {
                     const plotKey = `${plot.profileName}_${plot.topic}_${plot.scriptName || 'raw'}`;
                     const oldKey = `${plot.profileName}_${plot.topic}`;
-                    console.log("Analytics: Checking plot:", plot.name, "plotKey:", plotKey, "oldKey:", oldKey, "received:", key);
+                    logger.log("Analytics: Checking plot:", plot.name, "plotKey:", plotKey, "oldKey:", oldKey, "received:", key);
                     if (plotKey === key || oldKey === key) {
                         const limitedData = data.slice(-MAX_DATA_POINTS);
                         const updatedPlot = { ...plot, data: limitedData };
@@ -137,14 +138,14 @@ const Analytics = () => {
             } else if (payload.dataPoint) {
                 // Single-point update: process with each plot's script
                 const rawPoint = payload.dataPoint;
-                console.log("Analytics: Raw data point for key:", key, rawPoint);
+                logger.log("Analytics: Raw data point for key:", key, rawPoint);
                 
                 setPlots(prevPlots => prevPlots.map(plot => {
                     const oldKey = `${plot.profileName}_${plot.topic}`;
                     
                     // Only process if this plot matches the topic (ignore script in key matching for raw data)
                     if (oldKey === key) {
-                        console.log("Analytics: Processing for plot:", plot.name, "with script:", plot.scriptName);
+                        logger.log("Analytics: Processing for plot:", plot.name, "with script:", plot.scriptName);
                         
                         // Process raw data with this plot's specific script
                         const processDataWithScript = async () => {
@@ -165,7 +166,7 @@ const Analytics = () => {
                                         );
                                         processedData = result.success ? result.result : rawPoint.data;
                                     } else {
-                                        console.warn("Analytics: Script content not found for", plot.scriptName);
+                                        logger.warn("Analytics: Script content not found for", plot.scriptName);
                                         processedData = rawPoint.data;
                                     }
                                 } else {
@@ -192,7 +193,7 @@ const Analytics = () => {
                                             updatedPlot.dataKeys = ['value'];
                                         }
                                         
-                                        console.log("Analytics: Updated plot", plot.name, "with keys:", updatedPlot.dataKeys);
+                                        logger.log("Analytics: Updated plot", plot.name, "with keys:", updatedPlot.dataKeys);
                                         return updatedPlot;
                                     }
                                     return p;
@@ -210,7 +211,7 @@ const Analytics = () => {
         });
 
         return () => {
-            console.log("Analytics: Cleaning up real-time listener");
+            logger.log("Analytics: Cleaning up real-time listener");
             cleanup();
         };
     }, [isApiReady]);
@@ -223,7 +224,7 @@ const Analytics = () => {
                     // Only save essential plot configuration, not the large 'data' array
                     const plotsToSave = plots.map(({ data, dataKeys, ...rest }) => rest);
                     await window.api.saveAnalyticsPlots(plotsToSave);
-                    console.log("Analytics: Plot configurations saved:", plotsToSave.length, "plots");
+                    logger.log("Analytics: Plot configurations saved:", plotsToSave.length, "plots");
                 } catch (error) {
                     console.error("Analytics: Failed to save analytics plot configurations:", error);
                 }
