@@ -782,6 +782,16 @@ app.whenReady().then(async () => {
         return app.getVersion();
     });
 
+    ipcMain.handle('get-platform-info', () => {
+        const os = require('os');
+        return {
+            platform: process.platform,
+            arch: process.arch,
+            osVersion: os.release(),
+            osType: os.type()
+        };
+    });
+
     // Electron Store APIs for managing connection profiles
     ipcMain.handle('get-connections', () => {
         return store.get('mqttConnections');

@@ -61,6 +61,7 @@ export default function Profile() {
     const [isSaving, setIsSaving] = useState(false);
     const [initialSettings, setInitialSettings] = useState(null); // To store original for Reset
     const [appVersion, setAppVersion] = useState('Loading...');
+    const [platformInfo, setPlatformInfo] = useState('Loading...');
     const [updateStatus, setUpdateStatus] = useState(null); // 'checking' | 'available' | 'downloading' | 'ready' | 'uptodate'
     const [updateInfo, setUpdateInfo] = useState(null);
     const [downloadProgress, setDownloadProgress] = useState(0);
@@ -78,6 +79,12 @@ export default function Profile() {
             if (window.api.getAppVersion) {
                 const version = await window.api.getAppVersion();
                 setAppVersion(version);
+            }
+            
+            // Get platform info from Electron API
+            if (window.api.getPlatformInfo) {
+                const info = await window.api.getPlatformInfo();
+                setPlatformInfo(`${info.platform} ${info.arch}`);
             }
         } catch (error) {
             console.error("Failed to load user settings:", error);
@@ -223,7 +230,7 @@ export default function Profile() {
                         <label className="block text-gray-600 dark:text-dark-text-secondary text-sm mb-2 font-medium">{t('platform')}</label>
                         <input
                             type="text"
-                            value={`${process.platform} ${process.arch}`}
+                            value={platformInfo}
                             readOnly
                             className="w-full p-3 border border-gray-300 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-slate-700 text-gray-500 dark:text-dark-text-muted"
                         />
