@@ -972,32 +972,52 @@ app.whenReady().then(async () => {
     });
 
     // IPC Handlers for MQTT Subscriptions (Persistence)
-    ipcMain.handle('get-persisted-subscriptions', () => {
-        return store.get('mqttSubscriptions', []);
-    });
+ipcMain.handle('get-persisted-subscriptions', () => {
+    const subscriptions = store.get('mqttSubscriptions', []);
+    console.log('[main.js] get-persisted-subscriptions - returning:', subscriptions.map(s => ({ 
+        profileName: s.profileName, 
+        topic: s.topic, 
+        color: s.color 
+    })));
+    
+    // ✅ No migration here - just return data as-is
+    // Migration happens once at startup via StoreMigrations.js
+    return subscriptions;
+});
+    ipcMain.handle('save-subscription', (event, subToSave) => {
+    console.log('[main.js] save-subscription handler received:', subToSave);
+    let subscriptions = store.get('mqttSubscriptions', []);
+    console.log('[main.js] Current subscriptions in store:', subscriptions.map(s => ({ profileName: s.profileName, topic: s.topic, color: s.color })));
+    
+    const index = subscriptions.findIndex(
+        s => s.profileName === subToSave.profileName && s.topic === subToSave.topic
+    );
+    
+    if (index !== -1) {
+        // ✅ Update existing - completely replace the object
+        subscriptions[index] = { ...subToSave };
+        console.log(`[main.js] Updated subscription at index ${index}:`, subscriptions[index]);
+    } else {
+        // ✅ Add new subscription
+        subscriptions.push({ ...subToSave });
+        console.log(`[main.js] Added new subscription:`, subToSave);
+    }
+    
+    // ✅ Save to disk immediately
+    store.set('mqttSubscriptions', subscriptions);
+    
+    console.log('[main.js] Subscriptions after save:', subscriptions.map(s => ({ profileName: s.profileName, topic: s.topic, color: s.color })));
+    return { success: true };
+});
 
-    ipcMain.on('save-subscription', (event, subToSave) => {
-        let subscriptions = store.get('mqttSubscriptions', []);
-        const index = subscriptions.findIndex(
-            s => s.profileName === subToSave.profileName && s.topic === subToSave.topic
-        );
-        if (index !== -1) {
-            subscriptions[index] = subToSave;
-            console.log(`Updated persisted subscription for ${subToSave.profileName} - ${subToSave.topic}`);
-        } else {
-            subscriptions.push(subToSave);
-            console.log(`Saved new persisted subscription for ${subToSave.profileName} - ${subToSave.topic}`);
-        }
-        store.set('mqttSubscriptions', subscriptions);
-    });
-
-    ipcMain.on('delete-persisted-subscription', (event, subToDelete) => {
+    ipcMain.handle('delete-persisted-subscription', (event, subToDelete) => {
         let subscriptions = store.get('mqttSubscriptions', []);
         const updatedSubscriptions = subscriptions.filter(
             s => !(s.profileName === subToDelete.profileName && s.topic === subToDelete.topic)
         );
         store.set('mqttSubscriptions', updatedSubscriptions);
         console.log(`Deleted persisted subscription for ${subToDelete.profileName} - ${subToDelete.topic}`);
+        return { success: true };
     });
 
     ipcMain.handle('get-persisted-messages', (event, filters = {}) => { // Changed to handle as it returns data

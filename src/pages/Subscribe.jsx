@@ -6,6 +6,7 @@ import { doToast } from '../utils/toastHelper';
 import { useLanguage } from '../contexts/LanguageContext';
 import logger from '../utils/logger';
 import { Plus, Pencil, Trash2, Search, Download, Trash, RefreshCcw } from 'lucide-react';
+import { COLOR_PALETTE, getColorByName } from '../utils/colorPalette';
 import 'prismjs';
 
 // Corrected PrismJS theme import: use direct import for CSS files
@@ -48,6 +49,7 @@ const Subscribe = () => {
     const [subTopic, setSubTopic] = useState('');
     const [subQos, setSubQos] = useState('0'); // Kept as string for select input
     const [subProfileName, setSubProfileName] = useState('');
+    const [subColor, setSubColor] = useState('Purple'); // State for subscription color
     const [connectedClients, setConnectedClients] = useState(new Map()); // Map to store connected client info (profileName -> {profileName, clientId})
     const [autoScroll, setAutoScroll] = useState(true); // State for auto-scroll checkbox
     const messagesEndRef = useRef(null); // Ref for auto-scrolling
@@ -107,6 +109,8 @@ const Subscribe = () => {
 
             // Update savedSubscriptions and activeSubscriptions based on persisted data and live broker state
             setSavedSubscriptions(persistedSubs || []);
+            console.log('[Subscribe.jsx] Loaded persisted subscriptions:', persistedSubs);
+            persistedSubs?.forEach(sub => console.log(`  - ${sub.profileName}/${sub.topic}: color=${sub.color}`));
 
             // Set activeSubscriptions based on what the broker reports as active through MQTT_Service
             // This is crucial for the toggle button's correct state.
@@ -157,14 +161,22 @@ const Subscribe = () => {
 
         const handleVisibilityChange = async () => {
             if (!document.hidden && isApiReady && window.api && isComponentMounted) {
-                // Reload messages when tab becomes visible
+                // Reload messages and subscriptions when tab becomes visible
                 try {
                     const persistedMessages = await window.api.getPersistedMessages();
                     if (persistedMessages && isComponentMounted) {
                         setMessages(persistedMessages);
                     }
+                    
+                    // Reload subscriptions to get updated colors and other properties
+                    const persistedSubs = await window.api.getPersistedSubscriptions();
+                    if (persistedSubs && isComponentMounted) {
+                        console.log('[Subscribe.jsx] Tab visible - Reloaded subscriptions:', persistedSubs);
+                        persistedSubs?.forEach(sub => console.log(`  - ${sub.profileName}/${sub.topic}: color=${sub.color}`));
+                        setSavedSubscriptions(persistedSubs);
+                    }
                 } catch (error) {
-                    console.error("Error reloading messages:", error);
+                    console.error("Error reloading messages and subscriptions:", error);
                 }
             }
         };
@@ -379,6 +391,7 @@ const Subscribe = () => {
         }
         setSubTopic('');
         setSubQos('0');
+        setSubColor('Purple'); // Reset color to default
         setShowAddEditModal(true);
     };
 
@@ -391,96 +404,101 @@ const Subscribe = () => {
         setSubProfileName(subscription.profileName);
         setSubTopic(subscription.topic);
         setSubQos(String(subscription.qos));
+        setSubColor(subscription.color || 'Purple'); // Use subscription color or default
         setShowAddEditModal(true);
     };
 
     // Handles submitting the Add/Edit Subscription form (saves to persisted list, attempts live subscribe)
-    const handleSubmitSubscription = async () => {
-        if (!isApiReady || !window.api.saveSubscription || !window.api.mqttSubscribe || !window.api.mqttUnsubscribe || !window.api.deletePersistedSubscription) {
-            setTimeout(() => doToast.error("Electron API for managing subscriptions not available."), 0);
-            return;
+const handleSubmitSubscription = async () => {
+    if (!isApiReady || !window.api.saveSubscription || !window.api.mqttSubscribe || !window.api.mqttUnsubscribe || !window.api.deletePersistedSubscription) {
+        setTimeout(() => doToast.error("Electron API for managing subscriptions not available."), 0);
+        return;
+    }
+
+    if (!subProfileName.trim() || !subTopic.trim()) {
+        setTimeout(() => doToast.t.error('profileNameAndTopicRequired'), 0);
+        return;
+    }
+
+    const isProfileConnected = connectedClients.has(subProfileName);
+    if (!isProfileConnected) {
+        setTimeout(() => doToast.t.warning('profileNotConnectedSubscriptionSaved', { profile: subProfileName }), 0);
+    }
+
+    setIsSubscribing(true);
+
+    try {
+        const qosValue = subQos !== undefined && subQos !== '' ? parseInt(subQos, 10) : 0;
+        if (![0, 1, 2].includes(qosValue)) {
+            logger.warn(`Invalid QoS value ${qosValue}, defaulting to 0`);
         }
+        const finalQoS = [0, 1, 2].includes(qosValue) ? qosValue : 0;
+        
+        // ⭐ Create subscription object with selected color
+        const newSubscription = { 
+            profileName: subProfileName, 
+            topic: subTopic, 
+            qos: finalQoS, 
+            color: subColor, // ✅ User's selected color
+            options: {} 
+        };
 
-        if (!subProfileName.trim() || !subTopic.trim()) {
-            setTimeout(() => doToast.t.error('profileNameAndTopicRequired'), 0);
-            return;
-        }
-
-        // Allow saving even if disconnected, but show warning
-        const isProfileConnected = connectedClients.has(subProfileName);
-        if (!isProfileConnected) {
-            setTimeout(() => doToast.t.warning('profileNotConnectedSubscriptionSaved', { profile: subProfileName }), 0);
-        }
-
-        setIsSubscribing(true); // Indicate that a subscription attempt is in progress
-
-        try {
-            // Ensure valid QoS value (0, 1, or 2), default to 0 if undefined or invalid
-            const qosValue = subQos !== undefined && subQos !== '' ? parseInt(subQos, 10) : 0;
-            if (![0, 1, 2].includes(qosValue)) {
-                logger.warn(`Invalid QoS value ${qosValue}, defaulting to 0`);
-            }
-            const finalQoS = [0, 1, 2].includes(qosValue) ? qosValue : 0;
-            const newSubscription = { profileName: subProfileName, topic: subTopic, qos: finalQoS, options: {} };
-
-            // Handle edit mode where topic OR profile might change (unsubscribe old, then add new)
-            if (isEditMode) {
-                const oldSubscription = { profileName: originalSubProfileName, topic: originalSubTopic };
-                // Check if profile or topic has changed
-                if (oldSubscription.profileName !== newSubscription.profileName || oldSubscription.topic !== newSubscription.topic) {
-                    // Unsubscribe from the old topic on the broker if it was active
-                    const wasOldTopicActive = activeSubscriptions.some(s => s.profileName === oldSubscription.profileName && s.topic === oldSubscription.topic);
-                    if (wasOldTopicActive) {
-                        await window.api.mqttUnsubscribe(oldSubscription.profileName, oldSubscription.topic);
-                    }
-                    // Delete the old subscription entry from persistent storage
-                    await window.api.deletePersistedSubscription(oldSubscription);
-                    // Also clear messages for the old topic
-                    await window.api.clearPersistedMessagesForTopic(oldSubscription.profileName, oldSubscription.topic);
-                    setMessages(prevMessages => {
-                        const updatedMessages = { ...prevMessages };
-                        delete updatedMessages[`${oldSubscription.profileName}_${oldSubscription.topic}`];
-                        return updatedMessages;
-                    });
+        // Handle edit mode
+        if (isEditMode) {
+            const oldSubscription = { profileName: originalSubProfileName, topic: originalSubTopic };
+            if (oldSubscription.profileName !== newSubscription.profileName || oldSubscription.topic !== newSubscription.topic) {
+                const wasOldTopicActive = activeSubscriptions.some(s => s.profileName === oldSubscription.profileName && s.topic === oldSubscription.topic);
+                if (wasOldTopicActive) {
+                    await window.api.mqttUnsubscribe(oldSubscription.profileName, oldSubscription.topic);
                 }
+                await window.api.deletePersistedSubscription(oldSubscription);
+                await window.api.clearPersistedMessagesForTopic(oldSubscription.profileName, oldSubscription.topic);
+                setMessages(prevMessages => {
+                    const updatedMessages = { ...prevMessages };
+                    delete updatedMessages[`${oldSubscription.profileName}_${oldSubscription.topic}`];
+                    return updatedMessages;
+                });
             }
-
-            // Save or update the subscription in Electron Store (persisted)
-            await window.api.saveSubscription(newSubscription);
-            setTimeout(() => doToast.t.success('subscriptionConfigSaved', { topic: newSubscription.topic }), 0);
-
-            // ⭐ MODIFIED: Update savedSubscriptions state in UI
-            setSavedSubscriptions(prevSubs => {
-                let updatedSubs = prevSubs;
-
-                // If in edit mode, first remove the old version of the subscription from the state
-                if (isEditMode) {
-                    updatedSubs = prevSubs.filter(
-                        s => !(s.profileName === originalSubProfileName && s.topic === originalSubTopic)
-                    );
-                }
-
-                // Now, add the new/updated subscription.
-                // This covers new subscriptions, and edited subscriptions (where old was removed).
-                return [...updatedSubs, newSubscription];
-            });
-
-
-            // Attempt to subscribe to the new/updated topic on the broker immediately IF connected
-            if (isProfileConnected) {
-                window.api.mqttSubscribe(newSubscription.profileName, newSubscription.topic, newSubscription.qos, newSubscription.options || {});
-                // The handleSubscriptionAdded IPC will update activeSubscriptions state
-            }
-
-
-            setShowAddEditModal(false);
-        } catch (error) {
-            console.error("View: Error managing subscription:", error);
-            setTimeout(() => doToast.t.error('failedToManageSubscription', { error: error.message }), 0);
-        } finally {
-            setIsSubscribing(false);
         }
-    };
+
+        // ⭐ CRITICAL: AWAIT the save operation
+        console.log('[Subscribe.jsx] Saving subscription with color:', newSubscription.color);
+        await window.api.saveSubscription(newSubscription);
+        
+        setTimeout(() => doToast.t.success('subscriptionConfigSaved', { topic: newSubscription.topic }), 0);
+
+        // ⭐ RELOAD from store to ensure consistency
+        const updatedSubsFromStore = await window.api.getPersistedSubscriptions();
+        console.log('[Subscribe.jsx] Reloaded subscriptions after save:', updatedSubsFromStore);
+        
+        // ⭐ VERIFY the color was saved correctly
+        const savedSub = updatedSubsFromStore.find(s => 
+            s.profileName === newSubscription.profileName && 
+            s.topic === newSubscription.topic
+        );
+        
+        if (savedSub) {
+            console.log('[Subscribe.jsx] ✅ Verified saved color:', savedSub.color);
+            if (savedSub.color !== newSubscription.color) {
+                console.error('[Subscribe.jsx] ⚠️ COLOR MISMATCH! Expected:', newSubscription.color, 'Got:', savedSub.color);
+            }
+        }
+        
+        setSavedSubscriptions(updatedSubsFromStore);
+
+        // Subscribe to broker if connected
+        if (isProfileConnected) {
+            window.api.mqttSubscribe(newSubscription.profileName, newSubscription.topic, newSubscription.qos, newSubscription.options || {});
+        }
+
+        setShowAddEditModal(false);
+    } catch (error) {
+        console.error("View: Error managing subscription:", error);
+        setTimeout(() => doToast.t.error('failedToManageSubscription', { error: error.message }), 0);
+    } finally {
+        setIsSubscribing(false);
+    }
+};
 
     // Handles unsubscribing from a topic (broker-level unsubscribe)
     // This function will NOT remove the subscription from saved list, only from active broker list
@@ -776,24 +794,26 @@ const Subscribe = () => {
                                 const isCurrentlySubscribed = activeSubscriptions.some( // Check against activeSubscriptions
                                     (activeSub) => activeSub.profileName === sub.profileName && activeSub.topic === sub.topic
                                 );
+                                const subColor = getColorByName(sub.color || 'Purple');
+                                const isSelected = selectedSubscription && selectedSubscription.profileName === sub.profileName && selectedSubscription.topic === sub.topic;
                                 return (
                                     <div
                                         key={`${sub.profileName}-${sub.topic}-${index}`}
                                         className={`p-4 border rounded-lg shadow-sm cursor-pointer transition transform hover:scale-[1.01]
-                                            ${selectedSubscription && selectedSubscription.profileName === sub.profileName && selectedSubscription.topic === sub.topic
-                                                ? 'bg-purple-100 dark:bg-purple-900/30 border-purple-400 dark:border-purple-600 text-gray-900 dark:text-dark-text-primary' // Selected state
+                                            ${isSelected
+                                                ? `${subColor.light} dark:${subColor.dark} ${subColor.lightBorder} dark:${subColor.darkBorder} text-gray-900 dark:text-dark-text-primary` // Selected state with subscription color
                                                 : 'bg-gray-50 dark:bg-dark-bg-tertiary/50 border-gray-200 dark:border-dark-border text-gray-800 dark:text-dark-text-primary hover:bg-gray-100 dark:hover:bg-slate-700' // Default state
                                             }`}
                                         onClick={() => setSelectedSubscription(sub)}
                                     >
-                                        <p className="font-semibold break-words text-purple-600 dark:text-dark-accent-purple">{sub.topic}</p>
+                                        <p className={`font-semibold break-words ${subColor.accentLight} dark:${subColor.accentDark}`}>{sub.topic}</p>
                                         <p className="text-sm text-gray-600 dark:text-dark-text-secondary">Profile: {sub.profileName}</p>
                                         <p className="text-sm text-gray-600 dark:text-dark-text-secondary">QoS: {sub.qos}</p>
                                         <p className="text-xs text-gray-500 dark:text-dark-text-muted">Messages: {messages[`${sub.profileName}_${sub.topic}`]?.length || 0}</p>
                                         <div className="flex justify-end gap-2 mt-2">
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); handleEditSubscriptionClick(sub); }}
-                                                className="p-1 rounded-full text-purple-500 hover:bg-purple-100 transition focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                                className="p-1 rounded-full text-gray-500 hover:bg-gray-300 dark:hover:bg-gray-600 transition focus:outline-none focus:ring-2 focus:ring-gray-500"
                                                 title={t('editSubscription')}
                                             >
                                                 <Pencil size={16} />
@@ -812,7 +832,7 @@ const Subscribe = () => {
                                             {/* Dedicated Delete Configuration Button */}
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); handleDeleteSubscriptionConfigurationClick(sub); }}
-                                                className="p-1 rounded-full text-gray-500 hover:bg-gray-200 transition focus:outline-none focus:ring-2 focus:ring-gray-400"
+                                                className="p-1 rounded-full text-gray-500 hover:bg-gray-300 dark:hover:bg-gray-600 transition focus:outline-none focus:ring-2 focus:ring-gray-400"
                                                 title={t('delete')}
                                             >
                                                 <Trash size={16} />
@@ -944,6 +964,25 @@ const Subscribe = () => {
                                 <option value="1">1</option>
                                 <option value="2">2</option>
                             </select>
+                        </div>
+                        <div className="mb-6">
+                            <label className="block text-sm font-medium text-gray-700 dark:text-dark-text-secondary mb-3">Color</label>
+                            <div className="grid grid-cols-4 gap-2">
+                                {COLOR_PALETTE.map((color) => (
+                                    <button
+                                        key={color.name}
+                                        onClick={() => setSubColor(color.name)}
+                                        className={`w-full py-2 px-2 rounded-lg border-2 transition ${
+                                            subColor === color.name
+                                                ? `${color.light} dark:${color.dark} ${color.lightBorder} dark:${color.darkBorder} border-solid`
+                                                : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
+                                        } text-xs font-medium text-gray-700 dark:text-gray-300`}
+                                        title={color.name}
+                                    >
+                                        {color.name}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                         <div className="flex justify-end gap-3">
                             <button

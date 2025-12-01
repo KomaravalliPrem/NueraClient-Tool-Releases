@@ -75,18 +75,16 @@ try {
             return ipcRenderer.invoke('get-live-subscriptions');
         },
 
-        // IPC for Persisted Subscriptions (Electron Store)
-        getPersistedSubscriptions: async () => {
-            return ipcRenderer.invoke('get-persisted-subscriptions');
-        },
-        saveSubscription: (subToSave) => {
-            ipcRenderer.send('save-subscription', subToSave);
-        },
-        deletePersistedSubscription: (subToDelete) => {
-            ipcRenderer.send('delete-persisted-subscription', subToDelete);
-        },
-
-        // IPC for Persisted Messages (Electron Store)
+        // IPC for Persisted Subscriptions (Electron Store)
+        getPersistedSubscriptions: async () => {
+            return ipcRenderer.invoke('get-persisted-subscriptions');
+        },
+        saveSubscription: async (subToSave) => {
+            return ipcRenderer.invoke('save-subscription', subToSave);
+        },
+        deletePersistedSubscription: async (subToDelete) => {
+            return ipcRenderer.invoke('delete-persisted-subscription', subToDelete);
+        },        // IPC for Persisted Messages (Electron Store)
         addMessage: (messageData) => {
             ipcRenderer.send('add-message', messageData);
         },

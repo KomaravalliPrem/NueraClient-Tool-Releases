@@ -3,7 +3,7 @@
   "homepage": "./",
   "private": true,
   "type": "module",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "author": {
     "name": "Nuera",
     "email": "prem@huebits.in"

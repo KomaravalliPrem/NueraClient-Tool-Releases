@@ -4,9 +4,9 @@
  */
 
 // Export constant that tests expect
-export const CURRENT_SCHEMA_VERSION = '1.0.3';
+export const CURRENT_SCHEMA_VERSION = '1.0.4';
 
-const CURRENT_VERSION = '1.0.3';
+const CURRENT_VERSION = '1.0.4';
 
 /**
  * Migration steps - define one for each version that needs migration
@@ -68,6 +68,35 @@ export const migrations = [
       store.set('_schemaVersion', '1.0.3');
     },
   },
+{
+    version: '1.0.4',
+    description: 'Add default color property to subscriptions',
+    migrate: (store) => {
+      console.log('[Migration 1.0.4] Adding default colors to subscriptions');
+      
+      const subscriptions = store.get('mqttSubscriptions', []);
+      let modified = false;
+      
+      const migratedSubscriptions = subscriptions.map(sub => {
+        if (!sub.color) {
+          console.log(`[Migration 1.0.4] Adding Purple color to ${sub.profileName}/${sub.topic}`);
+          modified = true;
+          return { ...sub, color: 'Purple' };
+        }
+        return sub;
+      });
+      
+      if (modified) {
+        store.set('mqttSubscriptions', migratedSubscriptions);
+        console.log('[Migration 1.0.4] Color migration completed');
+      } else {
+        console.log('[Migration 1.0.4] No subscriptions needed color migration');
+      }
+      
+      store.set('_schemaVersion', '1.0.4');
+    },
+  },
+
 ];
 
 /**
