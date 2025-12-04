@@ -1,0 +1,44 @@
+SOFTWARE LICENSE AGREEMENT AND TERMS OF SERVICE
+MQTTview Desktop Application
+
+IMPORTANT: READ CAREFULLY BEFORE INSTALLING
+
+By installing and using MQTTview, you agree to the following terms:
+
+1. SOFTWARE LICENSE
+   - This is commercial software licensed for single-user use
+   - License is non-transferable and tied to your machine
+   - You may not reverse engineer, decompile, or distribute this software
+   - One license per user/machine
+
+2. LIABILITY LIMITATIONS
+   - Software provided "AS-IS" without warranty of any kind
+   - We are not responsible for MQTT broker connectivity issues
+   - No liability for data loss during message transmission
+   - Use at your own risk for production systems
+
+3. PRIVACY & DATA HANDLING
+   - Connection credentials stored locally on your device only
+   - Minimal data collected for license validation purposes
+   - No MQTT message content transmitted to our servers
+   - Optional crash reports to improve software quality
+
+4. ACCEPTABLE USE
+   - Do not use for illegal activities or malware distribution
+   - Comply with export control laws (encryption software)
+   - Respect third-party MQTT broker terms of service
+   - Commercial use requires valid license activation
+
+5. TERMINATION
+   - License terminates if terms are violated
+   - Uninstall software if license expires
+   - We reserve right to disable invalid licenses
+
+6. SUPPORT & UPDATES
+   - Support provided for valid license holders
+   - Updates may require license revalidation
+   - No guarantee of backward compatibility
+
+For questions: support@mqttview.com
+
+Copyright (c) 2024 Nuera. All rights reserved.

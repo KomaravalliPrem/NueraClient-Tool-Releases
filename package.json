@@ -98,7 +98,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "license": "build/license.txt",
+      "license": "assets/license.txt",
       "installerIcon": "./src/assets/My_Icon.ico",
       "uninstallerIcon": "./src/assets/My_Icon.ico"
     },
