@@ -45,7 +45,6 @@ export default function LicenseActivation({ onLicenseActivated }) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-slate-900 flex items-center justify-center p-4 transition-colors duration-300">
-      {/* Glassmorphism background */}
       <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/10 dark:from-purple-500/20 dark:via-indigo-500/10 dark:to-blue-500/20"></div>
       
       <div className="relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-white/20 dark:border-gray-700/50 rounded-2xl shadow-2xl dark:shadow-dark-xl max-w-md w-full p-8 transition-all duration-300">
