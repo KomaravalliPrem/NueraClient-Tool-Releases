@@ -20,16 +20,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20.x'
-          cache: 'npm'
-
-      - name: Clear npm cache
-        run: npm cache clean --force
 
       - name: Install dependencies
-        run: npm ci --force --verbose
-
-      - name: Install missing optional dependencies
-        run: npm install --save-optional @rollup/rollup-linux-x64-gnu @rollup/rollup-darwin-arm64 @rollup/rollup-darwin-x64 @rollup/rollup-win32-x64-msvc --verbose || true
+        run: npm install --legacy-peer-deps
 
       - name: Build application
         run: npm run build:prod
