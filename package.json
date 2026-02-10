@@ -49,6 +49,10 @@
     "@babel/preset-env": "^7.28.5",
     "@babel/preset-react": "^7.28.5",
     "@eslint/js": "^9.25.0",
+    "@rollup/rollup-darwin-arm64": "^4.57.1",
+    "@rollup/rollup-darwin-x64": "^4.57.1",
+    "@rollup/rollup-linux-x64-gnu": "^4.57.1",
+    "@rollup/rollup-win32-x64-msvc": "^4.57.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
@@ -103,7 +107,10 @@
       "uninstallerIcon": "./src/assets/My_Icon.ico"
     },
     "mac": {
-      "target": ["dmg", "zip"],
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "icon": "./src/assets/My_Icon.icns",
       "category": "public.app-category.utilities",
       "hardenedRuntime": true,
@@ -117,7 +124,10 @@
       "requestedExecutionLevel": "asInvoker"
     },
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": [
+        "AppImage",
+        "deb"
+      ],
       "icon": "./src/assets/My_Icon.png",
       "category": "Utility",
       "maintainer": "Nuera <prem@huebits.in>"
