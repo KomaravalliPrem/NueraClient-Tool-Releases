@@ -23,7 +23,10 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
+
+      - name: Rebuild native modules for platform
+        run: npm rebuild
 
       - name: Build application
         run: npm run build:prod
